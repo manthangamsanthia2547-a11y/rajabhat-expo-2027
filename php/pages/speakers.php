@@ -1,10 +1,9 @@
 <?php
 declare(strict_types=1);
 
-$data = expo_data();
-$speakers = $data['speakers'] ?? [];
-$q = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
-$spId = isset($_GET['id']) && $_GET['id'] !== '' ? (int) $_GET['id'] : null;
+$speakers = speakers_all();
+$q = query_str('q');
+$spId = query_str('id') !== '' ? query_int('id') : null;
 
 if ($spId !== null && isset($speakers[$spId])) {
     $sp = $speakers[$spId];
@@ -35,12 +34,7 @@ if ($spId !== null && isset($speakers[$spId])) {
     return;
 }
 
-$filtered = [];
-foreach ($speakers as $idx => $sp) {
-    if (matches_query($q, $sp['name'] ?? '', $sp['org'] ?? '', $sp['pos'] ?? '', $sp['topic'] ?? '', $sp['bio'] ?? '')) {
-        $filtered[$idx] = $sp;
-    }
-}
+$filtered = filter_speakers($speakers, $q);
 
 echo render_page_start('speakers', t('ผู้ทรงคุณวุฒิและวิทยากรในงานมหกรรมวิจัย · 17 ท่าน', 'Official speaker directory · 17 distinguished speakers.'));
 ?>

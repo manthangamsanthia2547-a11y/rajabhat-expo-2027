@@ -2,42 +2,14 @@
 declare(strict_types=1);
 
 $data = expo_data();
-$activeDay = isset($_GET['day']) ? (int) $_GET['day'] : -1;
-$q = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
-$cat = isset($_GET['cat']) ? trim((string) $_GET['cat']) : '';
+$activeDay = query_int('day', -1);
+$q = query_str('q');
+$cat = query_str('cat');
 
-$all = $data[$page] ?? [];
-if ($page === 'conference') {
-    foreach ($data['schedule'] ?? [] as $s) {
-        if (str_contains($s['title'] ?? '', '(หัวข้อ 11)')) {
-            $all[] = $s;
-            break;
-        }
-    }
-    usort($all, function ($a, $b) {
-        preg_match('/\d+/', $a['title'] ?? '', $ma);
-        preg_match('/\d+/', $b['title'] ?? '', $mb);
-        return ((int) ($ma[0] ?? 999)) <=> ((int) ($mb[0] ?? 999));
-    });
-}
-
-$dayOptions = [-1, 20, 21, 22];
-if ($page === 'schedule') {
-    $dayOptions[] = 0;
-}
-
-$allCats = array_values(array_unique(array_filter(array_map(fn ($x) => (string) ($x['cat'] ?? ''), $all))));
-
-$filtered = array_values(array_filter($all, function (array $item) use ($activeDay, $cat, $q): bool {
-    $itemDay = (int) ($item['day'] ?? 0);
-    if ($activeDay !== -1 && $itemDay !== $activeDay && !($activeDay > 0 && $itemDay === 0)) {
-        return false;
-    }
-    if ($cat !== '' && ($item['cat'] ?? '') !== $cat) {
-        return false;
-    }
-    return matches_query($q, $item['title'] ?? '', $item['desc'] ?? '', $item['venue'] ?? '', $item['host'] ?? '');
-}));
+$all = events_for_page($page);
+$dayOptions = event_day_options($page);
+$allCats = unique_cats($all);
+$filtered = filter_events($all, $activeDay, $cat, $q);
 
 $descMap = [
     'schedule'   => t('กำหนดการกิจกรรมตลอดการจัดงาน · 20–22 สิงหาคม 2569', 'Explore the full three-day programme'),
