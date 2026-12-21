@@ -11,7 +11,7 @@ export function Header({ page, en, setEn }: { page: string; en: boolean; setEn: 
 
   const languages = (
     <div
-      className="ml-2 flex shrink-0 items-center gap-0.5 rounded-full bg-[#eef1f7] p-1"
+      className="ml-2 flex shrink-0 items-center gap-0.5 rounded-full bg-[#f1ebf4] p-1"
       aria-label={t('ภาษา', 'Language')}
     >
       {['TH', 'EN'].map((x, i) => (
@@ -22,7 +22,7 @@ export function Header({ page, en, setEn }: { page: string; en: boolean; setEn: 
           onClick={() => setEn(!!i)}
           className={
             'min-h-9 min-w-9 rounded-full px-3 text-[13px] font-bold transition-all duration-200 ' +
-            (en === !!i ? 'bg-navy text-white shadow-sm' : 'text-navy/75 hover:text-navy')
+            (en === !!i ? 'bg-plum text-white shadow-sm' : 'text-plum/75 hover:text-plum')
           }
         >
           {x}
@@ -38,7 +38,7 @@ export function Header({ page, en, setEn }: { page: string; en: boolean; setEn: 
       aria-current={page === id ? 'page' : undefined}
       className={
         'flex min-h-11 items-center rounded-full px-3.5 text-[14.5px] font-semibold whitespace-nowrap transition-all duration-200 ' +
-        (page === id ? 'bg-navy/10 text-navy' : 'text-navy/85 hover:bg-cream hover:text-navy')
+        (page === id ? 'bg-lilac/30 text-grape' : 'text-plum/85 hover:bg-[#f1ebf4] hover:text-grape')
       }
     >
       {t(th, eng)}
@@ -49,16 +49,16 @@ export function Header({ page, en, setEn }: { page: string; en: boolean; setEn: 
     <header className="sticky top-0 z-30 bg-cream/85 px-3 py-4 backdrop-blur-md sm:px-6 lg:px-8">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-navy focus:px-4 focus:py-2.5 focus:text-white"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-plum focus:px-4 focus:py-2.5 focus:text-white"
       >
         {t('ข้ามไปยังเนื้อหา', 'Skip to content')}
       </a>
       <div className="mx-auto flex max-w-[1520px] items-center justify-center">
-        <div className="flex items-center gap-2.5 rounded-full border border-[#e7dfd0]/80 bg-white/96 px-5 py-2.5 shadow-[0_10px_30px_-8px_rgba(16,31,70,0.13)]">
+        <div className="flex items-center gap-2.5 rounded-full border border-[#e3dbe6]/80 bg-white/96 px-5 py-2.5 shadow-[0_10px_30px_-8px_rgba(42,20,48,0.13)]">
           <a
             aria-label={t('หน้าแรก', 'Home')}
             href={routeLink('')}
-            className="inline-flex shrink-0 items-center gap-2.5 rounded-full py-1 pr-3 pl-1.5 text-base font-bold text-navy transition-colors duration-200 hover:text-royal xl:border-r xl:border-navy/10 xl:pr-4"
+            className="inline-flex shrink-0 items-center gap-2.5 rounded-full py-1 pr-3 pl-1.5 text-base font-bold text-plum transition-colors duration-200 hover:text-grape xl:border-r xl:border-plum/10 xl:pr-4"
           >
             <Img src={MEDIA.logoNrru} alt="NRRU" eager className="h-7 w-6 object-contain" />
             <span className="font-display tracking-tight">Rajabhat Expo 2027</span>
@@ -71,7 +71,7 @@ export function Header({ page, en, setEn }: { page: string; en: boolean; setEn: 
 
           <button
             type="button"
-            className="grid size-10 place-items-center rounded-full bg-cream text-navy transition-all duration-200 hover:bg-[#efe5d2] active:scale-95 xl:hidden"
+            className="grid size-10 place-items-center rounded-full bg-cream text-plum transition-all duration-200 hover:bg-[#ebe2f0] active:scale-95 xl:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? t('ปิดเมนู', 'Close menu') : t('เปิดเมนู', 'Open menu')}
@@ -86,7 +86,7 @@ export function Header({ page, en, setEn }: { page: string; en: boolean; setEn: 
         <nav
           id="mobile-nav"
           aria-label={t('เมนูหลัก', 'Main navigation')}
-          className="mx-auto mt-2.5 max-h-[75vh] max-w-[1440px] overflow-auto rounded-[24px] border border-white/85 bg-white/96 p-4 shadow-[0_18px_40px_-10px_rgba(16,31,70,0.22)] backdrop-blur-md xl:hidden"
+          className="mx-auto mt-2.5 max-h-[75vh] max-w-[1440px] overflow-auto rounded-[24px] border border-white/85 bg-white/96 p-4 shadow-[0_18px_40px_-10px_rgba(42,20,48,0.22)] backdrop-blur-md xl:hidden"
           onKeyDown={(e) => {
             if (e.key === 'Escape') {
               setOpen(false)
@@ -101,7 +101,7 @@ export function Header({ page, en, setEn }: { page: string; en: boolean; setEn: 
             }}
           >
             {desktopLinks}
-            <div className="col-span-2 mt-2 flex items-center justify-between border-t border-navy/10 pt-3">
+            <div className="col-span-2 mt-2 flex items-center justify-between border-t border-plum/10 pt-3">
               <span className="text-xs font-semibold text-muted">{t('เลือกภาษา', 'Language')}</span>
               {languages}
             </div>

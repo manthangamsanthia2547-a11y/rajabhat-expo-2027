@@ -19,10 +19,10 @@ export function DocumentsPage() {
         <Search value={q} set={setQ} />
         <Select value={cat} set={setCat} options={[t('เอกสารทั่วไป', 'General'), t('แบบฟอร์ม', 'Forms')]} />
       </div>
-      <ul className={`${PANEL_CLASS} divide-y divide-[#ebe4d7]/70`}>
+      <ul className={`${PANEL_CLASS} divide-y divide-[#e3dbe6]/70`}>
         {Array.from({ length: 4 }).map((_, i) => (
           <li key={i} className="flex flex-wrap items-center gap-4 p-5">
-            <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-cream text-royal ring-1 ring-gold/20">
+            <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-[#f1eaf6] text-grape ring-1 ring-lilac/60">
               <Icon name="file" />
             </span>
             <div className="min-w-[180px] flex-1">

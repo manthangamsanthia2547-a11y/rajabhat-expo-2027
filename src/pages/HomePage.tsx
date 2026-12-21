@@ -9,13 +9,13 @@ export function HomePage() {
   return (
     <>
       <Hero />
-      <section className="border-b border-[#e8dfcf]/45 bg-cream py-11 lg:py-13">
+      <section className="border-b border-[#e3dbe6]/45 bg-cream py-11 lg:py-13">
         <div className={WRAP_CLASS}>
           <SectionHead center title={t('กิจกรรมภายในงาน', 'Event Highlights')} kicker="Event Highlights" />
           <Highlights />
         </div>
       </section>
-      <section className="bg-[#fffdf9] py-13">
+      <section className="bg-[#f0f0e3] py-13">
         <div className={WRAP_CLASS}>
           <SectionHead title={t('ข่าวสารประชาสัมพันธ์', 'News & Updates')} kicker="News & Updates">
             <Btn href={routeLink('news')} variant="outline">
@@ -29,7 +29,7 @@ export function HomePage() {
           </div>
         </div>
       </section>
-      <section className="border-t border-[#e8dfcf]/45 bg-cream py-13">
+      <section className="border-t border-[#e3dbe6]/45 bg-cream py-13">
         <div className={WRAP_CLASS}>
           <SectionHead title={t('ร่วมเป็นส่วนหนึ่งของงาน', 'Be part of the Expo')} kicker="Registration">
             <Btn href={routeLink('register')} variant="outline">

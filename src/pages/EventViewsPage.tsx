@@ -28,7 +28,7 @@ export function EventViewsPage({ page }: { page: 'schedule' | 'conference' | 'ex
             key={label}
             aria-pressed={day === i}
             onClick={() => setDay(i)}
-            className={'btn-soft min-h-11 rounded-full px-5 text-sm ' + (day === i ? 'btn-gold' : 'btn-outline')}
+            className={'btn-soft min-h-11 rounded-full px-5 text-sm ' + (day === i ? 'btn-primary' : 'btn-outline')}
           >
             {label}
           </button>
@@ -40,7 +40,7 @@ export function EventViewsPage({ page }: { page: 'schedule' | 'conference' | 'ex
       </div>
       <div
         className={
-          page === 'exhibition' ? 'grid gap-4 lg:grid-cols-2' : 'space-y-4 border-l border-gold/45 pl-4 sm:pl-6'
+          page === 'exhibition' ? 'grid gap-4 lg:grid-cols-2' : 'space-y-4 border-l border-lilac/70 pl-4 sm:pl-6'
         }
       >
         {Array.from({ length: 4 }).map((_, i) => (
@@ -49,9 +49,9 @@ export function EventViewsPage({ page }: { page: 'schedule' | 'conference' | 'ex
             className={`${PANEL_CLASS} overflow-hidden ${page === 'exhibition' ? '' : 'sm:grid sm:grid-cols-[150px_1fr]'}`}
           >
             {page === 'exhibition' && <Img className="aspect-[3] w-full rounded-t-[22px]" />}
-            <div className="p-5 text-sm font-bold text-royal">{t('09:00 – 10:30 น.', '09:00 – 10:30')}</div>
+            <div className="p-5 text-sm font-bold text-grape">{t('09:00 – 10:30 น.', '09:00 – 10:30')}</div>
             <div className="min-w-0 px-5 pb-5 sm:pt-5">
-              <span className="mb-2 inline-block rounded-full bg-[#f4ead5] px-3 py-1 text-xs font-bold">
+              <span className="mb-2 inline-block rounded-full bg-[#f1eaf6] px-3 py-1 text-xs font-bold text-orchid">
                 {t('หมวดหมู่', 'Category')}
               </span>
               <h3 className="text-lg font-bold">

@@ -14,17 +14,17 @@
 
   /* 2. Botanical Green & Soft Lime Tonal Scale (Restrained Secondary) */
   --green-900: #0c6028;
-  --green-700: #729626;
-  --green-600: #8fae45;
-  --lime-500: #b4ce2e;
-  --lime-300: #d4e67a;
+  --green-700: #0c6028;
+  --green-600: #0c6028;
+  --lime-500: #0c6028;
+  --lime-300: #0c6028;
   --sage-700: var(--green-900);
   --sage-600: var(--green-700);
   --sage-500: var(--green-600);
   --sage-400: var(--lime-500);
   --sage-300: var(--lime-300);
-  --sage-200: rgba(212, 230, 122, 0.34);
-  --sage-100: rgba(212, 230, 122, 0.16);
+  --sage-200: rgba(12, 96, 40, 0.16);
+  --sage-100: rgba(12, 96, 40, 0.08);
 
   /* 3. Warm Cream Surfaces (Comfortable Eye-Friendly Base) */
   --cream-200: #f2f0e4;
@@ -36,7 +36,7 @@
   /* 4. Warm Yellow Accent (Tiny Accent Only — Never Dominant) */
   --accent-yellow: #f1c732;
   --gold-700: #704b83;
-  --gold-600: #8fae45;
+  --gold-600: #0c6028;
   --gold-500: #c9a5ee;
   --gold-400: var(--accent-yellow);
   --gold-300: var(--lime-300);
@@ -50,7 +50,7 @@
   --lavender-violet: var(--purple-500);
   --light-lavender: var(--purple-100);
   --champagne-gold: var(--accent-yellow);
-  --soft-gold: var(--lime-300);
+  --soft-gold: var(--accent-yellow);
   --ink-primary: var(--purple-900);
   --ink-muted: #52475a;
   --line-gold: rgba(152, 112, 168, 0.28);
@@ -61,7 +61,7 @@
   --grad-footer: linear-gradient(132deg, #2a1430 0%, #4a2650 54%, #704b83 100%);
   --grad-gold-metallic: linear-gradient(135deg, #f5df78 0%, #f1c732 52%, #d4b22a 100%);
   --grad-gold-metallic-hover: linear-gradient(135deg, #f9e898 0%, #f5d24e 52%, #e0be35 100%);
-  --grad-hairline: linear-gradient(90deg, #4a2650 0%, #9870a8 38%, #c9a5ee 64%, #8fae45 86%, #f1c732 100%);
+  --grad-hairline: linear-gradient(90deg, #4a2650 0%, #9870a8 38%, #c9a5ee 64%, #0c6028 86%, #f1c732 100%);
 }
 
 /* Base Surface: strictly Pearl White & Pure White */
@@ -107,7 +107,7 @@ body {
   pointer-events: none;
   background:
     radial-gradient(ellipse 46% 68% at 90% 18%, rgba(201, 165, 238, 0.24), transparent 58%),
-    radial-gradient(ellipse 42% 62% at 12% 88%, rgba(212, 230, 122, 0.14), transparent 56%);
+    radial-gradient(ellipse 42% 62% at 12% 88%, rgba(12, 96, 40, 0.07), transparent 56%);
 }
 
 /* Footer: Luminous Royal Violet → Lavender with Champagne Gold corner accents */
@@ -168,14 +168,64 @@ body {
 }
 
 .badge-gold-soft {
-  background-color: rgba(212, 230, 122, 0.36);
+  background: linear-gradient(135deg, #eef7f0 0%, #dcefe2 100%);
   color: var(--green-900);
-  border: 1px solid rgba(143, 174, 69, 0.48);
+  border: 1px solid rgba(12, 96, 40, 0.2);
+  box-shadow:
+    0 4px 12px -5px rgba(12, 96, 40, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  letter-spacing: 0.01em;
+}
+
+/* Registration-open status: soft live dot */
+.badge-open::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.45rem;
+  border-radius: 9999px;
+  vertical-align: 1px;
+  background: radial-gradient(circle at 35% 35%, #3fb56a 0%, #0c6028 100%);
+  animation: badge-open-pulse 2.2s ease-out infinite;
+}
+
+/* Registration-closed status: calm muted plum */
+.badge-closed {
+  background: linear-gradient(135deg, #f6f3f7 0%, #ebe5ee 100%);
+  color: #5e4d66;
+  border: 1px solid rgba(112, 75, 131, 0.18);
+  box-shadow:
+    0 4px 12px -6px rgba(42, 20, 48, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  letter-spacing: 0.01em;
+}
+
+.badge-closed::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.45rem;
+  border-radius: 9999px;
+  vertical-align: 1px;
+  background: #a493ab;
+  box-shadow: 0 0 0 2px rgba(164, 147, 171, 0.22);
+}
+
+@keyframes badge-open-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(31, 154, 74, 0.45); }
+  70% { box-shadow: 0 0 0 6px rgba(31, 154, 74, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(31, 154, 74, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-open::before { animation: none; }
 }
 
 .badge-dark-gold {
   background-color: rgba(42, 20, 48, 0.88);
-  color: var(--lime-300);
+  color: var(--accent-yellow);
   border: 1px solid rgba(201, 165, 238, 0.42);
 }
 
@@ -197,7 +247,7 @@ body {
   box-shadow:
     0 12px 32px -10px rgba(22, 8, 28, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    inset 0 -1px 0 rgba(212, 230, 122, 0.2);
+    inset 0 -1px 0 rgba(12, 96, 40, 0.1);
   transition:
     transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
     background 280ms ease,
@@ -228,7 +278,7 @@ body {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(235, 255, 170, 0.22) 50%,
+    rgba(255, 255, 255, 0.18) 50%,
     transparent 100%
   );
   transition: left 680ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -240,7 +290,7 @@ body {
 }
 
 .stat-glass-card .font-display {
-  color: #e8f59b;
+  color: var(--accent-yellow);
   font-size: clamp(2rem, 3.2vw, 2.7rem);
   line-height: 1.1;
   font-weight: 700;
@@ -259,10 +309,10 @@ body {
     background: linear-gradient(
       150deg,
       rgba(255, 255, 255, 0.22) 0%,
-      rgba(235, 255, 170, 0.12) 52%,
+      rgba(12, 96, 40, 0.12) 52%,
       rgba(201, 165, 238, 0.08) 100%
     );
-    border-color: rgba(212, 230, 122, 0.55);
+    border-color: rgba(12, 96, 40, 0.28);
     box-shadow:
       0 16px 36px -10px rgba(22, 8, 28, 0.38),
       inset 0 1px 0 rgba(255, 255, 255, 0.52);
@@ -447,12 +497,12 @@ body {
 }
 
 .btn-outline:hover {
-  background: linear-gradient(180deg, #f7f8ee 0%, rgba(212, 230, 122, 0.26) 100%);
+  background: linear-gradient(180deg, #f7f8ee 0%, rgba(12, 96, 40, 0.13) 100%);
   border-color: var(--green-600);
   color: var(--green-900);
   box-shadow:
     0 10px 22px -6px rgba(42, 20, 48, 0.09),
-    0 2px 8px -2px rgba(143, 174, 69, 0.28);
+    0 2px 8px -2px rgba(12, 96, 40, 0.28);
 }
 
 /* Floating White Button (Hero Secondary) */
@@ -543,7 +593,7 @@ body {
 
 /* Typography & Accents */
 .kicker-gold {
-  color: var(--green-700);
+  color: var(--green-900);
 }
 
 .text-royal-ink {
@@ -1343,7 +1393,7 @@ body {
   padding-bottom: 5.25rem;
   background:
     radial-gradient(ellipse 52% 44% at 14% 16%, rgba(201, 165, 238, 0.22) 0%, transparent 64%),
-    radial-gradient(ellipse 48% 42% at 88% 84%, rgba(212, 230, 122, 0.24) 0%, transparent 64%),
+    radial-gradient(ellipse 48% 42% at 88% 84%, rgba(12, 96, 40, 0.12) 0%, transparent 64%),
     linear-gradient(180deg, #f7f6ee 0%, #f2f0e4 100%);
 }
 
@@ -1368,7 +1418,7 @@ body {
   overflow: hidden;
   background:
     radial-gradient(ellipse 50% 38% at 12% 10%, rgba(201, 165, 238, 0.18) 0%, transparent 62%),
-    radial-gradient(ellipse 48% 38% at 90% 88%, rgba(212, 230, 122, 0.2) 0%, transparent 62%),
+    radial-gradient(ellipse 48% 38% at 90% 88%, rgba(12, 96, 40, 0.1) 0%, transparent 62%),
     linear-gradient(180deg, #f7f6ee 0%, #f0f0e3 100%);
 }
 
@@ -1436,7 +1486,7 @@ body {
   right: 18%;
   height: 2px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, rgba(152, 112, 168, 0.45) 0%, rgba(201, 165, 238, 0.72) 48%, rgba(143, 174, 69, 0.55) 100%);
+  background: linear-gradient(90deg, rgba(152, 112, 168, 0.45) 0%, rgba(201, 165, 238, 0.72) 48%, rgba(12, 96, 40, 0.55) 100%);
   opacity: 0.8;
 }
 
@@ -1449,10 +1499,10 @@ body {
   margin-bottom: 1.05rem;
   border-radius: 9999px;
   background: radial-gradient(circle at 32% 28%, #704b83 0%, #4a2650 56%, #2a1430 100%);
-  color: #d4e67a;
+  color: var(--accent-yellow);
   border: 2px solid #c9a5ee;
   box-shadow:
-    inset 0 0 0 2px rgba(212, 230, 122, 0.24),
+    inset 0 0 0 2px rgba(12, 96, 40, 0.12),
     0 8px 18px -6px rgba(42, 20, 48, 0.42);
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
 }
@@ -1621,7 +1671,7 @@ body {
   padding-bottom: 5rem;
   background:
     radial-gradient(ellipse 50% 42% at 88% 16%, rgba(201, 165, 238, 0.2) 0%, transparent 64%),
-    radial-gradient(ellipse 48% 42% at 12% 84%, rgba(212, 230, 122, 0.22) 0%, transparent 64%),
+    radial-gradient(ellipse 48% 42% at 12% 84%, rgba(12, 96, 40, 0.11) 0%, transparent 64%),
     linear-gradient(180deg, #f2f0e4 0%, #f7f6ee 52%, #f0f0e3 100%);
 }
 
@@ -1719,8 +1769,7 @@ body {
 }
 
 @media (min-width: 1024px) {
-  .stats-charts-grid,
-  .exhibition-grid {
+  .stats-charts-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.65rem;
   }
@@ -1963,12 +2012,20 @@ body {
     padding: 1.5rem 1.75rem;
   }
 
+  /* Exhibition cards: full-width row, time column on the left (same as timeline) */
+  .event-card-exhibition {
+    grid-template-columns: 172px 1fr;
+    align-items: stretch;
+  }
+
   .event-card-exhibition .event-card-time {
-    padding: 1.45rem 1.65rem 0.5rem;
+    padding: 1.5rem 1.35rem 1.5rem 1.55rem;
+    border-right: 1px solid rgba(214, 173, 104, 0.28);
+    background: linear-gradient(180deg, rgba(250, 247, 245, 0.72) 0%, rgba(244, 235, 247, 0.3) 100%);
   }
 
   .event-card-exhibition .event-card-body {
-    padding: 0.45rem 1.65rem 1.65rem;
+    padding: 1.5rem 1.75rem;
   }
 }
 
@@ -2048,4 +2105,1040 @@ body {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.55rem;
+}
+
+/* ==========================================================
+   Highlight cards — purple hover interaction
+   ========================================================== */
+.highlight-card {
+  background: linear-gradient(180deg, #f3eaf8 0%, #ffffff 50%, #fffdf8 100%);
+  background-size: 100% 200%;
+  background-position: 0 100%;
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    background-position 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Purple top bar that grows from the centre */
+.highlight-card::before {
+  left: 50%;
+  right: auto;
+  width: 0;
+  height: 3px;
+  transform: translateX(-50%);
+  opacity: 1;
+  background: linear-gradient(90deg, transparent 0%, #9870a8 22%, #704b83 50%, #9870a8 78%, transparent 100%);
+  transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.highlight-card h3,
+.highlight-card .highlight-en-label {
+  transition: color 260ms ease;
+}
+
+.highlight-card .highlight-diamond-rule span {
+  transition: background 260ms ease;
+}
+
+.highlight-card .highlight-diamond-rule path {
+  transition: stroke 260ms ease, fill 260ms ease;
+}
+
+.highlight-card::after {
+  transition: opacity 320ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .highlight-card:hover {
+    transform: translateY(-6px);
+    background-position: 0 0;
+    border-color: rgba(152, 112, 168, 0.6);
+    box-shadow:
+      0 24px 46px -18px rgba(74, 38, 80, 0.34),
+      0 6px 16px -6px rgba(112, 75, 131, 0.22),
+      0 0 0 4px rgba(201, 165, 238, 0.16);
+  }
+
+  .highlight-card:hover::before {
+    width: 72%;
+  }
+
+  .highlight-card:hover .highlight-medallion {
+    transform: translateY(-3px) scale(1.08);
+    border-color: #e2cdf7;
+    box-shadow:
+      inset 0 0 0 2px rgba(201, 165, 238, 0.45),
+      0 14px 28px -8px rgba(74, 38, 80, 0.55),
+      0 0 0 6px rgba(201, 165, 238, 0.28);
+  }
+
+  .highlight-card:hover h3 {
+    color: #4a2650;
+  }
+
+  .highlight-card:hover .highlight-en-label {
+    color: #704b83;
+  }
+
+  .highlight-card:hover .highlight-diamond-rule span {
+    background: linear-gradient(90deg, transparent 0%, rgba(152, 112, 168, 0.8) 50%, transparent 100%);
+  }
+
+  .highlight-card:hover .highlight-diamond-rule path {
+    stroke: #9870a8;
+    fill: #f6effa;
+  }
+
+  .highlight-card:hover::after {
+    opacity: 0.65;
+    transform: rotate(45deg) scale(1.15);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z' stroke='%239870a8' stroke-width='1.3'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%239870a8'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .highlight-card,
+  .highlight-card::before,
+  .highlight-card::after,
+  .highlight-card .highlight-medallion {
+    transition: none;
+  }
+  .highlight-card:hover,
+  .highlight-card:hover .highlight-medallion,
+  .highlight-card:hover::after {
+    transform: none;
+  }
+}
+
+/* ==========================================================
+   Site-wide purple hover interactions
+   (news, registration, events, speakers, documents, stats, forms)
+   ========================================================== */
+
+/* --- 1. All hoverable cards: purple border, glow and top bar --- */
+.card-soft-hover::before {
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, #9870a8 22%, #704b83 50%, #9870a8 78%, transparent 100%);
+}
+
+.card-soft-hover .text-royal-ink,
+.card-soft-hover .text-imperial {
+  transition: color 260ms ease;
+}
+
+.card-soft-hover a svg {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .card-soft-hover:hover {
+    transform: translateY(-5px);
+    border-color: rgba(152, 112, 168, 0.6);
+    box-shadow:
+      0 22px 44px -18px rgba(74, 38, 80, 0.32),
+      0 6px 16px -6px rgba(112, 75, 131, 0.2),
+      0 0 0 4px rgba(201, 165, 238, 0.16);
+  }
+  .card-soft-hover:hover::before {
+    width: 72%;
+  }
+  .card-soft-hover:hover .text-royal-ink {
+    color: #4a2650;
+  }
+  .card-soft-hover:hover .highlight-medallion {
+    border-color: #e2cdf7;
+    box-shadow:
+      inset 0 0 0 2px rgba(201, 165, 238, 0.45),
+      0 14px 28px -8px rgba(74, 38, 80, 0.55),
+      0 0 0 6px rgba(201, 165, 238, 0.28);
+  }
+  /* "View more" arrows nudge forward */
+  .card-soft-hover:hover a:not(.media-zoom-frame) svg {
+    transform: translateX(4px);
+  }
+}
+
+/* --- 2. Images: soft purple veil on hover (news, speakers) --- */
+@media (hover: hover) {
+  .media-zoom-frame::after {
+    background: linear-gradient(160deg, rgba(42, 20, 48, 0.08) 0%, rgba(112, 75, 131, 0.14) 55%, rgba(201, 165, 238, 0.22) 100%);
+  }
+  .card-soft-hover:hover .media-zoom-frame img,
+  .media-zoom-frame:hover img {
+    transform: scale(1.06);
+    filter: saturate(1.06);
+  }
+  .news-card:hover .media-zoom-frame::after {
+    opacity: 0.85;
+  }
+}
+
+/* --- 3. News card details --- */
+.news-date-pill {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 260ms ease, box-shadow 260ms ease;
+}
+
+.news-card-footer {
+  transition: border-color 260ms ease;
+}
+
+@media (hover: hover) {
+  .news-card:hover .news-date-pill {
+    transform: translateY(-2px);
+    background: rgba(74, 38, 80, 0.95);
+    border-color: rgba(201, 165, 238, 0.6);
+    box-shadow: 0 8px 18px -4px rgba(42, 20, 48, 0.45);
+  }
+  .news-card:hover .news-card-footer {
+    border-top-color: rgba(152, 112, 168, 0.4);
+  }
+  .news-card:hover .news-arrow-circle,
+  .news-arrow-circle:hover {
+    background: linear-gradient(135deg, #9870a8 0%, #704b83 50%, #4a2650 100%);
+    transform: translateX(4px) rotate(-8deg);
+    box-shadow:
+      0 8px 18px -4px rgba(74, 38, 80, 0.5),
+      0 0 0 4px rgba(201, 165, 238, 0.3);
+  }
+}
+
+/* --- 4. Event cards & timeline (calm: wide cards) --- */
+.event-card-time {
+  transition: color 260ms ease, background-color 260ms ease, border-color 260ms ease;
+}
+
+/* Wide event cards: no top bar, gentle lift, no outer ring */
+.event-card-timeline.card-soft-hover::before,
+.event-card-exhibition.card-soft-hover::before {
+  display: none;
+}
+
+@media (hover: hover) {
+  .event-card-timeline.card-soft-hover:hover,
+  .event-card-exhibition.card-soft-hover:hover {
+    transform: translateY(-2px);
+    border-color: rgba(152, 112, 168, 0.45);
+    box-shadow:
+      0 14px 30px -16px rgba(74, 38, 80, 0.22),
+      0 3px 10px -4px rgba(112, 75, 131, 0.12);
+  }
+  .card-soft-hover:hover .event-card-time {
+    color: #704b83;
+  }
+  .timeline-item:hover .timeline-dot {
+    background: #ffffff;
+    border-color: #9870a8;
+    box-shadow: 0 0 0 4px rgba(201, 165, 238, 0.28);
+  }
+}
+
+@media (hover: hover) and (min-width: 640px) {
+  .event-card-timeline.card-soft-hover:hover .event-card-time,
+  .event-card-exhibition.card-soft-hover:hover .event-card-time {
+    background: linear-gradient(180deg, rgba(243, 234, 248, 0.9) 0%, rgba(243, 234, 248, 0.45) 100%);
+    border-right-color: rgba(152, 112, 168, 0.3);
+  }
+}
+
+/* --- 5. Document & content lists: row highlight with purple side bar --- */
+.divide-gold-soft > li,
+.divide-gold-soft > article {
+  position: relative;
+  transition: background-color 260ms ease;
+}
+
+.divide-gold-soft > li::before,
+.divide-gold-soft > article::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 3px;
+  border-radius: 0 9999px 9999px 0;
+  background: linear-gradient(180deg, #9870a8 0%, #704b83 100%);
+  transform: scaleY(0);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.divide-gold-soft .highlight-medallion,
+.divide-gold-soft .text-gold-champagne {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), color 260ms ease, box-shadow 280ms ease;
+}
+
+@media (hover: hover) {
+  .divide-gold-soft > li:hover,
+  .divide-gold-soft > article:hover {
+    background-color: rgba(201, 165, 238, 0.12);
+  }
+  .divide-gold-soft > li:hover::before,
+  .divide-gold-soft > article:hover::before {
+    transform: scaleY(1);
+  }
+  .divide-gold-soft > li:hover .highlight-medallion {
+    transform: scale(1.08) rotate(-6deg);
+    box-shadow:
+      0 10px 22px -8px rgba(74, 38, 80, 0.5),
+      0 0 0 5px rgba(201, 165, 238, 0.3);
+  }
+  .divide-gold-soft > article:hover .text-gold-champagne {
+    color: #704b83;
+    transform: scale(1.12);
+  }
+  .divide-gold-soft > li:hover .text-royal-ink,
+  .divide-gold-soft > article:hover .text-royal-ink {
+    color: #4a2650;
+  }
+}
+
+/* --- 6. Stat number panels (statistics & about pages) --- */
+.stats-grid > .card-soft {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms ease,
+    border-color 260ms ease;
+}
+
+.stats-grid > .card-soft::after {
+  content: '';
+  position: absolute;
+  right: -30px;
+  top: -30px;
+  width: 110px;
+  height: 110px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(201, 165, 238, 0.45) 0%, transparent 70%);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 360ms ease, transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.stats-grid > .card-soft .font-display {
+  transition: color 260ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: left center;
+}
+
+@media (hover: hover) {
+  .stats-grid > .card-soft:hover {
+    transform: translateY(-4px);
+    border-color: rgba(152, 112, 168, 0.55);
+    box-shadow:
+      0 18px 36px -16px rgba(74, 38, 80, 0.3),
+      0 0 0 4px rgba(201, 165, 238, 0.14);
+  }
+  .stats-grid > .card-soft:hover::after {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .stats-grid > .card-soft:hover .font-display {
+    color: #4a2650;
+    transform: scale(1.06);
+  }
+}
+
+/* --- 7. Chart panels & single detail cards: gentle purple border on hover --- */
+.stats-charts-grid > .card-soft,
+.speaker-detail-card,
+.service-card {
+  transition: box-shadow 300ms ease, border-color 260ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .stats-charts-grid > .card-soft:hover,
+  .speaker-detail-card:hover,
+  .service-card:hover {
+    border-color: rgba(152, 112, 168, 0.5);
+    box-shadow:
+      0 20px 40px -18px rgba(74, 38, 80, 0.26),
+      0 0 0 4px rgba(201, 165, 238, 0.12);
+  }
+  .service-card:hover {
+    transform: translateY(-3px);
+  }
+  .service-card:hover .highlight-medallion {
+    transform: translateY(-2px) scale(1.06);
+    box-shadow:
+      inset 0 0 0 2px rgba(201, 165, 238, 0.45),
+      0 14px 28px -8px rgba(74, 38, 80, 0.55),
+      0 0 0 6px rgba(201, 165, 238, 0.28);
+  }
+}
+
+/* --- 8. Search / filter forms: purple focus ring --- */
+.filter-form-card {
+  transition: box-shadow 260ms ease, border-color 260ms ease;
+}
+
+.filter-form-card:focus-within {
+  border-color: rgba(152, 112, 168, 0.55);
+  box-shadow:
+    0 14px 30px -16px rgba(74, 38, 80, 0.24),
+    0 0 0 4px rgba(201, 165, 238, 0.22);
+}
+
+/* --- Reduced motion --- */
+@media (prefers-reduced-motion: reduce) {
+  .card-soft-hover:hover,
+  .card-soft-hover:hover a svg,
+  .news-card:hover .news-date-pill,
+  .news-card:hover .news-arrow-circle,
+  .divide-gold-soft > li:hover .highlight-medallion,
+  .divide-gold-soft > article:hover .text-gold-champagne,
+  .stats-grid > .card-soft:hover,
+  .stats-grid > .card-soft:hover .font-display,
+  .service-card:hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================
+   Registration cards — full purple hover (matches highlight cards)
+   ========================================================== */
+.reg-grid > .card-soft-hover {
+  background: linear-gradient(180deg, #f3eaf8 0%, #ffffff 50%, #fffdf8 100%);
+  background-size: 100% 200%;
+  background-position: 0 100%;
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    background-position 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reg-grid > .card-soft-hover .highlight-medallion {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease, border-color 260ms ease;
+}
+
+.reg-grid .highlight-diamond-rule span {
+  transition: background 260ms ease;
+}
+
+.reg-grid .highlight-diamond-rule path {
+  transition: stroke 260ms ease, fill 260ms ease;
+}
+
+.reg-grid .highlight-desc {
+  transition: color 260ms ease;
+}
+
+.reg-grid .badge-open,
+.reg-grid .badge-closed {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+}
+
+@media (hover: hover) {
+  .reg-grid > .card-soft-hover:hover {
+    background-position: 0 0;
+  }
+  .reg-grid > .card-soft-hover:hover .highlight-medallion {
+    transform: translateY(-3px) scale(1.08);
+  }
+  .reg-grid > .card-soft-hover:hover .highlight-diamond-rule span {
+    background: linear-gradient(90deg, transparent 0%, rgba(152, 112, 168, 0.8) 50%, transparent 100%);
+  }
+  .reg-grid > .card-soft-hover:hover .highlight-diamond-rule path {
+    stroke: #9870a8;
+    fill: #f6effa;
+  }
+  .reg-grid > .card-soft-hover:hover .highlight-desc {
+    color: #3a2342;
+  }
+  .reg-grid > .card-soft-hover:hover .badge-open,
+  .reg-grid > .card-soft-hover:hover .badge-closed {
+    transform: translateY(-1px);
+  }
+  /* Register button inside the card turns purple */
+  .reg-grid > .card-soft-hover:hover .btn-outline {
+    background: linear-gradient(135deg, #9870a8 0%, #704b83 50%, #4a2650 100%);
+    border-color: rgba(201, 165, 238, 0.6);
+    color: #ffffff;
+    box-shadow:
+      0 12px 24px -8px rgba(74, 38, 80, 0.5),
+      0 0 0 4px rgba(201, 165, 238, 0.2);
+  }
+}
+
+/* Outline buttons everywhere: purple hover instead of green */
+.btn-outline:hover {
+  background: linear-gradient(180deg, #ffffff 0%, rgba(201, 165, 238, 0.22) 100%);
+  border-color: #9870a8;
+  color: #4a2650;
+  box-shadow:
+    0 10px 22px -6px rgba(74, 38, 80, 0.16),
+    0 0 0 3px rgba(201, 165, 238, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reg-grid > .card-soft-hover:hover .highlight-medallion,
+  .reg-grid > .card-soft-hover:hover .badge-open,
+  .reg-grid > .card-soft-hover:hover .badge-closed {
+    transform: none;
+  }
+}
+
+/* Header brand: Rajabhat University seal + Rajabhat Expo 2027 logo */
+.header-logo-seal {
+  display: block;
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+}
+
+.header-logo-divider {
+  display: block;
+  width: 1px;
+  height: 28px;
+  background: rgba(112, 75, 131, 0.22);
+}
+
+.header-logo-expo {
+  display: block;
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 480px) {
+  .header-logo-seal { height: 34px; }
+  .header-logo-divider { height: 24px; }
+  .header-logo-expo { height: 32px; }
+}
+
+/* ==========================================================
+   About page — Rajabhat Expo 2027 event information (ei-*)
+   ========================================================== */
+.about-hero-grid .highlight-desc {
+  white-space: pre-line;
+  line-height: 1.85;
+}
+
+.ei-tagline {
+  margin: -0.75rem 0 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #704b83;
+}
+
+.ei-motto {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  background: rgba(201, 165, 238, 0.18);
+  border: 1px solid rgba(152, 112, 168, 0.3);
+  color: #4a2650;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.ei-motto svg { color: #c99a1e; }
+
+@media (min-width: 1024px) {
+  .ei-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.ei-subhead {
+  margin: 2rem 0 1rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #4a2650;
+}
+
+/* Venues */
+.ei-venues {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1100px) {
+  .ei-venues { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.ei-venue {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.6rem 1.5rem 1.5rem;
+  overflow: hidden;
+}
+
+.ei-venue::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: linear-gradient(90deg, #4a2650, #9870a8);
+}
+
+.ei-tone-orchid::before { background: linear-gradient(90deg, #704b83, #c9a5ee); }
+.ei-tone-plum::before { background: linear-gradient(90deg, #2a1430, #704b83); }
+
+.ei-venue-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.ei-venue-no {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 28%, #704b83 0%, #4a2650 56%, #2a1430 100%);
+  color: #f1c732;
+  font-family: var(--font-display, inherit);
+  font-size: 1.35rem;
+  font-weight: 800;
+  border: 2px solid #c9a5ee;
+  box-shadow: 0 8px 18px -8px rgba(42, 20, 48, 0.45);
+}
+
+.ei-venue-name {
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #2a1430;
+}
+
+.ei-venue-role {
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #704b83;
+}
+
+.ei-venue-hours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 0.95rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f6effa 0%, #fbf8fc 100%);
+  border: 1px solid rgba(152, 112, 168, 0.22);
+  color: #5e4d66;
+  font-size: 0.85rem;
+}
+
+.ei-venue-hours svg { color: #704b83; }
+
+.ei-venue-hours strong {
+  margin-left: auto;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #4a2650;
+}
+
+.ei-venue-theme {
+  font-weight: 700;
+  color: #0c6028;
+  font-size: 0.92rem;
+}
+
+.ei-venue-sub {
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #704b83;
+}
+
+.ei-checklist {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.ei-checklist li {
+  position: relative;
+  padding-left: 1.35rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #3a2342;
+}
+
+.ei-checklist li::before {
+  content: '';
+  position: absolute;
+  left: 0.15rem;
+  top: 0.5em;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #9870a8, #704b83);
+}
+
+.ei-venue-note {
+  margin-top: auto;
+  padding: 0.8rem 0.95rem;
+  border-radius: 14px;
+  background: rgba(241, 199, 50, 0.12);
+  border-left: 3px solid #f1c732;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: #4a3a1f;
+}
+
+/* Flow */
+.ei-flow { padding: 1.5rem; }
+
+.ei-flow-steps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  counter-reset: none;
+}
+
+@media (min-width: 640px) {
+  .ei-flow-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ei-flow-steps-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+.ei-flow-steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1rem 0.75rem;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #faf6fc 0%, #ffffff 100%);
+  border: 1px solid rgba(152, 112, 168, 0.22);
+  text-align: center;
+}
+
+.ei-flow-steps li strong { color: #2a1430; font-weight: 800; }
+.ei-flow-steps li span:last-child:not(.ei-flow-dot) { color: #704b83; font-weight: 700; font-size: 0.9rem; }
+
+.ei-flow-dot {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: #4a2650;
+  color: #f1c732;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+/* Connect */
+.ei-connect {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) { .ei-connect { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .ei-connect { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.ei-connect-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 1.15rem 1.2rem;
+}
+
+/* Pavilions / teacher items */
+.ei-pavilions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) { .ei-pavilions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .ei-pavilions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.ei-pavilion {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.1rem 1.2rem;
+}
+
+.ei-teacher { align-items: flex-start; }
+
+.ei-pavilion-no {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #9870a8 0%, #4a2650 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1.05rem;
+  box-shadow: 0 6px 14px -6px rgba(74, 38, 80, 0.5);
+}
+
+/* Plans & figures */
+.ei-plan-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .ei-plan-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .ei-plan-grid-reverse { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+}
+
+.ei-figure {
+  margin: 0;
+  overflow: hidden;
+}
+
+.ei-figure figcaption {
+  padding: 0.75rem 1rem;
+  font-size: 0.82rem;
+  color: #5e4d66;
+  border-top: 1px solid rgba(152, 112, 168, 0.18);
+}
+
+.ei-table-card { padding: 1.25rem 1.35rem; }
+
+.ei-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.ei-table th {
+  text-align: left;
+  padding: 0.55rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #704b83;
+  border-bottom: 2px solid rgba(152, 112, 168, 0.3);
+}
+
+.ei-table td {
+  padding: 0.6rem 0.5rem;
+  color: #3a2342;
+  border-bottom: 1px solid rgba(152, 112, 168, 0.14);
+  vertical-align: top;
+}
+
+.ei-table td:not(:first-child),
+.ei-table th:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ei-table tbody tr { transition: background-color 220ms ease; }
+
+@media (hover: hover) {
+  .ei-table tbody tr:hover { background: rgba(201, 165, 238, 0.12); }
+}
+
+.ei-table tfoot td {
+  font-weight: 800;
+  color: #4a2650;
+  border-bottom: 0;
+  border-top: 2px solid rgba(152, 112, 168, 0.3);
+}
+
+.ei-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 0.5rem;
+  border-radius: 3px;
+  vertical-align: 0;
+}
+
+/* Booths */
+.ei-booths {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) { .ei-booths { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.ei-booth {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+}
+
+.ei-booth-code {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #f1eaf6;
+  border: 1px solid rgba(152, 112, 168, 0.35);
+  color: #4a2650;
+  font-weight: 800;
+}
+
+/* Central parts */
+.ei-two-col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) { .ei-two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.ei-part { overflow: hidden; display: flex; flex-direction: column; }
+.ei-part-body { padding: 1.25rem 1.35rem 1.4rem; }
+
+.ei-part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.ei-inline-list {
+  margin-top: 1.5rem;
+  padding: 1.15rem 1.35rem;
+}
+
+.ei-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.ei-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 9999px;
+  background: #f6effa;
+  border: 1px solid rgba(152, 112, 168, 0.25);
+  color: #4a2650;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ei-chip svg { color: #704b83; }
+
+/* Research map rows */
+.ei-theme-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  align-items: start;
+  padding: 1.15rem 1.35rem;
+}
+
+.ei-theme-result {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-self: start;
+  padding: 0.35rem 0.8rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #eef7f0 0%, #dcefe2 100%);
+  border: 1px solid rgba(12, 96, 40, 0.18);
+  color: #0c6028;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+@media (min-width: 900px) {
+  .ei-theme-row { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .ei-theme-result { grid-column: auto; justify-self: end; }
+}
+
+/* Additional events */
+.ei-extra-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  padding: 1.15rem 1.35rem;
+}
+
+@media (min-width: 640px) {
+  .ei-extra-row { grid-template-columns: 150px minmax(0, 1fr); gap: 1.25rem; }
+}
+
+.ei-extra-date {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ei-extra-date strong { color: #4a2650; font-weight: 800; }
+.ei-extra-date span { color: #704b83; font-size: 0.85rem; font-weight: 600; }
+.ei-extra-pin { flex-shrink: 0; margin-top: 0.15rem; color: #704b83; }
+
+/* ==========================================================
+   Readability fix — highlight & registration card hover
+   (lighter tint, darker text, crisper medallion)
+   ========================================================== */
+.highlight-card,
+.reg-grid > .card-soft-hover {
+  background: linear-gradient(180deg, #faf6fc 0%, #ffffff 32%, #ffffff 100%);
+  background-size: 100% 200%;
+  background-position: 0 100%;
+}
+
+@media (hover: hover) {
+  .highlight-card:hover,
+  .reg-grid > .card-soft-hover:hover {
+    background-position: 0 0;
+    border-color: rgba(112, 75, 131, 0.45);
+    box-shadow:
+      0 18px 36px -16px rgba(42, 20, 48, 0.28),
+      0 4px 12px -6px rgba(42, 20, 48, 0.12);
+  }
+
+  .highlight-card:hover .highlight-medallion,
+  .reg-grid > .card-soft-hover:hover .highlight-medallion {
+    transform: translateY(-2px) scale(1.05);
+    border-color: #c9a5ee;
+    box-shadow:
+      0 10px 20px -8px rgba(42, 20, 48, 0.5),
+      0 0 0 4px rgba(201, 165, 238, 0.22);
+  }
+
+  .highlight-card:hover h3,
+  .reg-grid > .card-soft-hover:hover h3 {
+    color: #2a1430;
+  }
+
+  .highlight-card:hover .highlight-en-label {
+    color: #4a2650;
+  }
+
+  .highlight-card:hover .highlight-desc,
+  .reg-grid > .card-soft-hover:hover .highlight-desc {
+    color: #2f2236;
+  }
+
+  .highlight-card:hover::after {
+    opacity: 0.4;
+  }
 }
