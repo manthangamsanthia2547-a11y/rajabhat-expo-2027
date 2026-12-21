@@ -10,7 +10,7 @@ function render_page_start(string $page, string $description = ''): string
         ? '<p class="text-pearl-soft mt-3 max-w-xl text-base leading-relaxed">' . e($description) . '</p>'
         : '';
 
-    return '<section class="page-header-banner bg-royal-band thai-lattice-royal relative overflow-hidden text-white">'
+    return '<section class="page-header-banner page-header-' . e($page !== '' ? $page : 'home') . ' bg-royal-band thai-lattice-royal relative overflow-hidden text-white">'
         . render_kanok_corners('gold', true)
         . render_weave('right-0 bottom-0 w-[340px] text-gold-champagne opacity-20')
         . '<div class="' . WRAP_CLASS . ' page-header-content pt-8 pb-10 sm:pt-10 sm:pb-12">'

@@ -3142,3 +3142,112 @@ body {
     opacity: 0.4;
   }
 }
+
+/* ==========================================================
+   Schedule page — header background image
+   (text stays readable thanks to a purple fade on the left)
+   ========================================================== */
+.page-header-banner.page-header-schedule {
+  min-height: 300px;
+  background-color: #4a2650;
+  background-image:
+    linear-gradient(90deg, rgba(42, 20, 48, 0.78) 0%, rgba(42, 20, 48, 0.5) 38%, rgba(42, 20, 48, 0) 62%),
+    url('../media/covers/cover-schedule-purple.jpg');
+  background-size: cover, cover;
+  background-position: center, right center;
+  background-repeat: no-repeat;
+}
+
+/* Hide the lattice glow overlay and corner ornaments so the image stays clean */
+.page-header-banner.page-header-schedule::after {
+  display: none;
+}
+
+.page-header-banner.page-header-schedule .thai-corner {
+  opacity: 0.12;
+}
+
+@media (max-width: 767px) {
+  .page-header-banner.page-header-schedule {
+    min-height: 240px;
+    background-image:
+      linear-gradient(180deg, rgba(42, 20, 48, 0.72) 0%, rgba(42, 20, 48, 0.55) 100%),
+      url('../media/covers/cover-schedule-purple.jpg');
+    background-position: center, 72% center;
+  }
+}
+
+/* Remove the silk weave pattern over the schedule image (it would sit on the illustrations) */
+.page-header-banner.page-header-schedule > svg.pointer-events-none.absolute {
+  display: none;
+}
+
+/* ==========================================================
+   Exhibition page — header background image
+   (text stays readable thanks to a purple fade on the left)
+   ========================================================== */
+.page-header-banner.page-header-exhibition {
+  min-height: 300px;
+  background-color: #3a1760;
+  background-image:
+    linear-gradient(90deg, rgba(42, 20, 48, 0.7) 0%, rgba(42, 20, 48, 0.42) 38%, rgba(42, 20, 48, 0) 60%),
+    url('../media/covers/cover-exhibition-purple.jpg');
+  background-size: cover, cover;
+  background-position: center, right center;
+  background-repeat: no-repeat;
+}
+
+.page-header-banner.page-header-exhibition::after,
+.page-header-banner.page-header-exhibition > svg.pointer-events-none.absolute {
+  display: none;
+}
+
+.page-header-banner.page-header-exhibition .thai-corner {
+  opacity: 0.12;
+}
+
+@media (max-width: 767px) {
+  .page-header-banner.page-header-exhibition {
+    min-height: 240px;
+    background-image:
+      linear-gradient(180deg, rgba(42, 20, 48, 0.72) 0%, rgba(42, 20, 48, 0.55) 100%),
+      url('../media/covers/cover-exhibition-purple.jpg');
+    background-position: center, 68% center;
+  }
+}
+
+/* ==========================================================
+   Conference page — header background image
+   (light image: stronger purple fade on the left for white text)
+   ========================================================== */
+.page-header-banner.page-header-conference {
+  min-height: 300px;
+  background-color: #4a2650;
+  background-image:
+    linear-gradient(90deg, rgba(42, 20, 48, 0.9) 0%, rgba(58, 29, 65, 0.78) 30%, rgba(74, 38, 80, 0.4) 55%, rgba(74, 38, 80, 0.08) 78%),
+    linear-gradient(0deg, rgba(42, 20, 48, 0.25) 0%, rgba(42, 20, 48, 0) 40%),
+    url('../media/covers/cover-conference-purple.jpg');
+  background-size: cover, cover, cover;
+  background-position: center, center, 70% 88%;
+  background-repeat: no-repeat;
+}
+
+.page-header-banner.page-header-conference::after,
+.page-header-banner.page-header-conference > svg.pointer-events-none.absolute {
+  display: none;
+}
+
+.page-header-banner.page-header-conference .thai-corner {
+  opacity: 0.12;
+}
+
+@media (max-width: 767px) {
+  .page-header-banner.page-header-conference {
+    min-height: 240px;
+    background-image:
+      linear-gradient(180deg, rgba(42, 20, 48, 0.82) 0%, rgba(42, 20, 48, 0.68) 100%),
+      url('../media/covers/cover-conference-purple.jpg');
+    background-size: cover, cover;
+    background-position: center, 60% center;
+  }
+}
