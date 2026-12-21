@@ -1,0 +1,11 @@
+# Standard line endings & binary markers (no Git LFS required for team cloning)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary

@@ -1,0 +1,105 @@
+<?php
+declare(strict_types=1);
+
+const SITE = [
+    'titleTH' => 'ราชภัฏเพื่อแผ่นดิน · Rajabhat Expo 2027',
+    'titleEN' => 'Rajabhat Expo 2027',
+    'dateTH'  => '13–16 กุมภาพันธ์ 2570',
+    'dateEN'  => '13–16 February 2027',
+];
+
+const MEDIA = [
+    'heroBanner'   => 'assets/media/banners/hero-banner.jpg',
+    'pageHeaderBg' => 'assets/media/covers/cover-about.jpg',
+    'logoNrru'     => 'assets/media/brand/logo_nrru.webp',
+    'favicon'      => 'assets/favicon.png',
+];
+
+const PAGE_COVERS = [
+    'schedule'      => 'assets/media/banners/hero-banner-2.jpg',
+    'exhibition'    => 'assets/media/banners/hero-banner-4.jpg',
+    'conference'    => 'assets/media/source/news_0543d2856894.webp',
+    'speakers'      => 'assets/media/covers/cover-speakers-bright.jpg',
+    'documents'     => 'assets/media/source/news_2446dfd196c0.webp',
+    'certificates'  => 'assets/media/source/news_3dec2b65399e.webp',
+    'news'          => 'assets/media/banners/hero-banner-3.jpg',
+    'about'         => 'assets/media/banners/hero-banner.jpg',
+    'login'         => 'assets/media/source/news_4e328c789552.webp',
+    'register'      => 'assets/media/source/news_5b85ec9bb528.webp',
+    'statistics'    => 'assets/media/source/news_6085fb8ffa79.webp',
+    'design-system' => 'assets/media/source/news_65955b40033a.webp',
+];
+
+const NAV_ITEMS = [
+    ['', 'หน้าแรก', 'Home'],
+    ['schedule', 'กำหนดการ', 'Schedule'],
+    ['exhibition', 'นิทรรศการ', 'Exhibition'],
+    ['conference', 'ประชุมเสวนา', 'Conference'],
+    ['speakers', 'วิทยากร', 'Speakers'],
+    ['documents', 'เอกสาร', 'Documents'],
+    ['certificates', 'ใบประกาศนียบัตร', 'Certificates'],
+    ['news', 'ข่าวสาร', 'News'],
+    ['about', 'เกี่ยวกับงาน', 'About'],
+    ['login', 'เข้าสู่ระบบ', 'Login'],
+    ['register', 'ลงทะเบียน', 'Register'],
+    ['statistics', 'สถิติผู้เข้าร่วมงาน', 'Event Statistics'],
+];
+
+const WRAP_CLASS  = 'mx-auto w-full max-w-[1376px] px-5 sm:px-8 lg:px-12';
+const FIELD_CLASS = 'field-soft';
+const PANEL_CLASS = 'card-soft';
+
+$lang = (isset($_GET['lang']) && $_GET['lang'] === 'en') ? 'en' : 'th';
+$isEn = ($lang === 'en');
+
+function e(string $value): string
+{
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function t(string $th, string $en): string
+{
+    global $isEn;
+    return $isEn ? $en : $th;
+}
+
+function page_url(string $page = '', array $extra = []): string
+{
+    global $isEn;
+    $params = [];
+    if ($page !== '') {
+        $params['page'] = $page;
+    }
+    foreach ($extra as $k => $v) {
+        if ($v !== '' && $v !== null) {
+            $params[$k] = $v;
+        }
+    }
+    if ($isEn && !array_key_exists('lang', $params)) {
+        $params['lang'] = 'en';
+    }
+    $query = http_build_query($params);
+    return $query !== '' ? 'index.php?' . $query : 'index.php';
+}
+
+function lang_url(string $targetLang): string
+{
+    $params = $_GET;
+    if ($targetLang === 'en') {
+        $params['lang'] = 'en';
+    } else {
+        unset($params['lang']);
+    }
+    $query = http_build_query($params);
+    return $query !== '' ? 'index.php?' . $query : 'index.php';
+}
+
+function find_nav_item(string $page): ?array
+{
+    foreach (NAV_ITEMS as $item) {
+        if ($item[0] === $page) {
+            return $item;
+        }
+    }
+    return null;
+}

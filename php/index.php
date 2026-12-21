@@ -1,0 +1,35 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/config/site.php';
+require_once __DIR__ . '/data/expo_data.php';
+require_once __DIR__ . '/includes/icons.php';
+require_once __DIR__ . '/includes/thai_patterns.php';
+require_once __DIR__ . '/includes/components.php';
+require_once __DIR__ . '/includes/page_layout.php';
+
+$page = isset($_GET['page']) ? trim((string) $_GET['page']) : '';
+
+$routes = [
+    ''              => __DIR__ . '/pages/home.php',
+    'schedule'      => __DIR__ . '/pages/events.php',
+    'exhibition'    => __DIR__ . '/pages/events.php',
+    'conference'    => __DIR__ . '/pages/events.php',
+    'speakers'      => __DIR__ . '/pages/speakers.php',
+    'documents'     => __DIR__ . '/pages/documents.php',
+    'certificates'  => __DIR__ . '/pages/service.php',
+    'news'          => __DIR__ . '/pages/news.php',
+    'about'         => __DIR__ . '/pages/about.php',
+    'login'         => __DIR__ . '/pages/service.php',
+    'register'      => __DIR__ . '/pages/register.php',
+    'statistics'    => __DIR__ . '/pages/statistics.php',
+    'design-system' => __DIR__ . '/pages/design-system.php',
+];
+
+if (!array_key_exists($page, $routes)) {
+    $page = '';
+}
+
+require __DIR__ . '/includes/header.php';
+require $routes[$page];
+require __DIR__ . '/includes/footer.php';

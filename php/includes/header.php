@@ -1,0 +1,76 @@
+<?php
+declare(strict_types=1);
+
+$navItem = find_nav_item($page);
+$pageTitle = ($navItem ? t($navItem[1], $navItem[2]) : 'Design System') . ' | Rajabhat Expo 2027';
+
+$langSwitchHtml = '<div class="lang-switch-shell ml-2 flex shrink-0 items-center gap-0.5 rounded-full p-1" aria-label="' . e(t('ภาษา', 'Language')) . '">'
+    . '<a href="' . e(lang_url('th')) . '" aria-current="' . (!$isEn ? 'true' : 'false') . '" class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full px-3 text-[13px] font-bold transition-all duration-200 ' . (!$isEn ? 'lang-pill-active' : 'text-[#32143f]/75 hover:text-[#32143f]') . '">TH</a>'
+    . '<a href="' . e(lang_url('en')) . '" aria-current="' . ($isEn ? 'true' : 'false') . '" class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full px-3 text-[13px] font-bold transition-all duration-200 ' . ($isEn ? 'lang-pill-active' : 'text-[#32143f]/75 hover:text-[#32143f]') . '">EN</a>'
+    . '</div>';
+
+$desktopLinksHtml = '';
+foreach (array_slice(NAV_ITEMS, 0, 11) as [$id, $th, $eng]) {
+    $active = ($page === $id);
+    $cls = 'nav-link-item flex min-h-11 items-center rounded-full px-3.5 text-[14.5px] font-semibold whitespace-nowrap '
+        . ($active ? 'nav-link-active' : '');
+    $aria = $active ? ' aria-current="page"' : '';
+    $desktopLinksHtml .= '<a href="' . e(page_url($id)) . '"' . $aria . ' class="' . $cls . '">' . e(t($th, $eng)) . '</a>';
+}
+?><!doctype html>
+<html lang="<?= e($lang) ?>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><?= e($pageTitle) ?></title>
+  <link rel="icon" href="<?= e(MEDIA['favicon']) ?>">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="bg-pearl text-[#32143f]">
+  <div id="page-loader" class="page-loader-bar" aria-hidden="true"></div>
+  <header class="header-bar sticky top-0 z-30 px-3 py-2.5 sm:px-6 lg:px-8">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-[#32143f] focus:px-4 focus:py-2.5 focus:text-white">
+      <?= e(t('ข้ามไปยังเนื้อหา', 'Skip to content')) ?>
+    </a>
+    <div class="mx-auto flex max-w-[1520px] items-center justify-center">
+      <div class="nav-pill-shell border-gradient-gold flex items-center gap-2.5 rounded-full px-5 py-2">
+        <a aria-label="<?= e(t('หน้าแรก', 'Home')) ?>" href="<?= e(page_url('')) ?>" class="inline-flex shrink-0 items-center gap-2.5 rounded-full py-1 pr-3 pl-1.5 text-base font-bold text-[#32143f] transition-colors duration-200 hover:text-[#54236b] xl:pr-4">
+          <?= render_img(MEDIA['logoNrru'], 'NRRU', 'h-7 w-6 object-contain', true) ?>
+          <span class="font-display tracking-tight">Rajabhat Expo 2027</span>
+        </a>
+
+        <nav aria-label="<?= e(t('เมนูหลัก', 'Main navigation')) ?>" class="hidden items-center gap-1 xl:flex">
+          <?= $desktopLinksHtml ?>
+          <?= $langSwitchHtml ?>
+        </nav>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="grid size-10 place-items-center rounded-full border border-[#d6ad68]/40 bg-[#faf7f5] text-[#32143f] transition-all duration-200 hover:border-[#d6ad68] active:scale-95 xl:hidden"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="<?= e(t('เปิดเมนู', 'Open menu')) ?>"
+        >
+          <span id="mobile-icon-open"><?= render_icon('menu', 20) ?></span>
+          <span id="mobile-icon-close" class="hidden"><?= render_icon('close', 20) ?></span>
+        </button>
+      </div>
+    </div>
+
+    <nav
+      id="mobile-nav"
+      aria-label="<?= e(t('เมนูหลัก', 'Main navigation')) ?>"
+      class="mx-auto mt-2.5 hidden max-h-[75vh] max-w-[1440px] overflow-auto rounded-[22px] border border-[#d6ad68]/35 bg-white p-4 shadow-[0_18px_40px_-10px_rgba(50,20,63,0.18)] xl:hidden"
+    >
+      <div class="grid grid-cols-2 gap-1.5">
+        <?= $desktopLinksHtml ?>
+        <div class="col-span-2 mt-2 flex items-center justify-between border-t border-[#d6ad68]/25 pt-3">
+          <span class="text-xs font-semibold text-[#5d5166]"><?= e(t('เลือกภาษา', 'Language')) ?></span>
+          <?= $langSwitchHtml ?>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
