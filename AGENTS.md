@@ -43,3 +43,21 @@ Tailwind emits utility classes in `@layer utilities`, and CSS outside any cascad
 - Use double quotes for strings containing apostrophes (`"We're here to help"`), or escape them in single-quoted strings. An unescaped apostrophe in a single-quoted string breaks the build.
 - Ensure JSX tags are closed and braces are balanced.
 - Export components as default exports.
+
+## Team workflow (PHP site in `php/`)
+
+This repo is worked on by two people in parallel. Agents MUST follow this split to avoid merge conflicts.
+
+**Ownership**
+- Frontend (friend): `php/assets/**`, `php/includes/**` (header, footer, components, icons, thai_patterns, page_layout), and the HTML/markup part of `php/pages/*.php`.
+- Backend (teammate on `feature/backend`): `php/lib/**`, `php/config/**`, `php/data/**`, `php/index.php` (routing), and any new `php/api/` or `php/actions/`.
+
+**Rules**
+- Never commit directly to `main` and never force-push. Work on your own branch (`feature/frontend`, `feature/backend`, ...) and open a Pull Request.
+- Before starting: `git pull origin main`, then merge `origin/main` into your branch.
+- Do not edit files owned by the other side. If you must, keep the change minimal and tell the user first.
+- Backend logic (reading `$_GET`, filtering, pagination, data access) lives in `php/lib/`. `php/pages/*.php` should only call those functions (`query_str`, `query_int`, `filter_*`, `paginate`, ...) and render HTML. Do not add query/filter logic back into pages.
+- Frontend must not change function names/signatures in `php/lib/` or variable names that pages receive from them (`$filtered`, `$allCats`, `$slice`, `$totalPages`, ...) without agreeing with the backend owner.
+- `matches_query()` lives in `php/includes/components.php` and is used by `php/lib/queries.php`; keep it.
+- Never commit secrets: `.env*`, DB passwords, API keys.
+- Run `php -l <file>` on changed PHP files before committing.

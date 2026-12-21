@@ -3,12 +3,14 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config/site.php';
 require_once __DIR__ . '/data/expo_data.php';
+require_once __DIR__ . '/lib/request.php';
 require_once __DIR__ . '/includes/icons.php';
 require_once __DIR__ . '/includes/thai_patterns.php';
 require_once __DIR__ . '/includes/components.php';
+require_once __DIR__ . '/lib/queries.php';
 require_once __DIR__ . '/includes/page_layout.php';
 
-$page = isset($_GET['page']) ? trim((string) $_GET['page']) : '';
+$page = query_str('page');
 
 $routes = [
     ''              => __DIR__ . '/pages/home.php',

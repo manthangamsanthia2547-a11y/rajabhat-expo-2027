@@ -1,20 +1,14 @@
 <?php
 declare(strict_types=1);
 
-$newsList = expo_data()['news'] ?? [];
-$newsId = isset($_GET['id']) ? trim((string) $_GET['id']) : '';
-$q = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
-$cat = isset($_GET['cat']) ? trim((string) $_GET['cat']) : '';
-$p = max(1, isset($_GET['p']) ? (int) $_GET['p'] : 1);
+$newsList = news_all();
+$newsId = query_str('id');
+$q = query_str('q');
+$cat = query_str('cat');
+$p = max(1, query_int('p', 1));
 
 if ($newsId !== '') {
-    $current = null;
-    foreach ($newsList as $item) {
-        if ((string) ($item['id'] ?? '') === $newsId) {
-            $current = $item;
-            break;
-        }
-    }
+    $current = news_find($newsId);
     if ($current !== null) {
         echo render_page_start('news');
         $imgSrc = resolve_media($current['img'] ?? '') ?: MEDIA['heroBanner'];
@@ -56,18 +50,13 @@ if ($newsId !== '') {
     }
 }
 
-$allCats = array_values(array_unique(array_filter(array_map(fn ($x) => (string) ($x['cat'] ?? ''), $newsList))));
-$filtered = array_values(array_filter($newsList, function (array $item) use ($cat, $q): bool {
-    if ($cat !== '' && ($item['cat'] ?? '') !== $cat) {
-        return false;
-    }
-    return matches_query($q, $item['title'] ?? '', $item['desc'] ?? '', $item['body'] ?? '');
-}));
+$allCats = unique_cats($newsList);
+$filtered = filter_news($newsList, $cat, $q);
 
-$perPage = 9;
-$totalPages = max(1, (int) ceil(count($filtered) / $perPage));
-$p = min($p, $totalPages);
-$slice = array_slice($filtered, ($p - 1) * $perPage, $perPage);
+$paged = paginate($filtered, $p, 9);
+$p = $paged['page'];
+$totalPages = $paged['totalPages'];
+$slice = $paged['items'];
 
 echo render_page_start('news', t('ติดตามข่าวสาร ประกาศ และความเคลื่อนไหวจากงานมหกรรม', 'Official announcements and event updates.'));
 ?>
