@@ -23,7 +23,7 @@ foreach (array_slice(NAV_ITEMS, 0, 11) as [$id, $th, $eng]) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($pageTitle) ?></title>
-  <link rel="icon" href="<?= e(MEDIA['favicon']) ?>">
+  <link rel="icon" type="image/png" href="<?= e(asset_url(MEDIA['favicon'])) ?>">
   <link rel="stylesheet" href="<?= e(asset_url('assets/css/style.css')) ?>">
   <link rel="stylesheet" href="<?= e(asset_url('assets/css/theme.css')) ?>">
 </head>
