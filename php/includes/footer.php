@@ -57,6 +57,6 @@ declare(strict_types=1);
   <button id="back-to-top" type="button" class="back-to-top" aria-label="<?= e(t('กลับขึ้นด้านบน', 'Back to top')) ?>" title="<?= e(t('กลับขึ้นด้านบน', 'Back to top')) ?>">
     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
   </button>
-  <script defer src="assets/js/interactions.js"></script>
+  <script defer src="<?= e(asset_url('assets/js/interactions.js')) ?>"></script>
 </body>
 </html>

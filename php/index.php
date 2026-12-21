@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/config/site.php';
 require_once __DIR__ . '/data/expo_data.php';
 require_once __DIR__ . '/lib/request.php';
+require_once __DIR__ . '/lib/assets.php';
 require_once __DIR__ . '/data/event_info.php';
 require_once __DIR__ . '/includes/icons.php';
 require_once __DIR__ . '/includes/thai_patterns.php';
@@ -25,6 +26,8 @@ $routes = [
     'about'         => __DIR__ . '/pages/about.php',
     'login'         => __DIR__ . '/pages/service.php',
     'register'      => __DIR__ . '/pages/register.php',
+    'register-form' => __DIR__ . '/pages/register_form.php',
+    'register-success' => __DIR__ . '/pages/register_success.php',
     'statistics'    => __DIR__ . '/pages/statistics.php',
     'design-system' => __DIR__ . '/pages/design-system.php',
 ];

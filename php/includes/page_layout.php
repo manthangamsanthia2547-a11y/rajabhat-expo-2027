@@ -23,7 +23,7 @@ function render_page_start(string $page, string $description = ''): string
         . '<h1 class="text-[clamp(2rem,5vw,3.35rem)] leading-tight font-extrabold text-white">' . e($title) . '</h1>'
         . $descHtml
         . '</div></section>'
-        . '<div class="inner-page-surface">'
+        . '<div class="inner-page-surface inner-page-' . e($page !== '' ? $page : 'home') . '">'
         . render_silk_wave_bg()
         . render_kanok_diagonal('gold')
         . '<div class="' . WRAP_CLASS . ' relative z-10 py-10 lg:py-13">';

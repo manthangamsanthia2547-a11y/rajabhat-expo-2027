@@ -56,7 +56,7 @@ function render_img(?string $src, string $alt = '', string $className = '', bool
 {
     $resolved = resolve_media($src);
     if ($resolved === '') {
-        return '<div class="flex min-h-20 flex-col items-center justify-center gap-2 bg-[#faf7f5] px-3 text-center text-xs font-medium text-[#5d5166] ' . e($className) . '">'
+        return '<div class="flex min-h-20 flex-col items-center justify-center gap-2 bg-[#faf7f5] px-3 text-center text-xs font-medium text-[#425175] ' . e($className) . '">'
             . render_icon('photo', 22)
             . '<span>' . e(t('พื้นที่สำหรับรูปภาพ', 'Image placeholder')) . '</span>'
             . '</div>';
@@ -97,7 +97,7 @@ function render_select_field(array $options, string $selected = ''): string
         $sel = ($opt === $selected) ? ' selected' : '';
         $opts .= '<option value="' . e($opt) . '"' . $sel . '>' . e(cat_label($opt)) . '</option>';
     }
-    return '<label class="block min-w-0 text-sm font-bold text-[#32143f]">'
+    return '<label class="block min-w-0 text-sm font-bold text-[#061b4d]">'
         . '<span class="mb-1.5 block">' . e(t('หมวดหมู่', 'Category')) . '</span>'
         . '<select name="cat" onchange="this.form.submit()" class="' . FIELD_CLASS . ' sm:min-w-[190px]">' . $opts . '</select>'
         . '</label>';
@@ -105,7 +105,7 @@ function render_select_field(array $options, string $selected = ''): string
 
 function render_empty_state(): string
 {
-    return '<p role="status" class="' . PANEL_CLASS . ' p-6 text-sm text-[#5d5166]">'
+    return '<p role="status" class="' . PANEL_CLASS . ' p-6 text-sm text-[#425175]">'
         . e(t('ไม่พบรายการที่ตรงกับคำค้นหา ลองปรับคำค้นหรือตัวกรองใหม่อีกครั้ง', 'No matching items found. Try adjusting your search or filter.'))
         . '</p>';
 }
@@ -159,12 +159,12 @@ function render_news_card(array $item): string
     $catIcon = $catIconMap[$catRaw] ?? 'star';
 
     return '<article class="' . PANEL_CLASS . ' card-soft-hover news-card group flex min-w-0 flex-col overflow-hidden">'
-        . '<a href="' . e($url) . '" class="media-zoom-frame relative block overflow-hidden bg-[#f4edf7]">'
+        . '<a href="' . e($url) . '" class="media-zoom-frame relative block overflow-hidden bg-[#f0f1f4]">'
         . render_img($imgSrc, $title, 'news-thumb-img')
         . '<span class="news-date-pill">' . render_icon('cal', 13) . '<span>' . e($dateShort) . '</span></span>'
         . '</a>'
         . '<div class="flex flex-1 flex-col p-5">'
-        . '<h3 class="text-royal-ink text-[17px] leading-snug font-bold"><a class="transition-colors duration-200 hover:text-[#684477]" href="' . e($url) . '">' . e($title) . '</a></h3>'
+        . '<h3 class="text-royal-ink text-[17px] leading-snug font-bold"><a class="transition-colors duration-200 hover:text-[#2b4990]" href="' . e($url) . '">' . e($title) . '</a></h3>'
         . '<p class="highlight-desc mt-2 line-clamp-2 text-[13.5px]">' . e($desc) . '</p>'
         . '<div class="news-card-footer mt-auto flex items-center justify-between gap-2 pt-3.5">'
         . '<span class="news-cat-label inline-flex items-center gap-1.5 text-xs font-semibold">' . render_icon($catIcon, 15) . '<span>' . e($cat) . '</span></span>'
@@ -194,7 +194,7 @@ function render_registration_grid(): string
             . '<p class="highlight-desc mb-5">' . e(t($r['desc'] ?? '', REG_EN_DESCS[$i] ?? ($r['desc'] ?? ''))) . '</p>'
             . '<div class="mt-auto w-full">'
             . '<span class="inline-block rounded-full px-3.5 py-1 text-xs font-bold ' . $badgeCls . '">' . e($statusText) . '</span>'
-            . ($isOpen ? '<div class="mt-3.5">' . render_btn($url, t('ไปยังระบบลงทะเบียน', 'Open official registration'), 'outline', 'external') . '</div>' : '')
+            . ($isOpen ? '<div class="mt-3.5">' . render_btn(page_url('register-form', ['type' => (string) $i]), t('ไปยังระบบลงทะเบียน', 'Go to registration form'), 'outline', 'arrow') . '</div>' : '')
             . '</div></article>';
     }
     return $html . '</div>';

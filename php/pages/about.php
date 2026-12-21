@@ -15,7 +15,7 @@ echo render_page_start('about', tr($ov['concept']));
     <p class="highlight-desc whitespace-pre-line leading-[1.85]"><?= e(tr($ov['desc'])) ?></p>
     <p class="ei-motto"><?= render_diamond(14) ?> <?= e(tr($ov['motto'])) ?></p>
   </div>
-  <div class="media-zoom-frame rounded-[22px] shadow-[0_12px_30px_-8px_rgba(67,32,79,0.16)]">
+  <div class="media-zoom-frame rounded-[22px] shadow-[0_12px_30px_-8px_rgba(11, 38, 100,0.16)]">
     <?= render_img($info['images']['overview'], tr(['3 พื้นที่จัดงาน Rajabhat Expo 2027', 'The three Rajabhat Expo 2027 venues']), 'block w-full object-cover') ?>
   </div>
 </div>
