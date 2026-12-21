@@ -4,7 +4,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/../config/site.php';      // e()
 require_once __DIR__ . '/../lib/db.php';
 require_once __DIR__ . '/../lib/security.php';
+require_once __DIR__ . '/../data/expo_data.php';   // resolve_media()
 require_once __DIR__ . '/entities.php';
+require_once __DIR__ . '/ui.php';
 
 const ADMIN_IDLE_SECONDS   = 7200;  // หมดเวลาถ้าไม่ได้ใช้งาน 2 ชั่วโมง
 const ADMIN_MAX_ATTEMPTS   = 5;     // ผิดได้กี่ครั้ง
@@ -59,36 +61,6 @@ function flash_get(): ?array
     $f = $_SESSION['flash'] ?? null;
     unset($_SESSION['flash']);
     return is_array($f) ? $f : null;
-}
-
-function admin_layout_start(string $title, ?string $user): void
-{
-    $css = 'admin.css?v=' . (int) @filemtime(__DIR__ . '/admin.css');
-    echo '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">'
-        . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        . '<meta name="robots" content="noindex,nofollow">'
-        . '<title>' . e($title) . ' · แอดมิน Rajabhat Expo 2027</title>'
-        . '<link rel="stylesheet" href="' . e($css) . '"></head><body>';
-    if ($user !== null) {
-        echo '<header class="top"><div class="bar"><a class="brand" href="' . e(a_url()) . '">แอดมิน · Rajabhat Expo 2027</a><nav>'
-            . '<a href="' . e(a_url()) . '">แดชบอร์ด</a>';
-        foreach (ADMIN_ENTITIES as $k => $def) {
-            echo '<a href="' . e(a_url(['a' => 'list', 'e' => $k])) . '">' . e($def['label']) . '</a>';
-        }
-        echo '<a href="' . e(a_url(['a' => 'messages'])) . '">ข้อความติดต่อ</a>'
-            . '<form method="post" action="' . e(a_url(['a' => 'logout'])) . '" class="inline">' . csrf_field()
-            . '<button class="link" type="submit">ออกจากระบบ (' . e($user) . ')</button></form>'
-            . '</nav></div></header>';
-    }
-    echo '<main class="wrap">';
-    if (($f = flash_get()) !== null) {
-        echo '<div class="flash ' . e($f[0]) . '" role="status">' . e($f[1]) . '</div>';
-    }
-}
-
-function admin_layout_end(): void
-{
-    echo '</main></body></html>';
 }
 
 // ---------- เข้าสู่ระบบ ----------

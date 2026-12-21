@@ -9,11 +9,16 @@ declare(strict_types=1);
 const ADMIN_ENTITIES = [
     'news' => [
         'label'     => 'ข่าวสาร',
+        'icon'      => 'news',
+        'singular'  => 'ข่าว',
+        'sub'       => 'จัดการข่าวประชาสัมพันธ์ของเว็บไซต์',
+        'search'    => 'title',
         'table'     => 'news',
         'manual_id' => true,
         'new_order' => 'top',
         'order_by'  => 'sort_order ASC, id DESC',
-        'list'      => ['id' => 'ID', 'title' => 'หัวข้อ', 'category' => 'หมวด', 'date_label' => 'วันที่'],
+        'columns'   => [['image', 'Cover', 'thumb'], ['title', 'Title', 'text'], ['category', 'Type', 'text'], ['views', 'Views', 'views'], ['updated_at', 'Update', 'date']],
+        'preview'   => ['news', 'id'],
         'fields'    => [
             ['title',       'หัวข้อข่าว',                 'text',     500, true],
             ['description', 'คำอธิบายสั้น',               'textarea', 1000, false],
@@ -30,10 +35,15 @@ const ADMIN_ENTITIES = [
     ],
     'speakers' => [
         'label'     => 'วิทยากร',
+        'icon'      => 'mic',
+        'singular'  => 'วิทยากร',
+        'sub'       => 'จัดการรายชื่อและประวัติวิทยากร',
+        'search'    => 'name',
         'table'     => 'speakers',
         'new_order' => 'bottom',
         'order_by'  => 'sort_order ASC, id ASC',
-        'list'      => ['id' => 'ID', 'name' => 'ชื่อ', 'organization' => 'หน่วยงาน'],
+        'columns'   => [['image', 'Photo', 'thumb'], ['name', 'Name', 'text'], ['organization', 'Organization', 'text'], ['updated_at', 'Update', 'date']],
+        'preview'   => ['speakers', 'id'],
         'fields'    => [
             ['name',         'ชื่อ-สกุล',       'text',     255, true],
             ['position',     'ตำแหน่ง',          'text',     255, false],
@@ -46,10 +56,15 @@ const ADMIN_ENTITIES = [
     ],
     'documents' => [
         'label'     => 'เอกสาร',
+        'icon'      => 'file',
+        'singular'  => 'เอกสาร',
+        'sub'       => 'จัดการเอกสาร แบบฟอร์ม และลิงก์ดาวน์โหลด',
+        'search'    => 'title',
         'table'     => 'documents',
         'new_order' => 'bottom',
         'order_by'  => 'sort_order ASC, id ASC',
-        'list'      => ['id' => 'ID', 'title' => 'ชื่อเอกสาร', 'category' => 'หมวด'],
+        'columns'   => [['title', 'Title', 'text'], ['category', 'Type', 'text'], ['meta', 'File', 'text'], ['updated_at', 'Update', 'date']],
+        'preview'   => ['documents', null],
         'fields'    => [
             ['title',       'ชื่อเอกสาร',                'text',     600, true],
             ['description', 'คำอธิบาย',                  'textarea', 1000, false],
@@ -59,9 +74,9 @@ const ADMIN_ENTITIES = [
             ['sort_order',  'ลำดับ (เลขน้อยแสดงก่อน เว้นว่างเพื่อให้ระบบจัดให้)', 'number', 0, false],
         ],
     ],
-    'schedule'   => ['label' => 'กำหนดการ',   'type' => 'schedule']   + ['table' => 'events'],
-    'exhibition' => ['label' => 'นิทรรศการ',  'type' => 'exhibition'] + ['table' => 'events'],
-    'conference' => ['label' => 'ประชุมเสวนา', 'type' => 'conference'] + ['table' => 'events'],
+    'schedule'   => ['label' => 'กำหนดการ',    'icon' => 'calendar', 'singular' => 'กิจกรรม', 'sub' => 'จัดการกำหนดการกิจกรรมตลอดการจัดงาน',  'type' => 'schedule',   'table' => 'events'],
+    'exhibition' => ['label' => 'นิทรรศการ',   'icon' => 'building', 'singular' => 'รายการนิทรรศการ', 'sub' => 'จัดการรายการนิทรรศการ', 'type' => 'exhibition', 'table' => 'events'],
+    'conference' => ['label' => 'ประชุมเสวนา', 'icon' => 'chat',     'singular' => 'หัวข้อเสวนา', 'sub' => 'จัดการหัวข้อประชุมและเสวนา',     'type' => 'conference', 'table' => 'events'],
 ];
 
 /** ฟิลด์ร่วมของ events (กำหนดการ/นิทรรศการ/ประชุมเสวนา) */
@@ -75,7 +90,9 @@ function admin_entity(string $key): ?array
         $e += [
             'new_order' => 'bottom',
             'order_by'  => 'sort_order ASC, id ASC',
-            'list'      => ['id' => 'ID', 'day' => 'วัน', 'time_text' => 'เวลา', 'title' => 'กิจกรรม'],
+            'search'    => 'title',
+            'columns'   => [['day', 'Day', 'day'], ['time_text', 'Time', 'text'], ['title', 'Title', 'text'], ['category', 'Type', 'text'], ['updated_at', 'Update', 'date']],
+            'preview'   => [null, null],
             'fields'    => [
                 ['day',         'วันที่จัดงาน (20, 21, 22 หรือ 0 = ทุกวัน)', 'number', 0, false],
                 ['time_text',   'เวลา (เช่น 09.00 – 10.00)', 'text',     60,  false],
