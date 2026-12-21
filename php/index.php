@@ -26,6 +26,8 @@ $routes = [
     'about'         => __DIR__ . '/pages/about.php',
     'login'         => __DIR__ . '/pages/service.php',
     'register'      => __DIR__ . '/pages/register.php',
+    'register-form' => __DIR__ . '/pages/register_form.php',
+    'register-success' => __DIR__ . '/pages/register_success.php',
     'statistics'    => __DIR__ . '/pages/statistics.php',
     'design-system' => __DIR__ . '/pages/design-system.php',
 ];
