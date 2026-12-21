@@ -83,9 +83,11 @@ function render_search_field(string $value = ''): string
 {
     return '<label class="text-royal-ink block min-w-0 flex-1 text-sm font-bold">'
         . '<span class="mb-1.5 block">' . e(t('ค้นหา', 'Search')) . '</span>'
-        . '<span class="relative block">'
-        . '<span class="text-lavender pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2">' . render_icon('search', 18) . '</span>'
-        . '<input type="search" name="q" value="' . e($value) . '" placeholder="' . e(t('พิมพ์คำค้นแล้วกด Enter…', 'Enter a keyword…')) . '" class="' . FIELD_CLASS . ' pl-11">'
+        . '<span class="search-field-wrap relative block">'
+        . '<span class="search-field-icon text-lavender pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2">' . render_icon('search', 18) . '</span>'
+        . '<input type="search" name="q" value="' . e($value) . '" placeholder="' . e(t('พิมพ์คำค้นแล้วกด Enter…', 'Enter a keyword…')) . '" class="' . FIELD_CLASS . ' search-field-input pl-11">'
+        . '<kbd class="search-kbd" aria-hidden="true" title="' . e(t('กด / เพื่อค้นหา', 'Press / to search')) . '">/</kbd>'
+        . '<button type="button" class="search-clear" aria-label="' . e(t('ล้างคำค้น', 'Clear search')) . '" tabindex="-1">&times;</button>'
         . '</span>'
         . '</label>';
 }
@@ -99,7 +101,7 @@ function render_select_field(array $options, string $selected = ''): string
     }
     return '<label class="block min-w-0 text-sm font-bold text-[#061b4d]">'
         . '<span class="mb-1.5 block">' . e(t('หมวดหมู่', 'Category')) . '</span>'
-        . '<select name="cat" onchange="this.form.submit()" class="' . FIELD_CLASS . ' sm:min-w-[190px]">' . $opts . '</select>'
+        . '<select name="cat" onchange="this.form.submit()" class="' . FIELD_CLASS . ' filter-select sm:min-w-[190px]">' . $opts . '</select>'
         . '</label>';
 }
 

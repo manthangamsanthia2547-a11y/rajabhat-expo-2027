@@ -351,3 +351,48 @@
     statObserver.observe(el);
   });
 })();
+
+/* Search / filter card: clear button, "/" shortcut, Esc to clear, searching state */
+(function () {
+  var inputs = document.querySelectorAll('.search-field-input');
+  if (!inputs.length) return;
+
+  inputs.forEach(function (input) {
+    var wrap = input.closest('.search-field-wrap');
+    var clearBtn = wrap ? wrap.querySelector('.search-clear') : null;
+    var form = input.form;
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        var hadValue = input.defaultValue !== '';
+        input.value = '';
+        input.focus();
+        // if the page was already filtered by this keyword, reload without it
+        if (hadValue && form) form.requestSubmit ? form.requestSubmit() : form.submit();
+      });
+    }
+
+    input.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && input.value !== '') {
+        ev.preventDefault();
+        input.value = '';
+      }
+    });
+
+    if (form) {
+      form.addEventListener('submit', function () {
+        form.classList.add('is-searching');
+      });
+    }
+  });
+
+  // press "/" anywhere (not while typing) to jump to the search box
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    var t = ev.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    ev.preventDefault();
+    inputs[0].focus();
+    inputs[0].select();
+  });
+})();
