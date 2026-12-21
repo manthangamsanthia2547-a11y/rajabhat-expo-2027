@@ -1,29 +1,56 @@
 /* ==========================================================================
-   Rajabhat Expo 2027 — Design System
-   Direction: ROYAL PURPLE × LAVENDER × CHAMPAGNE GOLD (Liquid Glass Edition)
+   Rajabhat Expo 2027 — Tonal Color Design System
+   Purple (Primary) × Sage Green (Secondary Light–Mid) × Champagne Gold (Accent)
    ========================================================================== */
 :root {
-  --deep-purple: #43204f;
-  --royal-deep-purple: #54236b;
-  --royal-purple: #54236b;
-  --imperial-purple: #684477;
-  --lavender-violet: #9870a8;
-  --light-lavender: #f0e9f2;
-  --champagne-gold: #d6ad68;
-  --soft-gold: #f0dca9;
-  --pearl-white: #faf7f5;
+  /* 1. Purple Tonal Scale (Primary Identity) */
+  --purple-900: #43204f;
+  --purple-800: #54236b;
+  --purple-700: #704b83;
+  --purple-500: #9870a8;
+  --purple-300: #c7acd0;
+  --purple-200: #e4d7e9;
+  --purple-100: #f4edf6;
+
+  /* 2. Sage Green Tonal Scale (Secondary — Light to Mid Tones) */
+  --sage-700: #4e705b;
+  --sage-600: #6f927a;
+  --sage-500: #8faf98;
+  --sage-400: #afc5b2;
+  --sage-300: #c7dccb;
+  --sage-200: #e3eee5;
+  --sage-100: #f2f7f2;
+
+  /* 3. Champagne Gold Tonal Scale (Accent Highlight Only) */
+  --gold-700: #98713c;
+  --gold-600: #b88b48;
+  --gold-500: #d6ad68;
+  --gold-400: #e8ca8a;
+  --gold-300: #f5dfae;
+  --gold-100: #fcf7eb;
+
+  /* Semantic Aliases */
+  --deep-purple: var(--purple-900);
+  --royal-deep-purple: var(--purple-800);
+  --royal-purple: var(--purple-800);
+  --imperial-purple: var(--purple-700);
+  --lavender-violet: var(--purple-500);
+  --light-lavender: var(--purple-100);
+  --champagne-gold: var(--gold-500);
+  --soft-gold: var(--gold-300);
+  --pearl-white: #faf8fb;
   --pure-white: #ffffff;
-  --ink-primary: #43204f;
+  --ink-primary: var(--purple-900);
   --ink-muted: #5d5166;
   --line-gold: rgba(214, 173, 104, 0.38);
-  --line-subtle: rgba(104, 68, 119, 0.1);
+  --line-subtle: rgba(112, 75, 131, 0.14);
 
-  /* Clean Luminous Royal Purple → Lavender gradients */
-  --grad-royal: linear-gradient(135deg, #5a3a69 0%, #684477 45%, #846496 82%, #9274a3 100%);
-  --grad-footer: linear-gradient(135deg, #5b3b6b 0%, #684477 50%, #866698 100%);
-  --grad-gold-metallic: linear-gradient(135deg, #f0dca9 0%, #e4c17d 42%, #d6ad68 74%, #bc9048 100%);
-  --grad-gold-metallic-hover: linear-gradient(135deg, #f7e9c4 0%, #ecd093 42%, #dfba75 74%, #c99c52 100%);
-  --grad-hairline: linear-gradient(90deg, #43204f 0%, #684477 32%, #d6ad68 70%, #f0dca9 100%);
+  /* Same-Family Tonal Gradients (Never muddy cross-hue mixes) */
+  --grad-royal: linear-gradient(132deg, #43204f 0%, #54236b 38%, #704b83 74%, #9870a8 100%);
+  --grad-footer: linear-gradient(132deg, #43204f 0%, #54236b 48%, #704b83 100%);
+  --grad-gold-metallic: linear-gradient(135deg, #f5dfae 0%, #e8ca8a 38%, #d6ad68 72%, #b88b48 100%);
+  --grad-gold-metallic-hover: linear-gradient(135deg, #fcf7eb 0%, #f5dfae 36%, #e8ca8a 72%, #d6ad68 100%);
+  --grad-hairline: linear-gradient(90deg, #54236b 0%, #9870a8 42%, #d6ad68 78%, #e8ca8a 100%);
 }
 
 /* Base Surface: strictly Pearl White & Pure White */
@@ -130,15 +157,15 @@ body {
 }
 
 .badge-gold-soft {
-  background-color: #faf3e4;
-  color: var(--royal-deep-purple);
-  border: 1px solid rgba(214, 173, 104, 0.48);
+  background-color: var(--sage-200);
+  color: var(--sage-700);
+  border: 1px solid var(--sage-400);
 }
 
 .badge-dark-gold {
-  background-color: rgba(50, 20, 63, 0.84);
-  color: var(--soft-gold);
-  border: 1px solid rgba(214, 173, 104, 0.58);
+  background-color: rgba(67, 32, 79, 0.86);
+  color: var(--gold-300);
+  border: 1px solid rgba(214, 173, 104, 0.56);
 }
 
 /* Ultra-Light Transparent Liquid Glass Stat Cards (Pure Glass + Champagne Gold) */
@@ -295,9 +322,9 @@ body {
 }
 
 .nav-link-item:hover {
-  background-color: #f4ecf9;
-  color: #54236b;
-  box-shadow: inset 0 0 0 1px rgba(152, 112, 168, 0.22);
+  background-color: var(--purple-100);
+  color: var(--purple-800);
+  box-shadow: inset 0 0 0 1px var(--purple-200);
 }
 
 @media (hover: hover) {
@@ -360,24 +387,24 @@ body {
   transform: translateY(0) scale(0.98);
 }
 
-/* Primary Button — Soft Royal Violet → Lavender Gradient */
+/* Primary Button — Tonal Purple 900 → 800 (Hover shifts up to 800 → 700) */
 .btn-primary,
 .btn-dark {
-  background: linear-gradient(135deg, #684477 0%, #836194 100%);
+  background: linear-gradient(135deg, var(--purple-900) 0%, var(--purple-800) 100%);
   color: var(--pure-white);
-  border: 1px solid rgba(245, 223, 174, 0.42);
+  border: 1px solid rgba(245, 223, 174, 0.38);
   box-shadow:
-    0 8px 22px -6px rgba(104, 68, 119, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    0 8px 22px -6px rgba(67, 32, 79, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .btn-primary:hover,
 .btn-dark:hover {
-  background: linear-gradient(135deg, #744d85 0%, #9274a3 100%);
-  border-color: var(--champagne-gold);
+  background: linear-gradient(135deg, var(--purple-800) 0%, var(--purple-700) 100%);
+  border-color: var(--gold-500);
   box-shadow:
-    0 12px 26px -6px rgba(104, 68, 119, 0.48),
-    0 2px 8px -2px rgba(214, 173, 104, 0.28);
+    0 12px 26px -6px rgba(84, 35, 107, 0.46),
+    0 2px 8px -2px rgba(214, 173, 104, 0.26);
 }
 
 /* Highlight Button — Metallic Champagne Gold Gradient */
@@ -399,21 +426,21 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.78);
 }
 
-/* Secondary Outline Button — Pure White + Soft Lavender/Gold Border */
+/* Secondary Outline Button — Soft Frosted White → Sage-100/200 Tonal Hover */
 .btn-outline {
   background: var(--pure-white);
-  color: var(--royal-deep-purple);
-  border: 1px solid rgba(84, 35, 107, 0.15);
-  box-shadow: 0 4px 14px -4px rgba(50, 20, 63, 0.06);
+  color: var(--purple-900);
+  border: 1px solid var(--purple-200);
+  box-shadow: 0 4px 14px -4px rgba(67, 32, 79, 0.06);
 }
 
 .btn-outline:hover {
-  background: #f8f3fb;
-  border-color: var(--champagne-gold);
-  color: var(--deep-purple);
+  background: linear-gradient(180deg, var(--sage-100) 0%, var(--sage-200) 100%);
+  border-color: var(--sage-400);
+  color: var(--purple-900);
   box-shadow:
-    0 10px 22px -6px rgba(50, 20, 63, 0.1),
-    0 2px 6px -2px rgba(214, 173, 104, 0.22);
+    0 10px 22px -6px rgba(67, 32, 79, 0.09),
+    0 2px 8px -2px rgba(175, 197, 178, 0.45);
 }
 
 /* Floating White Button (Hero Secondary) */
@@ -477,11 +504,11 @@ body {
     0 4px 14px -4px rgba(214, 173, 104, 0.22);
 }
 
-/* Clean Warm Soft-Gold Icon Badge */
+/* Clean Soft Sage Icon Badge */
 .icon-badge-royal {
-  background: #faf3e4;
-  color: var(--champagne-gold);
-  border: 1px solid rgba(214, 173, 104, 0.5);
+  background: var(--sage-100);
+  color: var(--sage-700);
+  border: 1px solid var(--sage-300);
 }
 
 /* Form Controls */
@@ -504,7 +531,7 @@ body {
 
 /* Typography & Accents */
 .kicker-gold {
-  color: #8f6928;
+  color: var(--gold-700);
 }
 
 .text-royal-ink {
@@ -512,7 +539,7 @@ body {
 }
 
 .text-imperial {
-  color: var(--royal-deep-purple);
+  color: var(--purple-800);
 }
 
 .text-muted-plum {
@@ -520,7 +547,7 @@ body {
 }
 
 .progress-royal {
-  background: linear-gradient(90deg, #684477 0%, #9274a3 55%, #d6ad68 100%);
+  background: linear-gradient(90deg, var(--purple-800) 0%, var(--purple-500) 65%, var(--gold-500) 100%);
 }
 
 /* ==========================================================================
@@ -1302,14 +1329,16 @@ body {
   position: relative;
   padding-top: 3.75rem;
   padding-bottom: 5.25rem;
-  background: radial-gradient(circle at 50% 45%, #fffdfb 0%, #fcf8fc 62%, #f4ebf7 100%);
+  background:
+    radial-gradient(ellipse 52% 44% at 88% 88%, rgba(227, 238, 229, 0.65) 0%, transparent 64%),
+    linear-gradient(180deg, #ffffff 0%, var(--purple-100) 100%);
 }
 
 .highlights-section h2 {
   font-size: clamp(1.9rem, 3.2vw, 2.55rem);
   line-height: 1.22;
   font-weight: 800;
-  color: #5b2c6f;
+  color: var(--purple-800);
   margin-top: 0.25rem;
 }
 
@@ -1324,7 +1353,9 @@ body {
 .inner-page-surface {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 35%, #fffdfb 0%, #fcf8fc 62%, #f4ebf7 100%);
+  background:
+    radial-gradient(ellipse 52% 40% at 90% 10%, rgba(227, 238, 229, 0.55) 0%, transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, var(--purple-100) 100%);
 }
 
 .highlights-silk-waves {
@@ -1574,7 +1605,9 @@ body {
 .section-news-soft {
   padding-top: 4rem;
   padding-bottom: 5rem;
-  background: radial-gradient(circle at 50% 40%, #ffffff 0%, #fcf8fc 64%, #f4ebf7 100%);
+  background:
+    radial-gradient(ellipse 50% 42% at 12% 16%, rgba(227, 238, 229, 0.58) 0%, transparent 64%),
+    linear-gradient(180deg, var(--purple-100) 0%, #ffffff 52%, var(--purple-100) 100%);
 }
 
 .section-news-soft .thai-corner {
