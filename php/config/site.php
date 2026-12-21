@@ -45,6 +45,7 @@ const NAV_ITEMS = [
     ['login', 'เข้าสู่ระบบ', 'Login'],
     ['register', 'ลงทะเบียน', 'Register'],
     ['statistics', 'สถิติผู้เข้าร่วมงาน', 'Event Statistics'],
+    ['contact', 'ติดต่อเรา', 'Contact'],   // ไม่แสดงในเมนูหลัก (header ใช้ 11 รายการแรก) ใช้ลิงก์ตรงแทน
 ];
 
 const WRAP_CLASS  = 'mx-auto w-full max-w-[1376px] px-5 sm:px-8 lg:px-12';
