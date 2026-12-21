@@ -9,7 +9,7 @@ export function StatisticsPage() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className={`${PANEL_CLASS} p-5`}>
-            <p className="font-display text-3xl text-royal">—</p>
+            <p className="font-display text-3xl text-grape">—</p>
             <p className="mt-2 text-sm text-muted">{t(`ตัวชี้วัดที่ 0${i + 1}`, `Metric 0${i + 1}`)}</p>
           </div>
         ))}
@@ -25,7 +25,7 @@ export function StatisticsPage() {
                   <span>—</span>
                 </div>
                 <div className="h-2.5 rounded-full bg-cream">
-                  <div className="h-full rounded-full bg-royal/30" style={{ width: `${w}%` }} />
+                  <div className="h-full rounded-full bg-mauve" style={{ width: `${w}%` }} />
                 </div>
               </div>
             ))}

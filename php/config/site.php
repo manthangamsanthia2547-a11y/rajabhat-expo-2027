@@ -12,6 +12,8 @@ const MEDIA = [
     'heroBanner'   => 'assets/media/banners/hero-banner.jpg',
     'pageHeaderBg' => 'assets/media/covers/cover-about.jpg',
     'logoNrru'     => 'assets/media/brand/logo_nrru.webp',
+    'logoExpo'     => 'assets/media/brand/logo_rajabhat_expo_2027.png',
+    'logoRajabhatU' => 'assets/media/brand/logo_rajabhat_university.png',
     'favicon'      => 'assets/favicon.png',
 ];
 

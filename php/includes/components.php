@@ -182,7 +182,7 @@ function render_registration_grid(): string
     foreach ($items as $i => $r) {
         $url = trim((string) ($r['url'] ?? ''));
         $isOpen = ($url !== '');
-        $badgeCls = $isOpen ? 'badge-gold-soft' : 'bg-pearl text-muted-plum';
+        $badgeCls = $isOpen ? 'badge-gold-soft badge-open' : 'badge-closed';
         $statusText = $isOpen
             ? t('เปิดรับสมัคร', 'Registration open')
             : t('เต็มแล้ว · ปิดรับสมัคร', 'Full · Registration closed');

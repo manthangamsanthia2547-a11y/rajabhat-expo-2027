@@ -4,12 +4,14 @@ import { Btn } from '@/components/ui/Button'
 import { SectionHead } from '@/components/ui/Common'
 
 const palette = [
-  ['Deep Navy', '#101F46'],
-  ['Royal Blue', '#193B78'],
-  ['Champagne Gold', '#D8B36A'],
-  ['Warm Cream', '#F8F4EC'],
-  ['White', '#FFFFFF'],
-  ['Light Gray', '#E9E9EC'],
+  ['Plum', '#2A1430'],
+  ['Grape', '#4A2650'],
+  ['Orchid', '#704B83'],
+  ['Mauve', '#9870A8'],
+  ['Lilac', '#C9A5EE'],
+  ['Cream', '#F2F0E4'],
+  ['Ivory', '#F0F0E3'],
+  ['Sun', '#F1C732'],
 ]
 
 export function DesignSystemPage() {
@@ -29,12 +31,12 @@ export function DesignSystemPage() {
       <div className="mt-8">
         <SectionHead title="Components" kicker="UI library" />
         <div className="flex flex-wrap gap-3">
-          <Btn href={routeLink('register')}>Primary Gold</Btn>
+          <Btn href={routeLink('register')}>Primary Purple</Btn>
           <Btn href={routeLink('documents')} variant="outline">
             Secondary Outline
           </Btn>
           <Btn href={routeLink('schedule')} variant="dark">
-            Navy Dark
+            Plum Dark
           </Btn>
           <Btn href={routeLink('register')} pill>
             Pill Primary

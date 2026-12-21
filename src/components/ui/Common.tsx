@@ -19,7 +19,7 @@ export function Img({
   return !src || broken === src ? (
     <div
       className={
-        'flex min-h-20 flex-col items-center justify-center gap-2 bg-[#f1ebe0] px-3 text-center text-xs font-medium text-muted ' +
+        'flex min-h-20 flex-col items-center justify-center gap-2 bg-[#ece8ee] px-3 text-center text-xs font-medium text-muted ' +
         className
       }
     >
@@ -41,7 +41,7 @@ export function SkeletonLines({ lines = 2, className = '' }: { lines?: number; c
   return (
     <div aria-hidden="true" className={'space-y-2 ' + className}>
       {Array.from({ length: lines }).map((_, i) => (
-        <div key={i} className={'h-2.5 rounded-full bg-[#ece4d6] ' + (i === lines - 1 ? 'w-2/3' : 'w-full')} />
+        <div key={i} className={'h-2.5 rounded-full bg-[#e7e1ea] ' + (i === lines - 1 ? 'w-2/3' : 'w-full')} />
       ))}
     </div>
   )
@@ -63,7 +63,7 @@ export function SectionHead({
       <div>
         <div
           className={
-            'mb-2 flex items-center gap-2.5 text-sm font-bold tracking-[.14em] text-[#77541f] uppercase ' +
+            'mb-2 flex items-center gap-2.5 text-sm font-bold tracking-[.14em] text-orchid uppercase ' +
             (center ? 'justify-center' : '')
           }
         >

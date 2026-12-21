@@ -22,7 +22,7 @@ export function AboutPage() {
         <Img
           src={MEDIA.heroBanner}
           alt={t('แบนเนอร์ราชภัฏเพื่อแผ่นดิน 2027', 'Rajabhat Expo 2027 banner')}
-          className="w-full rounded-[22px] object-cover shadow-[0_12px_30px_-8px_rgba(16,31,70,0.14)]"
+          className="w-full rounded-[22px] object-cover shadow-[0_12px_30px_-8px_rgba(42,20,48,0.14)]"
         />
       </div>
       <div className="mt-10">
@@ -30,7 +30,7 @@ export function AboutPage() {
         <div className="grid gap-4 md:grid-cols-3">
           {venues.map(([title, desc]) => (
             <div key={title} className={`${PANEL_CLASS} p-6`}>
-              <span className="mb-3 inline-grid size-10 place-items-center rounded-full bg-[#f5ebd7] text-royal ring-1 ring-gold/25">
+              <span className="mb-3 inline-grid size-10 place-items-center rounded-full bg-[#f1eaf6] text-grape ring-1 ring-lilac/60">
                 <Icon name="pin" size={18} />
               </span>
               <h3 className="font-bold">{title}</h3>

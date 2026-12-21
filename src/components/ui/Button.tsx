@@ -36,7 +36,7 @@ export function Btn({
   }[size]
 
   const style = {
-    gold: 'btn-gold',
+    gold: 'btn-primary',
     light: 'btn-light',
     outline: 'btn-outline',
     dark: 'btn-dark',

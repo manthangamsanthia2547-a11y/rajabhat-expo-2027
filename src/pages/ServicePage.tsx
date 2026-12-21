@@ -15,7 +15,7 @@ export function ServicePage({ login = false }: { login?: boolean }) {
       }
     >
       <div className={`${PANEL_CLASS} mx-auto max-w-xl p-6 sm:p-8`}>
-        <div className="mb-4 grid size-12 place-items-center rounded-full bg-cream text-royal ring-1 ring-gold/25">
+        <div className="mb-4 grid size-12 place-items-center rounded-full bg-[#f1eaf6] text-orchid ring-1 ring-lilac/60">
           <Icon name={login ? 'people' : 'trophy'} size={24} />
         </div>
         <h2 className="text-xl font-bold">
@@ -26,7 +26,7 @@ export function ServicePage({ login = false }: { login?: boolean }) {
             {login ? t('อีเมล / ชื่อผู้ใช้', 'Email / Username') : t('ชื่อ–นามสกุล', 'First or last name')}
             <input placeholder={t('กรอกข้อมูลที่นี่…', 'Enter value…')} className={FIELD_CLASS} />
           </label>
-          <button type="button" className="btn-soft btn-gold min-h-[48px] rounded-[20px] px-6 py-3 text-sm">
+          <button type="button" className="btn-soft btn-primary min-h-[48px] rounded-[20px] px-6 py-3 text-sm">
             <Icon name={login ? 'arrow' : 'search'} size={18} />
             {login ? t('เข้าสู่ระบบ', 'Sign in') : t('ค้นหา', 'Search')}
           </button>
