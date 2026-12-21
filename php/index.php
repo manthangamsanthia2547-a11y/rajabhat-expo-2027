@@ -5,6 +5,11 @@ require_once __DIR__ . '/config/site.php';
 require_once __DIR__ . '/data/expo_data.php';
 require_once __DIR__ . '/lib/request.php';
 require_once __DIR__ . '/lib/assets.php';
+require_once __DIR__ . '/lib/db.php';
+require_once __DIR__ . '/lib/content.php';
+require_once __DIR__ . '/lib/security.php';
+require_once __DIR__ . '/lib/tracking.php';
+require_once __DIR__ . '/lib/contact.php';
 require_once __DIR__ . '/data/event_info.php';
 require_once __DIR__ . '/includes/icons.php';
 require_once __DIR__ . '/includes/thai_patterns.php';
@@ -27,12 +32,28 @@ $routes = [
     'login'         => __DIR__ . '/pages/service.php',
     'register'      => __DIR__ . '/pages/register.php',
     'statistics'    => __DIR__ . '/pages/statistics.php',
+    'contact'       => __DIR__ . '/pages/contact.php',
     'design-system' => __DIR__ . '/pages/design-system.php',
 ];
 
 if (!array_key_exists($page, $routes)) {
     $page = '';
 }
+
+// ฟอร์มติดต่อ: ต้องจัดการ POST/redirect ก่อนที่ header.php จะเริ่มส่ง HTML
+$contactResult = null;
+if ($page === 'contact') {
+    secure_session_start('expo_site');
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $contactResult = contact_submit();
+        if ($contactResult['ok']) {
+            header('Location: ' . page_url('contact', ['sent' => '1']));
+            exit;
+        }
+    }
+}
+
+track_page_view($page);
 
 require __DIR__ . '/includes/header.php';
 require $routes[$page];

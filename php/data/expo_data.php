@@ -88,6 +88,15 @@ function expo_data(): array
     $raw = is_file($path) ? file_get_contents($path) : false;
     $decoded = is_string($raw) ? json_decode($raw, true) : null;
     $cache = is_array($decoded) ? $decoded : [];
+
+    // ถ้า import เนื้อหาเข้าฐานข้อมูลแล้ว ให้ DB เป็นแหล่งข้อมูลหลัก (ผิดพลาดเมื่อไรก็ถอยกลับใช้ JSON)
+    if (function_exists('db_content_ready') && db_content_ready()) {
+        try {
+            $cache = array_replace($cache, db_content_arrays());
+        } catch (Throwable $e) {
+            error_log('[expo] load content from DB failed: ' . $e->getMessage());
+        }
+    }
     return $cache;
 }
 
