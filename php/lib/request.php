@@ -20,3 +20,28 @@ function unique_cats(array $items): array
         array_map(fn ($x) => (string) ($x['cat'] ?? ''), $items)
     )));
 }
+
+/**
+ * อ่านค่าจากฟอร์มที่ส่งแบบ POST อย่างปลอดภัย
+ */
+function post_str(string $key, string $default = ''): string
+{
+    return isset($_POST[$key]) && is_string($_POST[$key]) ? trim($_POST[$key]) : $default;
+}
+
+/**
+ * อ่านค่าที่เป็นรายการ (เช่น name="member_name[]") จากฟอร์ม POST
+ *
+ * @return list<string>
+ */
+function post_list(string $key): array
+{
+    $v = $_POST[$key] ?? [];
+    if (!is_array($v)) {
+        return [];
+    }
+    return array_values(array_map(
+        fn ($x) => is_string($x) ? trim($x) : '',
+        $v
+    ));
+}

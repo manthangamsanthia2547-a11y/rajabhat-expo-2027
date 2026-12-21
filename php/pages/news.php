@@ -14,7 +14,7 @@ if ($newsId !== '') {
         $imgSrc = resolve_media($current['img'] ?? '') ?: MEDIA['heroBanner'];
         ?>
         <article class="<?= PANEL_CLASS ?> mx-auto max-w-4xl overflow-hidden">
-          <?= render_img($imgSrc, (string) ($current['title'] ?? ''), 'max-h-[540px] w-full bg-[#f4edf7] object-contain') ?>
+          <?= render_img($imgSrc, (string) ($current['title'] ?? ''), 'max-h-[540px] w-full bg-[#f0f1f4] object-contain') ?>
           <div class="p-6 sm:p-8">
             <p class="text-muted-plum text-sm font-bold">
               <?= e(cat_label((string) ($current['cat'] ?? ''))) ?> · <?= e((string) ($current['date'] ?? '')) ?> · <?= number_format((int) ($current['views'] ?? 0)) ?> <?= e(t('ครั้ง', 'views')) ?>
