@@ -24,8 +24,8 @@ foreach (array_slice(NAV_ITEMS, 0, 11) as [$id, $th, $eng]) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($pageTitle) ?></title>
   <link rel="icon" href="<?= e(MEDIA['favicon']) ?>">
-  <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="<?= e(asset_url('assets/css/style.css')) ?>">
+  <link rel="stylesheet" href="<?= e(asset_url('assets/css/theme.css')) ?>">
 </head>
 <body class="bg-pearl text-[#32143f]">
   <div id="page-loader" class="page-loader-bar" aria-hidden="true"></div>
