@@ -61,3 +61,11 @@ This repo is worked on by two people in parallel. Agents MUST follow this split 
 - `matches_query()` lives in `php/includes/components.php` and is used by `php/lib/queries.php`; keep it.
 - Never commit secrets: `.env*`, DB passwords, API keys.
 - Run `php -l <file>` on changed PHP files before committing.
+
+## Database & admin (backend-owned)
+
+- DB layer: `php/lib/db.php` (PDO, MySQL/MariaDB). Credentials live in `php/config/db.local.php` (gitignored; copy from `db.local.example.php`). Never commit it.
+- Content (news, speakers, documents, schedule/exhibition/conference) is read through `expo_data()` in `php/data/expo_data.php`. If the DB is seeded it is the source of truth; otherwise it falls back to `php/data/expo_data.json`. Pages must keep reading via `expo_data()` / `php/lib/queries.php`, never run SQL themselves.
+- Setup: `php php/database/setup.php` (creates tables + imports JSON once), `php php/database/create_admin.php <username>` (creates an admin; no default password).
+- Admin panel: `php/admin/` (own CSS, no shared theme). Public pieces that touch the frontend: `php/pages/contact.php` (contact form, route `contact`) and a page-view counter called from `php/index.php`.
+- Frontend: when adding a `<link>`/`<script>` use `asset_url()`; escape all output with `e()`.

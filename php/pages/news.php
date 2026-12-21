@@ -26,7 +26,7 @@ if ($newsId !== '') {
               <?= e((string) ($current['desc'] ?? '')) ?>
             </p>
             <div class="highlight-desc mt-5 whitespace-pre-line [overflow-wrap:anywhere]">
-              <?= nl2br(e((string) ($current['body'] ?? ''))) ?>
+              <?= render_rich_body((string) ($current['body'] ?? '')) ?>
             </div>
             <?php foreach ($current['links'] ?? [] as $lnk): ?>
               <a href="<?= e($lnk['url'] ?? '#') ?>" target="_blank" rel="noopener" class="text-imperial mt-3 block break-all text-sm font-semibold underline">
