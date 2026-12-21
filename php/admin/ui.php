@@ -33,6 +33,25 @@ function ui_icon(string $name, int $size = 20): string
         'back'     => '<path d="M15 6l-6 6 6 6"/>',
         'shield'   => '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/>',
         'external' => '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+        'bold'     => '<path d="M7 5h6a3.5 3.5 0 010 7H7zM7 12h7a3.5 3.5 0 010 7H7z"/>',
+        'italic'   => '<path d="M14 5h-4M14 19h-4M15 5l-6 14"/>',
+        'underline' => '<path d="M7 4v7a5 5 0 0010 0V4M5 20h14"/>',
+        'strike'   => '<path d="M5 12h14M16 7a4 4 0 00-4-2c-2.5 0-4 1.2-4 3M8 16a4.5 4.5 0 004 3c2.3 0 4-1.2 4-3"/>',
+        'list-ul'  => '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+        'list-ol'  => '<path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1v4M4 13.5c0-1.2 2.5-1.2 2.5.2 0 1-2.5 1.6-2.5 2.8h2.7"/>',
+        'align-l'  => '<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>',
+        'align-c'  => '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>',
+        'align-r'  => '<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>',
+        'align-j'  => '<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>',
+        'link'     => '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+        'image'    => '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+        'table'    => '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',
+        'code'     => '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
+        'expand'   => '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+        'undo'     => '<path d="M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-3"/>',
+        'redo'     => '<path d="M15 7l5 5-5 5M20 12H9a5 5 0 000 10h3"/>',
+        'eraser'   => '<path d="M4 17l9-11 7 6-7 8H7zM9 20h11"/>',
+        'palette'  => '<path d="M6 17l6-13 6 13M8.5 12.5h7"/><path d="M4 21h16" stroke-width="3"/>',
     ];
     return '<svg class="ic" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
         . 'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
@@ -94,7 +113,7 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
 
 function admin_layout_end(): void
 {
-    echo '</main></div></div></body></html>';
+    echo '</main></div></div><script src="editor.js?v=' . (int) @filemtime(__DIR__ . '/editor.js') . '" defer></script></body></html>';
 }
 
 /** แถบหัวการ์ดสีน้ำเงิน-ทอง พร้อมไอคอนและปุ่มด้านขวา */
@@ -200,4 +219,36 @@ function admin_thumb_src(string $path): string
         return $path;
     }
     return '../' . resolve_media($path);
+}
+
+/** ตัวแก้ไขข้อความ (rich text) — ทำงานร่วมกับ editor.js; ถ้าไม่มี JS จะเป็น textarea ธรรมดา */
+function ui_rich_editor(string $name, string $html, bool $required = false): string
+{
+    $btn = fn (string $cmd, string $icon, string $title) =>
+        '<button type="button" class="rte-btn" data-cmd="' . $cmd . '" title="' . e($title) . '" aria-label="' . e($title) . '">' . ui_icon($icon, 17) . '</button>';
+    $colors = ['navy' => '#0b2a6b', 'blue' => '#1d5bd6', 'sky' => '#2b9cf2', 'gold' => '#e9a21c', 'red' => '#d8453b', 'green' => '#1e8e4e', 'gray' => '#5b6b8a', 'black' => '#16223d'];
+    $sw = '';
+    foreach ($colors as $cls => $hex) {
+        $sw .= '<button type="button" class="sw sw-' . $cls . '" data-color="' . $hex . '" title="' . $hex . '" aria-label="สี ' . $cls . '"></button>';
+    }
+    return '<div class="rte" data-rte><div class="rte-bar" role="toolbar" aria-label="เครื่องมือจัดรูปแบบ">'
+        . '<select class="rte-block" data-block aria-label="รูปแบบย่อหน้า"><option value="p">ย่อหน้า</option><option value="h2">หัวข้อใหญ่</option><option value="h3">หัวข้อรอง</option><option value="h4">หัวข้อย่อย</option><option value="blockquote">ข้อความอ้างอิง</option></select>'
+        . '<span class="rte-sep"></span>'
+        . $btn('bold', 'bold', 'ตัวหนา') . $btn('italic', 'italic', 'ตัวเอียง') . $btn('underline', 'underline', 'ขีดเส้นใต้') . $btn('strikeThrough', 'strike', 'ขีดทับ')
+        . '<details class="rte-color"><summary class="rte-btn" title="สีตัวอักษร" aria-label="สีตัวอักษร">' . ui_icon('palette', 17) . '</summary><div class="rte-pop">' . $sw . '<button type="button" class="rte-reset" data-color="#16223d">สีปกติ</button></div></details>'
+        . $btn('removeFormat', 'eraser', 'ล้างรูปแบบ')
+        . '<span class="rte-sep"></span>'
+        . $btn('insertUnorderedList', 'list-ul', 'รายการหัวข้อย่อย') . $btn('insertOrderedList', 'list-ol', 'รายการลำดับเลข')
+        . $btn('justifyLeft', 'align-l', 'ชิดซ้าย') . $btn('justifyCenter', 'align-c', 'กึ่งกลาง') . $btn('justifyRight', 'align-r', 'ชิดขวา') . $btn('justifyFull', 'align-j', 'เต็มแนว')
+        . '<span class="rte-sep"></span>'
+        . $btn('link', 'link', 'แทรกลิงก์') . $btn('image', 'image', 'แทรกรูป (URL)') . $btn('table', 'table', 'แทรกตาราง 3×3') . $btn('hr', 'align-j', 'เส้นคั่น')
+        . '<span class="rte-sep"></span>'
+        . $btn('undo', 'undo', 'ย้อนกลับ') . $btn('redo', 'redo', 'ทำซ้ำ')
+        . '<span class="rte-grow"></span>'
+        . $btn('code', 'code', 'ดู/แก้ HTML') . $btn('fullscreen', 'expand', 'เต็มจอ')
+        . '</div><div class="rte-linkbar" hidden><input type="url" class="rte-url" placeholder="https://" aria-label="ที่อยู่ลิงก์หรือรูป">'
+        . '<button type="button" class="btn navy rte-ok">ตกลง</button><button type="button" class="btn ghost rte-cancel">ยกเลิก</button></div>'
+        . '<textarea id="f_' . e($name) . '" name="' . e($name) . '" class="rte-source" rows="14"' . ($required ? ' required' : '') . '>' . e($html) . '</textarea>'
+        . '<div class="rte-area" contenteditable="true" role="textbox" aria-multiline="true" aria-label="เนื้อหา" hidden></div>'
+        . '</div>';
 }

@@ -6,6 +6,7 @@ require_once __DIR__ . '/../lib/db.php';
 require_once __DIR__ . '/../lib/security.php';
 require_once __DIR__ . '/../data/expo_data.php';   // resolve_media()
 require_once __DIR__ . '/entities.php';
+require_once __DIR__ . '/../lib/richtext.php';
 require_once __DIR__ . '/ui.php';
 
 const ADMIN_IDLE_SECONDS   = 7200;  // หมดเวลาถ้าไม่ได้ใช้งาน 2 ชั่วโมง
@@ -18,7 +19,7 @@ function admin_boot(): void
     header('X-Frame-Options: DENY');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: same-origin');
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
     header('X-Robots-Tag: noindex, nofollow');
 
     $path = rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/admin/index.php'))), '/') . '/';
@@ -129,6 +130,8 @@ function field_from_post(array $f, array $post): array
                 return [null, "$label ต้องเป็นตัวเลข"];
             }
             return [(int) $s, null];
+        case 'rich':
+            return [sanitize_html(is_string($raw) ? $raw : '', $max), null];
         case 'textarea':
             $v = clean_text($raw, $max, true);
             break;
@@ -181,6 +184,9 @@ function field_to_form(array $f, mixed $dbValue): string
 {
     $type = $f[2];
     $v = (string) ($dbValue ?? '');
+    if ($type === 'rich') {
+        return rich_to_editor_html($v);
+    }
     if ($type === 'links') {
         $lines = [];
         foreach (json_decode($v, true) ?: [] as $l) {

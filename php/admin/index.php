@@ -309,7 +309,9 @@ if ($action === 'edit') {
             $val = '0';
         }
         echo '<div class="frow"><label for="f_' . e($col) . '">' . e($label) . ($required ? ' <b class="req">*</b>' : '') . '</label><div>';
-        if ($type === 'textarea' || $type === 'links' || $type === 'lines') {
+        if ($type === 'rich') {
+            echo ui_rich_editor($col, $val, (bool) $required);
+        } elseif ($type === 'textarea' || $type === 'links' || $type === 'lines') {
             $lines = $type === 'textarea' ? ($max > 2000 ? 12 : 4) : 4;
             echo '<textarea id="f_' . e($col) . '" name="' . e($col) . '" rows="' . $lines . '" maxlength="' . (int) $max . '"' . ($required ? ' required' : '') . '>' . e($val) . '</textarea>';
         } elseif ($type === 'number') {

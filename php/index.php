@@ -10,6 +10,7 @@ require_once __DIR__ . '/lib/content.php';
 require_once __DIR__ . '/lib/security.php';
 require_once __DIR__ . '/lib/tracking.php';
 require_once __DIR__ . '/lib/contact.php';
+require_once __DIR__ . '/lib/richtext.php';
 require_once __DIR__ . '/data/event_info.php';
 require_once __DIR__ . '/includes/icons.php';
 require_once __DIR__ . '/includes/thai_patterns.php';

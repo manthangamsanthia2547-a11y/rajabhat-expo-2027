@@ -26,7 +26,7 @@ const ADMIN_ENTITIES = [
             ['date_label',  'วันที่ (ข้อความที่แสดง)',     'text',     80,  false],
             ['views',       'ยอดเข้าชม',                  'number',   0,   false],
             ['image',       'รูปหน้าปก (path หรือ URL)',   'image',    500, false],
-            ['body',        'เนื้อหาข่าว',                 'textarea', 20000, false],
+            ['body',        'เนื้อหาข่าว',                 'rich',     60000, false],
             ['url',         'ลิงก์ข่าวต้นทาง',             'url',      500, false],
             ['links',       'ลิงก์แนบ (บรรทัดละ 1 ลิงก์ รูปแบบ ชื่อ|URL)', 'links', 2000, false],
             ['images',      'รูปเพิ่มเติม (บรรทัดละ 1 URL)', 'lines',   2000, false],
