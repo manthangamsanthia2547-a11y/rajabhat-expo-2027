@@ -3251,3 +3251,82 @@ body {
     background-position: center, 60% center;
   }
 }
+
+/* ==========================================================
+   Page header background images — remaining pages
+   (existing purple-gold covers; illustration sits on the right)
+   ========================================================== */
+.page-header-banner.page-header-speakers,
+.page-header-banner.page-header-documents,
+.page-header-banner.page-header-certificates,
+.page-header-banner.page-header-news,
+.page-header-banner.page-header-about,
+.page-header-banner.page-header-login,
+.page-header-banner.page-header-register,
+.page-header-banner.page-header-statistics {
+  --page-cover: none;
+  min-height: 300px;
+  background-color: #3a1a4d;
+  background-image:
+    linear-gradient(90deg, rgba(42, 20, 48, 0.55) 0%, rgba(42, 20, 48, 0.25) 40%, rgba(42, 20, 48, 0) 62%),
+    var(--page-cover);
+  background-size: cover, cover;
+  background-position: center, right center;
+  background-repeat: no-repeat;
+}
+
+.page-header-banner.page-header-speakers     { --page-cover: url('../media/covers/cover-speakers.jpg'); }
+.page-header-banner.page-header-documents    { --page-cover: url('../media/covers/cover-documents.jpg'); }
+.page-header-banner.page-header-certificates { --page-cover: url('../media/covers/cover-certificates.jpg'); }
+.page-header-banner.page-header-news         { --page-cover: url('../media/covers/cover-news.jpg'); }
+.page-header-banner.page-header-about        { --page-cover: url('../media/covers/cover-about.jpg'); }
+.page-header-banner.page-header-login        { --page-cover: url('../media/covers/cover-login.jpg'); }
+.page-header-banner.page-header-register     { --page-cover: url('../media/covers/cover-register.jpg'); }
+.page-header-banner.page-header-statistics   { --page-cover: url('../media/covers/cover-statistics.jpg'); }
+
+.page-header-banner.page-header-speakers::after,
+.page-header-banner.page-header-documents::after,
+.page-header-banner.page-header-certificates::after,
+.page-header-banner.page-header-news::after,
+.page-header-banner.page-header-about::after,
+.page-header-banner.page-header-login::after,
+.page-header-banner.page-header-register::after,
+.page-header-banner.page-header-statistics::after,
+.page-header-banner.page-header-speakers > svg.pointer-events-none.absolute,
+.page-header-banner.page-header-documents > svg.pointer-events-none.absolute,
+.page-header-banner.page-header-certificates > svg.pointer-events-none.absolute,
+.page-header-banner.page-header-news > svg.pointer-events-none.absolute,
+.page-header-banner.page-header-about > svg.pointer-events-none.absolute,
+.page-header-banner.page-header-login > svg.pointer-events-none.absolute,
+.page-header-banner.page-header-register > svg.pointer-events-none.absolute,
+.page-header-banner.page-header-statistics > svg.pointer-events-none.absolute {
+  display: none;
+}
+
+.page-header-banner.page-header-speakers .thai-corner,
+.page-header-banner.page-header-documents .thai-corner,
+.page-header-banner.page-header-certificates .thai-corner,
+.page-header-banner.page-header-news .thai-corner,
+.page-header-banner.page-header-about .thai-corner,
+.page-header-banner.page-header-login .thai-corner,
+.page-header-banner.page-header-register .thai-corner,
+.page-header-banner.page-header-statistics .thai-corner {
+  opacity: 0.12;
+}
+
+@media (max-width: 767px) {
+  .page-header-banner.page-header-speakers,
+  .page-header-banner.page-header-documents,
+  .page-header-banner.page-header-certificates,
+  .page-header-banner.page-header-news,
+  .page-header-banner.page-header-about,
+  .page-header-banner.page-header-login,
+  .page-header-banner.page-header-register,
+  .page-header-banner.page-header-statistics {
+    min-height: 240px;
+    background-image:
+      linear-gradient(180deg, rgba(42, 20, 48, 0.6) 0%, rgba(42, 20, 48, 0.45) 100%),
+      var(--page-cover);
+    background-position: center, 78% center;
+  }
+}
