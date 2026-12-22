@@ -1,11 +1,12 @@
 <?php
 declare(strict_types=1);
 
-function render_page_start(string $page, string $description = ''): string
+/** $heading = [title, kicker] for pages that are not in the menu (e.g. not-found) */
+function render_page_start(string $page, string $description = '', ?array $heading = null): string
 {
     $item = find_nav_item($page);
-    $title = $item ? t($item[1], $item[2]) : 'Design System';
-    $kicker = $item ? $item[2] : 'Expo Design System';
+    $title = $heading[0] ?? ($item ? t($item[1], $item[2]) : 'Design System');
+    $kicker = $heading[1] ?? ($item ? $item[2] : 'Expo Design System');
     $descHtml = $description !== ''
         ? '<p class="text-pearl-soft mt-3 max-w-xl text-base leading-relaxed">' . e($description) . '</p>'
         : '';

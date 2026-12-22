@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 
-const OFFICIAL_BASE = 'https://regionalresearchexpo14.nrru.ac.th';
-
 /**
  * Hero Banner Slides (ผู้ดูแลสามารถเพิ่ม ลบ หรือสลับลำดับภาพได้ที่นี่โดยไม่ต้องแก้ JavaScript)
  */
@@ -12,12 +10,6 @@ const HERO_BANNERS = [
         'mobileSrc' => '',
         'altTH'     => 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — 13–16 กุมภาพันธ์ 2570 ณ จังหวัดนครราชสีมา',
         'altEN'     => 'Rajabhat Expo 2027 — 13–16 February 2027 in Nakhon Ratchasima',
-    ],
-    [
-        'src'       => 'assets/media/banners/hero-banner-2.jpg',
-        'mobileSrc' => '',
-        'altTH'     => 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — เชื่อมโยง 3 พื้นที่จัดงาน NRRU เซ็นทรัล โคราช และลานอนุสาวรีย์ท้าวสุรนารี',
-        'altEN'     => 'Rajabhat Expo 2027 — Connecting NRRU, Central Korat, and Thao Suranari Monument',
     ],
     [
         'src'       => 'assets/media/banners/hero-banner-3.jpg',
@@ -136,11 +128,6 @@ function resolve_media(?string $src): string
         return 'assets/media/' . substr($src, strlen('/media/'));
     }
     return $src;
-}
-
-function official_url(string $path): string
-{
-    return OFFICIAL_BASE . '/' . ltrim($path, '/');
 }
 
 /**

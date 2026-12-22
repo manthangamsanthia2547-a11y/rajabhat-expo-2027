@@ -198,7 +198,6 @@ function db_seed_extra(): void
     if ((int) db_value('SELECT COUNT(*) FROM banners') === 0) {
         $defaults = [
             ['assets/media/banners/hero-banner.jpg', 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — 13–16 กุมภาพันธ์ 2570 ณ จังหวัดนครราชสีมา', 'Rajabhat Expo 2027 — 13–16 February 2027 in Nakhon Ratchasima'],
-            ['assets/media/banners/hero-banner-2.jpg', 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — เชื่อมโยง 3 พื้นที่จัดงาน NRRU เซ็นทรัล โคราช และลานอนุสาวรีย์ท้าวสุรนารี', 'Rajabhat Expo 2027 — Connecting NRRU, Central Korat, and Thao Suranari Monument'],
             ['assets/media/banners/hero-banner-3.jpg', 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — นิทรรศการ นโยบาย ตลาดสร้างสรรค์ และศิลปวัฒนธรรมท้องถิ่น', 'Rajabhat Expo 2027 — Exhibitions, Policy, Creative Market, and Cultural Heritage'],
             ['assets/media/banners/hero-banner-4.jpg', 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — พลังวิจัย เทคโนโลยี AI และนวัตกรรมเพื่ออนาคตไทย', 'Rajabhat Expo 2027 — Research Power, AI Technology, and Innovation for Thailand'],
         ];
