@@ -4793,20 +4793,20 @@ select.reg-input { cursor: pointer; }
 }
 
 @media (hover: hover) {
-  /* Clean Soft Ice-Blue Full Card Fill on Hover (Zero Light Streaks, Zero Glow Rings) */
+  /* Crisp White Card + Clean Solid Royal Blue Border on Hover (Zero Glow, Zero Light Streak) */
   .highlight-card:hover,
   .reg-grid > .card-soft-hover:hover {
     transform: translateY(-3px);
-    background: #edf4fc !important;
+    background: #ffffff !important;
     border-color: #2f519f !important;
-    box-shadow: 0 12px 24px -14px rgba(15, 23, 42, 0.16) !important;
+    box-shadow: 0 12px 24px -14px rgba(15, 23, 42, 0.14) !important;
   }
 
   .highlight-card:hover .highlight-medallion,
   .reg-grid > .card-soft-hover:hover .highlight-medallion {
     transform: translateY(-2px);
     border-color: #d6ad68 !important;
-    box-shadow: 0 8px 16px -8px rgba(11, 47, 131, 0.35) !important;
+    box-shadow: 0 6px 14px -6px rgba(11, 47, 131, 0.28) !important;
   }
 
   .highlight-card:hover h3,
@@ -4814,21 +4814,5 @@ select.reg-input { cursor: pointer; }
   .reg-grid > .card-soft-hover:hover h3,
   .reg-grid > .card-soft-hover:hover .text-royal-ink {
     color: #0b2f83 !important;
-  }
-
-  .highlight-card:hover .highlight-en-label {
-    color: #1d4ed8 !important;
-  }
-
-  .highlight-card:hover .highlight-desc,
-  .reg-grid > .card-soft-hover:hover .highlight-desc {
-    color: #334155 !important;
-  }
-
-  .reg-grid > .card-soft-hover:hover .btn-outline {
-    background: #0b2f83 !important;
-    color: #ffffff !important;
-    border-color: #0b2f83 !important;
-    box-shadow: none !important;
   }
 }
