@@ -4775,3 +4775,87 @@ select.reg-input { cursor: pointer; }
   .mascot-figure img, .mascot-shadow { animation: none; }
 }
 @media print { .site-mascot { display: none; } }
+
+/* ==========================================================================
+   Clean Solid-Color Card Hover (Zero Fading Light Streaks, Zero Glow Rings)
+   ========================================================================== */
+.card-soft-hover::before {
+  display: none !important;
+}
+
+.highlight-card,
+.reg-grid > .card-soft-hover {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+@media (hover: hover) {
+  /* Solid Royal Blue Full Card Fill on Hover (Highlights & Registration Cards) */
+  .highlight-card:hover,
+  .reg-grid > .card-soft-hover:hover {
+    transform: translateY(-4px);
+    background: #0b2f83 !important;
+    border-color: #0b2f83 !important;
+    box-shadow: 0 16px 32px -14px rgba(7, 23, 61, 0.38) !important;
+  }
+
+  .highlight-card:hover .highlight-medallion,
+  .reg-grid > .card-soft-hover:hover .highlight-medallion {
+    transform: translateY(-2px);
+    background: #ffffff !important;
+    color: #0b2f83 !important;
+    border-color: #f2b91b !important;
+    box-shadow: none !important;
+  }
+
+  .highlight-card:hover h3,
+  .highlight-card:hover .text-royal-ink,
+  .reg-grid > .card-soft-hover:hover h3,
+  .reg-grid > .card-soft-hover:hover .text-royal-ink {
+    color: #ffffff !important;
+  }
+
+  .highlight-card:hover .highlight-en-label {
+    color: #f8d775 !important;
+  }
+
+  .highlight-card:hover .highlight-desc,
+  .reg-grid > .card-soft-hover:hover .highlight-desc {
+    color: rgba(235, 242, 255, 0.92) !important;
+  }
+
+  .highlight-card:hover .highlight-diamond-rule span,
+  .reg-grid > .card-soft-hover:hover .highlight-diamond-rule span {
+    background: rgba(248, 215, 117, 0.55) !important;
+  }
+
+  .highlight-card:hover .highlight-diamond-rule path,
+  .reg-grid > .card-soft-hover:hover .highlight-diamond-rule path {
+    stroke: #f8d775 !important;
+    fill: #0b2f83 !important;
+  }
+
+  .reg-grid > .card-soft-hover:hover .btn-outline {
+    background: #f2b91b !important;
+    color: #092b70 !important;
+    border-color: #f2b91b !important;
+    box-shadow: none !important;
+  }
+
+  .reg-grid > .card-soft-hover:hover .badge-gold-soft,
+  .reg-grid > .card-soft-hover:hover .badge-open {
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+  }
+
+  .reg-grid > .card-soft-hover:hover .bg-pearl,
+  .reg-grid > .card-soft-hover:hover .badge-closed {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: rgba(235, 242, 255, 0.9) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+  }
+}
