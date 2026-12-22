@@ -11,8 +11,8 @@ require_once __DIR__ . '/../lib/upload.php';
 require_once __DIR__ . '/../lib/content.php';   // youtube_id()
 require_once __DIR__ . '/ui.php';
 
-const ADMIN_IDLE_SECONDS   = 7200;  // หมดเวลาถ้าไม่ได้ใช้งาน 2 ชั่วโมง
-const ADMIN_ABSOLUTE_SECONDS = 43200; // ต้อง login ใหม่ทุก 12 ชั่วโมง แม้ใช้งานต่อเนื่อง
+const ADMIN_IDLE_SECONDS     = 1200;  // หมดเวลาถ้าไม่ได้ใช้งาน 20 นาที
+const ADMIN_ABSOLUTE_SECONDS = 1200;  // ต้อง login ใหม่ทุก 20 นาที แม้ใช้งานต่อเนื่อง
 const ADMIN_MAX_ATTEMPTS   = 5;     // ผิดได้กี่ครั้ง
 const ADMIN_LOCK_MINUTES   = 15;    // ในช่วงกี่นาที
 
