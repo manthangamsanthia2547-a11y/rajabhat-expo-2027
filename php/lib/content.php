@@ -97,5 +97,57 @@ function db_content_arrays(): array
             'desc'  => content_pick($r, 'description', $lg),
         ];
     }
+    $videos = [];
+    foreach (db_all('SELECT * FROM videos WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
+        $vid = youtube_id((string) $r['youtube']);
+        if ($vid !== '') {
+            $videos[] = ['title' => content_pick($r, 'title', $lg), 'youtube' => $vid, 'url' => 'https://www.youtube.com/watch?v=' . $vid];
+        }
+    }
+    $out['videos'] = $videos;
     return $out;
+}
+
+/** รหัสวิดีโอ YouTube จากลิงก์ (watch?v= / youtu.be / embed / shorts) หรือ '' ถ้าไม่ใช่ลิงก์ YouTube */
+function youtube_id(string $url): string
+{
+    $url = trim($url);
+    if (!preg_match('#^https?://(?:www\.|m\.)?(?:youtube\.com|youtube-nocookie\.com|youtu\.be)/#i', $url)) {
+        return '';
+    }
+    if (preg_match('#(?:[?&]v=|youtu\.be/|/embed/|/shorts/|/live/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])#', $url, $m)) {
+        return $m[1];
+    }
+    return '';
+}
+
+/**
+ * สไลด์แบนเนอร์หน้าแรก: จากแอดมิน (เฉพาะที่แสดง) — ถ้าไม่มี/ใช้ DB ไม่ได้ ใช้ HERO_BANNERS เดิม
+ * @return array<int, array{src: string, mobileSrc: string, altTH: string, altEN: string}>
+ */
+function site_banners(): array
+{
+    if (db_content_ready()) {
+        try {
+            $lg = content_lang();
+            $slides = [];
+            foreach (db_all('SELECT * FROM banners WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
+                if (trim((string) $r['image']) === '') {
+                    continue;
+                }
+                $slides[] = [
+                    'src'       => resolve_media((string) $r['image']),
+                    'mobileSrc' => '',
+                    'altTH'     => content_pick($r, 'title', $lg),
+                    'altEN'     => trim((string) $r['title_en']) !== '' ? (string) $r['title_en'] : (string) $r['title'],
+                ];
+            }
+            if ($slides !== []) {
+                return $slides;
+            }
+        } catch (Throwable $e) {
+            error_log('[expo] site_banners: ' . $e->getMessage());
+        }
+    }
+    return HERO_BANNERS;
 }

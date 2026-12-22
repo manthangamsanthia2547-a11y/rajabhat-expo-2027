@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$banners = HERO_BANNERS;
+$banners = site_banners();
 $bannerCount = count($banners);
 ?>
 <section aria-label="<?= e(t('แบนเนอร์หน้าแรก', 'Homepage banner')) ?>" class="hero-stage bg-pearl relative">

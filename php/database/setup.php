@@ -89,4 +89,5 @@ try {
 foreach (['news', 'speakers', 'events', 'documents'] as $t) {
     echo str_pad($t, 12) . db_value("SELECT COUNT(*) FROM $t") . " แถว\n";
 }
+db_ensure_schema();   // seed หมวดหมู่ข่าวจากข่าวที่เพิ่ง import + แบนเนอร์เริ่มต้น
 echo "เสร็จ\n";
