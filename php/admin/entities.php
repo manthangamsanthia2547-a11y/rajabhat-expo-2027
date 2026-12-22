@@ -28,8 +28,6 @@ const ADMIN_ENTITIES = [
             ['image',       'รูปหน้าปก',                  'upload_image', 500, false],
             ['body',        'เนื้อหาข่าว',                 'rich',     60000, false],
             ['url',         'ลิงก์ข่าวต้นทาง',             'url',      500, false],
-            ['links',       'ลิงก์แนบ (บรรทัดละ 1 ลิงก์ รูปแบบ ชื่อ|URL)', 'links', 2000, false],
-            ['images',      'รูปเพิ่มเติม (เลือกได้หลายไฟล์)', 'upload_images', 2000, false],
         ],
     ],
     'categories' => [

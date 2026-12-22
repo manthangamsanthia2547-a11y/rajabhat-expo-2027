@@ -180,7 +180,9 @@ function field_from_post(array $f, array $post): array
         case 'switch':
             return [(is_string($raw) && $raw === '1') ? 1 : 0, null];
         case 'rich':
-            return [sanitize_html(is_string($raw) ? $raw : '', $max), null];
+            // รูปที่อัปโหลดแสดงในแอดมินเป็น ../uploads/ แต่เก็บเป็น uploads/ (ใช้ได้กับหน้าเว็บที่ root)
+            $html = str_replace(['src="../uploads/', "src='../uploads/"], ['src="uploads/', "src='uploads/"], is_string($raw) ? $raw : '');
+            return [sanitize_html($html, $max), null];
         case 'textarea':
             $v = clean_text($raw, $max, true);
             break;
@@ -234,7 +236,7 @@ function field_to_form(array $f, mixed $dbValue): string
     $type = $f[2];
     $v = (string) ($dbValue ?? '');
     if ($type === 'rich') {
-        return rich_to_editor_html($v);
+        return str_replace('src="uploads/', 'src="../uploads/', rich_to_editor_html($v));
     }
     if ($type === 'links') {
         $lines = [];

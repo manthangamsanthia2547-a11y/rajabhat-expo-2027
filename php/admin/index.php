@@ -157,6 +157,13 @@ if ($isPost) {
         a_redirect(array_filter(['a' => 'list', 'e' => $key, 'q' => clean_text($_POST['q'] ?? '', 100), 'p' => $p > 1 ? $p : null]));
     }
 
+    if ($action === 'rte_upload') {
+        header('Content-Type: application/json; charset=utf-8');
+        [$path, $upErr] = upload_store(upload_normalize($_FILES['image'] ?? null)[0] ?? ['error' => UPLOAD_ERR_NO_FILE], 'image');
+        echo json_encode($upErr === null ? ['ok' => true, 'url' => '../' . $path] : ['ok' => false, 'error' => $upErr], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
     if ($action === 'file_upload') {
         $ok = 0;
         $errs = [];

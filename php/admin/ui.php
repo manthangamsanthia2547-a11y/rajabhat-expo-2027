@@ -240,7 +240,7 @@ function ui_rich_editor(string $name, string $html, bool $required = false): str
     foreach ($colors as $cls => $hex) {
         $sw .= '<button type="button" class="sw sw-' . $cls . '" data-color="' . $hex . '" title="' . $hex . '" aria-label="สี ' . $cls . '"></button>';
     }
-    return '<div class="rte" data-rte><div class="rte-bar" role="toolbar" aria-label="เครื่องมือจัดรูปแบบ">'
+    return '<div class="rte" data-rte data-upload="' . e(a_url(['a' => 'rte_upload'])) . '" data-accept="' . e(upload_accept_attr('image')) . '"><div class="rte-bar" role="toolbar" aria-label="เครื่องมือจัดรูปแบบ">'
         . '<select class="rte-block" data-block aria-label="รูปแบบย่อหน้า"><option value="p">ย่อหน้า</option><option value="h2">หัวข้อใหญ่</option><option value="h3">หัวข้อรอง</option><option value="h4">หัวข้อย่อย</option><option value="blockquote">ข้อความอ้างอิง</option></select>'
         . '<span class="rte-sep"></span>'
         . $btn('bold', 'bold', 'ตัวหนา') . $btn('italic', 'italic', 'ตัวเอียง') . $btn('underline', 'underline', 'ขีดเส้นใต้') . $btn('strikeThrough', 'strike', 'ขีดทับ')
@@ -250,7 +250,7 @@ function ui_rich_editor(string $name, string $html, bool $required = false): str
         . $btn('insertUnorderedList', 'list-ul', 'รายการหัวข้อย่อย') . $btn('insertOrderedList', 'list-ol', 'รายการลำดับเลข')
         . $btn('justifyLeft', 'align-l', 'ชิดซ้าย') . $btn('justifyCenter', 'align-c', 'กึ่งกลาง') . $btn('justifyRight', 'align-r', 'ชิดขวา') . $btn('justifyFull', 'align-j', 'เต็มแนว')
         . '<span class="rte-sep"></span>'
-        . $btn('link', 'link', 'แทรกลิงก์') . $btn('image', 'image', 'แทรกรูป (URL)') . $btn('table', 'table', 'แทรกตาราง 3×3') . $btn('hr', 'align-j', 'เส้นคั่น')
+        . $btn('link', 'link', 'แทรกลิงก์') . $btn('image', 'image', 'แทรกรูปจากเครื่อง') . $btn('table', 'table', 'แทรกตาราง 3×3') . $btn('hr', 'align-j', 'เส้นคั่น')
         . '<span class="rte-sep"></span>'
         . $btn('undo', 'undo', 'ย้อนกลับ') . $btn('redo', 'redo', 'ทำซ้ำ')
         . '<span class="rte-grow"></span>'

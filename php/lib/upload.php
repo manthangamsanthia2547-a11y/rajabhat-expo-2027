@@ -91,10 +91,8 @@ function upload_store(array $file, string $kind = 'image'): array
     }
 
     $mime = '';
-    if (function_exists('finfo_open')) {
-        $fi = finfo_open(FILEINFO_MIME_TYPE);
-        $mime = (string) finfo_file($fi, $tmp);
-        finfo_close($fi);
+    if (class_exists('finfo')) {
+        $mime = (string) (new finfo(FILEINFO_MIME_TYPE))->file($tmp);
     }
     if ($mime !== '' && !in_array($mime, $allowed[$ext], true)) {
         return [null, 'เนื้อไฟล์ไม่ตรงกับนามสกุล .' . $ext];
