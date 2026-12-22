@@ -18,28 +18,42 @@ $descMap = [
 ];
 
 echo render_page_start($page, $descMap[$page] ?? '');
+
+$dayCounts = [];
+foreach ($dayOptions as $dOpt) {
+    $dayCounts[$dOpt] = $dOpt < 0
+        ? count($all)
+        : count(array_filter($all, fn ($x) => (int) ($x['day'] ?? 0) === $dOpt || ($dOpt > 0 && (int) ($x['day'] ?? 0) === 0)));
+}
 ?>
-<div class="filter-pills-row" aria-label="<?= e(t('เลือกวันจัดงาน', 'Select event day')) ?>">
-  <?php foreach ($dayOptions as $d): ?>
-    <a
-      href="<?= e(page_url($page, ['day' => $d, 'q' => $q, 'cat' => $cat])) ?>"
-      aria-current="<?= $activeDay === $d ? 'true' : 'false' ?>"
-      class="btn-soft min-h-11 rounded-full px-5 text-sm <?= $activeDay === $d ? 'btn-primary' : 'btn-outline' ?>"
-    >
-      <?= e($d < 0 ? t('ทุกวันที่จัดงาน', 'All dates') : day_label($d)) ?>
-    </a>
-  <?php endforeach; ?>
+<div class="inner-control-dock">
+  <div class="dock-header-row">
+    <div class="dock-tabs-group" aria-label="<?= e(t('เลือกวันจัดงาน', 'Select event day')) ?>">
+      <?php foreach ($dayOptions as $d): ?>
+        <a
+          href="<?= e(page_url($page, ['day' => $d, 'q' => $q, 'cat' => $cat])) ?>"
+          aria-current="<?= $activeDay === $d ? 'true' : 'false' ?>"
+          class="btn-soft dock-day-pill <?= $activeDay === $d ? 'btn-primary' : 'btn-outline' ?>"
+        >
+          <span><?= e($d < 0 ? t('ทุกวันที่จัดงาน', 'All dates') : day_label($d)) ?></span>
+          <span class="dock-day-count"><?= $dayCounts[$d] ?? 0 ?></span>
+        </a>
+      <?php endforeach; ?>
+    </div>
+    <span class="dock-count-badge">
+      <span class="dock-count-dot" aria-hidden="true"></span>
+      <?= count($filtered) ?> <?= e(t('กิจกรรม', 'events')) ?>
+    </span>
+  </div>
+
+  <form method="get" action="index.php" class="<?= PANEL_CLASS ?> filter-form-card flex flex-col gap-4 sm:flex-row">
+    <input type="hidden" name="page" value="<?= e($page) ?>">
+    <?php if ($isEn): ?><input type="hidden" name="lang" value="en"><?php endif; ?>
+    <?php if ($activeDay !== -1): ?><input type="hidden" name="day" value="<?= $activeDay ?>"><?php endif; ?>
+    <?= render_search_field($q) ?>
+    <?= render_select_field($allCats, $cat) ?>
+  </form>
 </div>
-
-<form method="get" action="index.php" class="<?= PANEL_CLASS ?> filter-form-card flex flex-col gap-4 sm:flex-row">
-  <input type="hidden" name="page" value="<?= e($page) ?>">
-  <?php if ($isEn): ?><input type="hidden" name="lang" value="en"><?php endif; ?>
-  <?php if ($activeDay !== -1): ?><input type="hidden" name="day" value="<?= $activeDay ?>"><?php endif; ?>
-  <?= render_search_field($q) ?>
-  <?= render_select_field($allCats, $cat) ?>
-</form>
-
-<p class="events-count-label"><?= count($filtered) ?> <?= e(t('กิจกรรม', 'events')) ?></p>
 
 <?php if (empty($filtered)): ?>
   <?= render_empty_state() ?>
@@ -51,37 +65,40 @@ echo render_page_start($page, $descMap[$page] ?? '');
     ?>
     <section class="event-day-group">
       <h2 class="text-imperial event-day-heading text-xl font-extrabold">
-        <span class="text-gold-champagne"><?= render_icon('cal', 20) ?></span>
-        <?= e(day_label($groupDay)) ?>
+        <span class="event-day-icon"><?= render_icon('cal', 18) ?></span>
+        <span><?= e(day_label($groupDay)) ?></span>
+        <span class="event-day-badge"><?= count($rows) ?> <?= e(t('รายการ', 'items')) ?></span>
+        <span class="event-day-rule" aria-hidden="true"></span>
       </h2>
       <div class="<?= $page === 'exhibition' ? 'exhibition-grid' : 'timeline-track timeline-list sm:pl-8' ?>">
         <?php foreach ($rows as $item): ?>
+          <?php $rawCat = (string) ($item['cat'] ?? 'ทั่วไป'); ?>
           <div class="<?= $page === 'exhibition' ? '' : 'timeline-item' ?>">
             <?php if ($page !== 'exhibition'): ?><span class="timeline-dot" aria-hidden="true"></span><?php endif; ?>
             <article class="<?= PANEL_CLASS ?> card-soft-hover overflow-hidden <?= $page === 'exhibition' ? 'event-card-exhibition' : 'event-card-timeline' ?>">
               <div class="event-card-time">
-                <?= e($item['time'] ?? '') ?>
+                <span class="event-time-pill">
+                  <span class="event-time-dot" aria-hidden="true"></span>
+                  <?= e($item['time'] ?? '') ?>
+                </span>
               </div>
               <div class="event-card-body">
-                <span class="badge-gold-soft inline-block rounded-full px-3 py-1 text-xs font-bold">
-                  <?= e(cat_label((string) ($item['cat'] ?? 'ทั่วไป'))) ?>
+                <span class="event-cat-badge" data-cat="<?= e($rawCat) ?>">
+                  <?= e(cat_label($rawCat)) ?>
                 </span>
                 <h3 class="text-royal-ink event-card-title text-lg font-bold"><?= e($item['title'] ?? '') ?></h3>
                 <?php if (!empty($item['venue']) || !empty($item['host'])): ?>
                   <div class="event-meta-list">
                     <?php if (!empty($item['venue'])): ?>
-                      <p class="event-meta-row"><?= render_icon('pin', 17) ?><span><?= e($item['venue']) ?></span></p>
+                      <p class="event-meta-row"><?= render_icon('pin', 15) ?><span><?= e($item['venue']) ?></span></p>
                     <?php endif; ?>
                     <?php if (!empty($item['host'])): ?>
-                      <p class="event-meta-row"><?= render_icon('mic', 17) ?><span><?= e($item['host']) ?></span></p>
+                      <p class="event-meta-row"><?= render_icon('mic', 15) ?><span><?= e($item['host']) ?></span></p>
                     <?php endif; ?>
                   </div>
                 <?php endif; ?>
                 <?php if (!empty($item['desc'])): ?>
-                  <details class="event-details">
-                    <summary class="text-imperial text-sm font-bold"><?= e(t('ดูรายละเอียดกิจกรรม', 'Session details')) ?></summary>
-                    <p class="text-muted-plum event-details-body text-sm whitespace-pre-line"><?= e($item['desc']) ?></p>
-                  </details>
+                  <p class="text-muted-plum event-details-body text-sm whitespace-pre-line"><?= e($item['desc']) ?></p>
                 <?php endif; ?>
               </div>
             </article>

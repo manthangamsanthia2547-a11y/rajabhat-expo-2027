@@ -110,7 +110,7 @@ function render_silk_wave_bg(): string
         . '<stop offset="0%" stop-color="#5375c5" stop-opacity="0"/>'
         . '<stop offset="32%" stop-color="#acbee7" stop-opacity="0.45"/>'
         . '<stop offset="68%" stop-color="#0c6028" stop-opacity="0.22"/>'
-        . '<stop offset="100%" stop-color="#f1c732" stop-opacity="0"/>'
+        . '<stop offset="100%" stop-color="#dcb46c" stop-opacity="0"/>'
         . '</linearGradient>'
         . '<linearGradient id="silkRibbonSoft" x1="0" y1="0" x2="1" y2="1">'
         . '<stop offset="0%" stop-color="#acbee7" stop-opacity="0.22"/>'

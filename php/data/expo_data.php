@@ -14,12 +14,6 @@ const HERO_BANNERS = [
         'altEN'     => 'Rajabhat Expo 2027 — 13–16 February 2027 in Nakhon Ratchasima',
     ],
     [
-        'src'       => 'assets/media/banners/hero-banner-2.jpg',
-        'mobileSrc' => '',
-        'altTH'     => 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — เชื่อมโยง 3 พื้นที่จัดงาน NRRU เซ็นทรัล โคราช และลานอนุสาวรีย์ท้าวสุรนารี',
-        'altEN'     => 'Rajabhat Expo 2027 — Connecting NRRU, Central Korat, and Thao Suranari Monument',
-    ],
-    [
         'src'       => 'assets/media/banners/hero-banner-3.jpg',
         'mobileSrc' => '',
         'altTH'     => 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — นิทรรศการ นโยบาย ตลาดสร้างสรรค์ และศิลปวัฒนธรรมท้องถิ่น',

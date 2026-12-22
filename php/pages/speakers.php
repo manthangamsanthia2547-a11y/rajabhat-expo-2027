@@ -38,11 +38,20 @@ $filtered = filter_speakers($speakers, $q);
 
 echo render_page_start('speakers', t('ผู้ทรงคุณวุฒิและวิทยากรในงานมหกรรมวิจัย · 17 ท่าน', 'Official speaker directory · 17 distinguished speakers.'));
 ?>
-<form method="get" action="index.php" class="<?= PANEL_CLASS ?> filter-form-card">
-  <input type="hidden" name="page" value="speakers">
-  <?php if ($isEn): ?><input type="hidden" name="lang" value="en"><?php endif; ?>
-  <?= render_search_field($q) ?>
-</form>
+<div class="inner-control-dock">
+  <div class="dock-header-row">
+    <p class="text-royal-ink text-sm font-bold"><?= e(t('ค้นหาวิทยากรตามชื่อ หน่วยงาน หรือหัวข้อบรรยาย', 'Search speakers by name, organization, or topic')) ?></p>
+    <span class="dock-count-badge">
+      <span class="dock-count-dot" aria-hidden="true"></span>
+      <?= count($filtered) ?> <?= e(t('วิทยากร', 'speakers')) ?>
+    </span>
+  </div>
+  <form method="get" action="index.php" class="<?= PANEL_CLASS ?> filter-form-card">
+    <input type="hidden" name="page" value="speakers">
+    <?php if ($isEn): ?><input type="hidden" name="lang" value="en"><?php endif; ?>
+    <?= render_search_field($q) ?>
+  </form>
+</div>
 
 <?php if (empty($filtered)): ?>
   <?= render_empty_state() ?>

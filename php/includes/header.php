@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+// Security headers สำหรับหน้าเว็บสาธารณะ (ต้องส่งก่อน HTML)
+if (!headers_sent()) {
+    header('X-Frame-Options: SAMEORIGIN');
+    header("Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'");
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+}
+
 $navItem = find_nav_item($page);
 $pageTitle = ($navItem ? t($navItem[1], $navItem[2]) : 'Design System') . ' | Rajabhat Expo 2027';
 
@@ -23,7 +32,7 @@ foreach (array_slice(NAV_ITEMS, 0, 11) as [$id, $th, $eng]) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($pageTitle) ?></title>
-  <link rel="icon" href="<?= e(MEDIA['favicon']) ?>">
+  <link rel="icon" type="image/png" href="<?= e(asset_url(MEDIA['favicon'])) ?>">
   <link rel="stylesheet" href="<?= e(asset_url('assets/css/style.css')) ?>">
   <link rel="stylesheet" href="<?= e(asset_url('assets/css/theme.css')) ?>">
 </head>

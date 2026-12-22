@@ -15,7 +15,7 @@ $bannerCount = count($banners);
       role="region"
       aria-roledescription="carousel"
       aria-label="<?= e(t('สไลด์แบนเนอร์งาน Rajabhat Expo 2027', 'Rajabhat Expo 2027 Banner Carousel')) ?>"
-      data-interval="5000"
+      data-interval="3500"
       tabindex="0"
     >
       <div class="hero-carousel-viewport">

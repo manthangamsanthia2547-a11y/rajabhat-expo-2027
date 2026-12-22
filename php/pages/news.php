@@ -60,19 +60,25 @@ $slice = $paged['items'];
 
 echo render_page_start('news', t('ติดตามข่าวสาร ประกาศ และความเคลื่อนไหวจากงานมหกรรม', 'Official announcements and event updates.'));
 ?>
-<form method="get" action="index.php" class="<?= PANEL_CLASS ?> filter-form-card flex flex-col gap-4 sm:flex-row">
-  <input type="hidden" name="page" value="news">
-  <?php if ($isEn): ?><input type="hidden" name="lang" value="en"><?php endif; ?>
-  <?= render_search_field($q) ?>
-  <?= render_select_field($allCats, $cat) ?>
-</form>
+<div class="inner-control-dock">
+  <div class="dock-header-row">
+    <div class="dock-tabs-group">
+      <?= render_btn(page_url('news', ['id' => '33']), t('ข่าวล่าสุด: สูจิบัตร', 'Latest: Expo programme'), 'outline', 'arrow', 'sm', true) ?>
+      <?= render_btn(page_url('news', ['id' => '32']), t('ข่าวแนะนำ: แผนผังบูธ', 'Featured: Booth directory'), 'outline', 'arrow', 'sm', true) ?>
+    </div>
+    <span class="dock-count-badge">
+      <span class="dock-count-dot" aria-hidden="true"></span>
+      <?= count($filtered) ?> <?= e(t('ข่าว', 'articles')) ?>
+    </span>
+  </div>
 
-<div class="filter-pills-row">
-  <?= render_btn(page_url('news', ['id' => '33']), t('ข่าวล่าสุด: สูจิบัตร', 'Latest: Expo programme'), 'outline', 'arrow', 'sm', true) ?>
-  <?= render_btn(page_url('news', ['id' => '32']), t('ข่าวแนะนำ: แผนผังบูธ', 'Featured: Booth directory'), 'outline', 'arrow', 'sm', true) ?>
+  <form method="get" action="index.php" class="<?= PANEL_CLASS ?> filter-form-card flex flex-col gap-4 sm:flex-row">
+    <input type="hidden" name="page" value="news">
+    <?php if ($isEn): ?><input type="hidden" name="lang" value="en"><?php endif; ?>
+    <?= render_search_field($q) ?>
+    <?= render_select_field($allCats, $cat) ?>
+  </form>
 </div>
-
-<p class="events-count-label"><?= count($filtered) ?> <?= e(t('ข่าว', 'articles')) ?></p>
 
 <?php if (empty($slice)): ?>
   <?= render_empty_state() ?>

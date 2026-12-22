@@ -25,8 +25,10 @@ function render_page_start(string $page, string $description = ''): string
         . '</div></section>'
         . '<div class="inner-page-surface inner-page-' . e($page !== '' ? $page : 'home') . '">'
         . render_silk_wave_bg()
+        . render_kanok_corners('gold', true)
         . render_kanok_diagonal('gold')
-        . '<div class="' . WRAP_CLASS . ' relative z-10 py-10 lg:py-13">';
+        . '<div class="' . WRAP_CLASS . ' relative z-10 py-10 lg:py-13">'
+        . render_prajamyam_divider();
 }
 
 function render_page_end(): string
