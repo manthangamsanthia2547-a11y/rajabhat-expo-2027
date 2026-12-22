@@ -4991,3 +4991,107 @@ select.reg-input { cursor: pointer; }
     padding-top: 0.05rem;
   }
 }
+
+/* ==========================================================================
+   Clean & Simple Readability Mode (No Distracting Glows, Waves, or Heavy FX)
+   ========================================================================== */
+
+/* 1. Turn off distracting decorative FX, particles, light sweeps, and silk waves */
+.tech-network,
+.highlights-silk-waves,
+.hero-ambient-orb,
+.btn-gold::before,
+.btn-primary::before,
+.stat-glass-card::before,
+.stat-glass-card::after,
+.filter-form-card::before,
+.card-soft-hover::before,
+.media-zoom-frame::after,
+.bg-royal-band::after {
+  display: none !important;
+  animation: none !important;
+}
+
+.thai-corner {
+  display: none !important;
+}
+
+/* 2. Calm, crisp solid surfaces (easy on the eyes, zero busy gradients) */
+.highlights-section,
+.section-news-soft,
+.section-register-silk,
+.inner-page-surface,
+.thai-lattice-light {
+  background: #f8f9fb !important;
+}
+
+.card-soft,
+.highlight-card,
+.news-card,
+.inner-control-dock,
+.agenda-day-card,
+.service-card {
+  background: #ffffff !important;
+  border: 1px solid #dde3ec !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 3. Calm, predictable hover states (no jumping, no spinning, no glowing rings) */
+.card-soft-hover:hover,
+.highlight-card:hover,
+.news-card:hover,
+.reg-grid > .card-soft-hover:hover,
+.stat-glass-card:hover,
+.filter-form-card:hover {
+  transform: none !important;
+  border-color: #9fb3d4 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+}
+
+.card-soft-hover:hover .highlight-medallion,
+.highlight-card:hover .highlight-medallion,
+.reg-grid > .card-soft-hover:hover .highlight-medallion,
+.card-soft-hover:hover a svg,
+.btn-soft:hover,
+.btn-soft:hover svg,
+.news-card:hover .news-date-pill,
+.news-card:hover .news-arrow-circle,
+.news-arrow-circle:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.card-soft-hover:hover .media-zoom-frame img,
+.media-zoom-frame:hover img {
+  transform: none !important;
+  filter: none !important;
+}
+
+.search-field-wrap:focus-within .search-field-icon,
+.filter-form-card.is-searching .search-field-icon {
+  animation: none !important;
+}
+
+/* 4. Show content immediately without scroll fade-in delays */
+.reveal-item {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* 5. Clean solid Stat Cards (clear readability, no glass glare) */
+.stat-glass-card {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 6. Clean neutral dock shadow */
+.inner-control-dock {
+  margin-top: -2rem;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+}
