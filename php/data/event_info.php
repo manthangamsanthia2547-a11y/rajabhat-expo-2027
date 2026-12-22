@@ -133,6 +133,7 @@ function event_info(): array
         ],
 
         'hall' => [
+            'dates' => ['จัดแสดงนิทรรศการ 14–16 กุมภาพันธ์ 2570', 'Exhibition open 14–16 February 2027'],
             'capacity' => [
                 ['value' => ['3,500', '3,500'], 'label' => ['ที่นั่ง รูปแบบ Theater', 'seats (theatre style)']],
                 ['value' => ['2,100', '2,100'], 'label' => ['ที่นั่ง รูปแบบ Classroom', 'seats (classroom style)']],
