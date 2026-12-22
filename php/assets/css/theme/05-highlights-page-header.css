@@ -1,0 +1,341 @@
+/* ==========================================================================
+   Event Highlights Section (Silk Wave Backdrop + Royal Violet Gold Medallions)
+   ========================================================================== */
+.highlights-section {
+  position: relative;
+  padding-top: 3.75rem;
+  padding-bottom: 5.25rem;
+  background:
+    radial-gradient(ellipse 52% 44% at 14% 16%, rgba(172, 190, 231, 0.22) 0%, transparent 64%),
+    radial-gradient(ellipse 48% 42% at 88% 84%, rgba(12, 96, 40, 0.12) 0%, transparent 64%),
+    linear-gradient(180deg, #f7f6ee 0%, #f2f0e4 100%);
+}
+
+.highlights-section h2 {
+  font-size: clamp(1.9rem, 3.2vw, 2.55rem);
+  line-height: 1.22;
+  font-weight: 800;
+  color: var(--purple-800);
+  margin-top: 0.25rem;
+}
+
+.page-header-banner h1 {
+  font-size: clamp(2.1rem, 4.2vw, 3.1rem);
+  line-height: 1.18;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  margin: 0.25rem 0 0;
+}
+
+.inner-page-surface {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 50% 38% at 12% 10%, rgba(172, 190, 231, 0.18) 0%, transparent 62%),
+    radial-gradient(ellipse 48% 38% at 90% 88%, rgba(12, 96, 40, 0.1) 0%, transparent 62%),
+    linear-gradient(180deg, #f7f6ee 0%, #f0f0e3 100%);
+}
+
+.highlights-silk-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.highlights-section .thai-corner {
+  opacity: 0.34;
+  width: 112px;
+  height: 112px;
+}
+
+.highlights-section h2 {
+  color: #0e348d;
+}
+
+.highlights-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .highlights-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .highlights-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.65rem;
+  }
+}
+
+.highlight-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: 1.65rem 1.65rem 1.75rem;
+  text-align: center;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #ffffff 0%, #fffdf8 100%);
+  border: 1px solid rgba(214, 173, 104, 0.46);
+  box-shadow:
+    0 12px 30px -12px rgba(43, 73, 144, 0.12),
+    0 2px 8px -2px rgba(214, 173, 104, 0.14);
+}
+
+.highlight-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(83, 117, 197, 0.45) 0%, rgba(172, 190, 231, 0.72) 48%, rgba(12, 96, 40, 0.55) 100%);
+  opacity: 0.8;
+}
+
+/* Royal Purple Medallion bridged with Lavender Ring & Soft Lime Icon */
+.highlight-medallion {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 1.05rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 28%, #2f519f 0%, #132b63 56%, #07173d 100%);
+  color: var(--accent-yellow);
+  border: 2px solid #acbee7;
+  box-shadow:
+    inset 0 0 0 2px rgba(12, 96, 40, 0.12),
+    0 8px 18px -6px rgba(7, 23, 61, 0.42);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+}
+
+.highlight-medallion-sm {
+  width: 46px;
+  height: 46px;
+  margin-bottom: 0;
+}
+
+/* Inner Page Header Banner — Matching Silky Royal Purple → Lavender Gradient (same as StatsBand) */
+.page-header-banner {
+  position: relative;
+  min-height: 220px;
+  border-bottom: 1.5px solid rgba(214, 173, 104, 0.45);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+}
+
+.page-header-banner .thai-corner {
+  z-index: 3;
+  opacity: 0.28;
+  width: 90px;
+  height: 90px;
+}
+
+.page-header-content {
+  position: relative;
+  z-index: 5;
+}
+
+.page-header-content h1 {
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .page-header-banner {
+    min-height: 185px;
+  }
+}
+
+.inner-page-surface {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 25%, #fffdfb 0%, #f9fafb 65%, #eef0f4 100%);
+}
+
+.inner-page-surface .thai-corner {
+  opacity: 0.24;
+  width: 96px;
+  height: 96px;
+}
+
+.section-register-silk {
+  position: relative;
+  overflow: hidden;
+  padding-top: 3.5rem;
+  padding-bottom: 4.5rem;
+  background: radial-gradient(circle at 50% 45%, #fffdfb 0%, #f9fafb 62%, #eef0f4 100%);
+}
+
+.section-register-silk .thai-corner {
+  opacity: 0.28;
+  width: 104px;
+  height: 104px;
+}
+
+@media (hover: hover) {
+  .highlight-card:hover .highlight-medallion,
+  .card-soft-hover:hover .highlight-medallion {
+    transform: translateY(-2px) scale(1.06);
+    box-shadow:
+      inset 0 0 0 2px rgba(245, 223, 174, 0.55),
+      0 12px 24px -6px rgba(11, 47, 131, 0.48),
+      0 0 0 4px rgba(214, 173, 104, 0.22);
+  }
+}
+
+.highlight-en-label {
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #b08338;
+}
+
+.highlight-diamond-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 110px;
+  margin: 0.65rem auto 0.75rem;
+}
+
+.highlight-diamond-rule span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(214, 173, 104, 0.75) 50%, transparent 100%);
+}
+
+.highlight-desc {
+  color: #293a61;
+  font-size: 0.9rem;
+  line-height: 1.68;
+}
+
+/* Soft Seamless Transition from Highlights to News Section */
+/* Header Edge Thai Lotus Bud Ornaments (Minimal Luxury, Anchored to Left & Right Edges) */
+.header-thai-left,
+.header-thai-right {
+  position: absolute;
+  top: 50%;
+  width: 44px;
+  height: 32px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0.62;
+  display: none;
+}
+
+.header-thai-left {
+  left: 0;
+}
+
+.header-thai-right {
+  right: 0;
+  transform: translateY(-50%) scaleX(-1);
+}
+
+@media (min-width: 1440px) {
+  .header-thai-left,
+  .header-thai-right {
+    display: block;
+  }
+}
+
+/* Footer Continuous Flowing Thai Wave Border */
+.footer-thai-wave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 28px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Subtle Micro Thai Prajamyam Corner Motif on Activity Cards */
+.highlight-card::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  opacity: 0.28;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z' stroke='%23d6ad68' stroke-width='1.3'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23d6ad68'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.section-news-soft {
+  padding-top: 4rem;
+  padding-bottom: 5rem;
+  background:
+    radial-gradient(ellipse 50% 42% at 88% 16%, rgba(172, 190, 231, 0.2) 0%, transparent 64%),
+    radial-gradient(ellipse 48% 42% at 12% 84%, rgba(12, 96, 40, 0.11) 0%, transparent 64%),
+    linear-gradient(180deg, #f2f0e4 0%, #f7f6ee 52%, #f0f0e3 100%);
+}
+
+.section-news-soft .thai-corner {
+  opacity: 0.28;
+  width: 108px;
+  height: 108px;
+}
+
+.news-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 2.25rem;
+}
+
+.news-title {
+  font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+  line-height: 1.2;
+  font-weight: 800;
+  color: #0e348d;
+  margin: 0.15rem 0 0;
+}
+
+.news-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.65rem;
+}
+
+@media (min-width: 640px) {
+  .news-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .news-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.85rem;
+  }
+}
+
+.news-thumb-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
+}
+

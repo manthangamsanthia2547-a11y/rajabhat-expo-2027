@@ -34,7 +34,14 @@ foreach (array_slice(NAV_ITEMS, 0, 11) as [$id, $th, $eng]) {
   <title><?= e($pageTitle) ?></title>
   <link rel="icon" type="image/png" href="<?= e(asset_url(MEDIA['favicon'])) ?>">
   <link rel="stylesheet" href="<?= e(asset_url('assets/css/style.css')) ?>">
-  <link rel="stylesheet" href="<?= e(asset_url('assets/css/theme.css')) ?>">
+<?php
+  // Theme CSS is split by topic in assets/css/theme/. Files load in filename order
+  // (01-, 02-, ...) and that order matters: later files override earlier ones.
+  $themeCss = glob(dirname(__DIR__) . '/assets/css/theme/*.css') ?: [];
+  sort($themeCss, SORT_STRING);
+  foreach ($themeCss as $cssFile): ?>
+  <link rel="stylesheet" href="<?= e(asset_url('assets/css/theme/' . basename($cssFile))) ?>">
+<?php endforeach; ?>
 </head>
 <body class="bg-pearl text-[#061b4d]">
   <div id="page-loader" class="page-loader-bar" aria-hidden="true"></div>

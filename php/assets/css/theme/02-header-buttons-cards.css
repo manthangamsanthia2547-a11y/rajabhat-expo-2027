@@ -1,0 +1,268 @@
+/* ==========================================================================
+   Header & Navigation (White / Pearl White + Deep Purple Text + Gold Active)
+   ========================================================================== */
+.header-bar {
+  background: rgba(250, 247, 245, 0.92);
+  border-bottom: 1px solid rgba(214, 173, 104, 0.24);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.nav-pill-shell {
+  background: var(--pure-white);
+  border: 1px solid rgba(214, 173, 104, 0.36);
+  box-shadow:
+    0 10px 28px -10px rgba(6, 27, 77, 0.12),
+    0 2px 6px -2px rgba(6, 27, 77, 0.04);
+}
+
+.nav-link-item {
+  position: relative;
+  color: rgba(6, 27, 77, 0.84);
+  transition: color 220ms ease, background-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.nav-link-item::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 22px;
+  height: 2.5px;
+  transform: translateX(-50%) scaleX(0);
+  transform-origin: center;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #d6ad68 0%, #f5dfae 50%, #d6ad68 100%);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  opacity: 0;
+}
+
+.nav-link-item:hover {
+  background-color: var(--purple-100);
+  color: var(--purple-800);
+  box-shadow: inset 0 0 0 1px var(--purple-200);
+}
+
+@media (hover: hover) {
+  .nav-link-item:hover::after {
+    transform: translateX(-50%) scaleX(0.75);
+    opacity: 0.9;
+  }
+}
+
+.nav-link-active {
+  color: var(--royal-deep-purple);
+  font-weight: 700;
+}
+
+.nav-link-active::after {
+  transform: translateX(-50%) scaleX(1) !important;
+  opacity: 1 !important;
+  animation: goldUnderlineIn 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes goldUnderlineIn {
+  from {
+    transform: translateX(-50%) scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%) scaleX(1);
+    opacity: 1;
+  }
+}
+
+.lang-switch-shell {
+  background: var(--pearl-white);
+  border: 1px solid rgba(214, 173, 104, 0.32);
+}
+
+.lang-pill-active {
+  background: var(--royal-deep-purple);
+  color: var(--soft-gold);
+  box-shadow: 0 3px 10px -3px rgba(6, 27, 77, 0.35);
+}
+
+/* ==========================================================================
+   Buttons (Primary = Royal Deep Purple, Highlight = Metallic Champagne Gold)
+   ========================================================================== */
+.btn-soft {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease;
+}
+
+.btn-soft:hover {
+  transform: translateY(-2px);
+}
+
+.btn-soft:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Primary Button — Tonal Purple 900 → 800 (Hover shifts up to 800 → 700) */
+.btn-primary,
+.btn-dark {
+  background: linear-gradient(135deg, var(--purple-900) 0%, var(--purple-800) 100%);
+  color: var(--pure-white);
+  border: 1px solid rgba(245, 223, 174, 0.38);
+  box-shadow:
+    0 8px 22px -6px rgba(11, 38, 100, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.btn-primary:hover,
+.btn-dark:hover {
+  background: linear-gradient(135deg, var(--purple-800) 0%, var(--purple-700) 100%);
+  border-color: var(--gold-500);
+  box-shadow:
+    0 12px 26px -6px rgba(11, 47, 131, 0.46),
+    0 2px 8px -2px rgba(214, 173, 104, 0.26);
+}
+
+/* Highlight Button — Metallic Champagne Gold Gradient */
+.btn-gold {
+  background: var(--grad-gold-metallic);
+  color: var(--ink-primary);
+  border: 1px solid rgba(245, 223, 174, 0.85);
+  box-shadow:
+    0 10px 26px -6px rgba(188, 144, 72, 0.46),
+    0 2px 6px -1px rgba(43, 73, 144, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.btn-gold:hover {
+  background: var(--grad-gold-metallic-hover);
+  box-shadow:
+    0 14px 30px -6px rgba(188, 144, 72, 0.58),
+    0 4px 10px -2px rgba(6, 27, 77, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+/* Secondary Outline Button — Clean White → Soft Cream-Lime Tonal Hover */
+.btn-outline {
+  background: var(--pure-white);
+  color: var(--purple-900);
+  border: 1px solid rgba(83, 117, 197, 0.28);
+  box-shadow: 0 4px 14px -4px rgba(7, 23, 61, 0.06);
+}
+
+.btn-outline:hover {
+  background: linear-gradient(180deg, #f7f8ee 0%, rgba(12, 96, 40, 0.13) 100%);
+  border-color: var(--green-600);
+  color: var(--green-900);
+  box-shadow:
+    0 10px 22px -6px rgba(7, 23, 61, 0.09),
+    0 2px 8px -2px rgba(12, 96, 40, 0.28);
+}
+
+/* Floating White Button (Hero Secondary) */
+.btn-white {
+  background: var(--pure-white);
+  color: var(--royal-deep-purple);
+  border: 1px solid rgba(214, 173, 104, 0.48);
+  box-shadow:
+    0 12px 28px -6px rgba(6, 27, 77, 0.18),
+    0 2px 8px -2px rgba(214, 173, 104, 0.14);
+}
+
+.btn-white:hover {
+  background: var(--pearl-white);
+  border-color: var(--champagne-gold);
+  box-shadow:
+    0 16px 32px -6px rgba(6, 27, 77, 0.22),
+    0 4px 10px -2px rgba(214, 173, 104, 0.24);
+}
+
+/* Translucent Button on Dark Royal Purple Surfaces */
+.btn-light {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--pure-white);
+  border: 1px solid rgba(245, 223, 174, 0.48);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px -6px rgba(3, 12, 32, 0.35);
+}
+
+.btn-light:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--soft-gold);
+  box-shadow: 0 10px 24px -6px rgba(3, 12, 32, 0.42);
+}
+
+/* ==========================================================================
+   Cards (Luminous Frosted Pearl + Thin Champagne Gold Rim + Soft 3D Depth)
+   ========================================================================== */
+.card-soft {
+  border-radius: 22px;
+  border: 1px solid rgba(214, 173, 104, 0.34);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 12px 32px -14px rgba(11, 38, 100, 0.12),
+    0 2px 8px -2px rgba(214, 173, 104, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 250ms ease;
+}
+
+.card-soft-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgba(214, 173, 104, 0.65);
+  box-shadow:
+    0 18px 40px -14px rgba(11, 38, 100, 0.15),
+    0 4px 14px -4px rgba(214, 173, 104, 0.22);
+}
+
+/* Clean Soft Sage Icon Badge */
+.icon-badge-royal {
+  background: var(--sage-100);
+  color: var(--sage-700);
+  border: 1px solid var(--sage-300);
+}
+
+/* Form Controls */
+.field-soft {
+  border-radius: 16px;
+  border: 1px solid rgba(6, 27, 77, 0.14);
+  background: var(--pure-white);
+  color: var(--royal-deep-purple);
+  box-shadow: 0 2px 6px -2px rgba(6, 27, 77, 0.04);
+}
+
+.field-soft:hover {
+  border-color: rgba(83, 117, 197, 0.45);
+}
+
+.field-soft:focus {
+  border-color: var(--champagne-gold);
+  box-shadow: 0 0 0 3px rgba(214, 173, 104, 0.24);
+}
+
+/* Typography & Accents */
+.kicker-gold {
+  color: var(--green-900);
+}
+
+.text-royal-ink {
+  color: var(--ink-primary);
+}
+
+.text-imperial {
+  color: var(--purple-800);
+}
+
+.text-muted-plum {
+  color: var(--ink-muted);
+}
+
+.progress-royal {
+  background: linear-gradient(90deg, var(--purple-800) 0%, var(--purple-500) 56%, var(--green-600) 100%);
+}
+

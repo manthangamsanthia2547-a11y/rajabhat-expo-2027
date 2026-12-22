@@ -1,0 +1,117 @@
+/* ==========================================================================
+   Modern Thai Geometric Patterns (ลายกนก · ลายประจำยาม · ลายดอกพุดตานเรขาคณิต)
+   ========================================================================== */
+
+/* Geometric Phuttan + Prajamyam Lattice Watermark (Light Pearl & Light Lavender Sections) */
+.thai-lattice-light {
+  position: relative;
+  background-color: var(--light-lavender);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='152' height='152' viewBox='0 0 152 152' fill='none'%3E%3Cg stroke='%23d6ad68' stroke-opacity='0.11' stroke-width='0.85'%3E%3Cpath d='M76 26L86 60L126 76L86 92L76 126L66 92L26 76L66 60Z'/%3E%3Cpath d='M76 42L82 65L108 76L82 87L76 110L70 87L44 76L70 65Z'/%3E%3Ccircle cx='76' cy='76' r='5'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, #ebedf0 0%, #faf7f5 100%);
+  background-size: 152px 152px, 100% 100%;
+}
+
+/* Geometric Phuttan Lattice Watermark (Royal Violet–Lavender Bands) */
+.thai-lattice-royal {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none'%3E%3Cg stroke='%23f5dfae' stroke-opacity='0.08' stroke-width='0.85'%3E%3Cpath d='M80 28L90 64L132 80L90 96L80 132L70 96L28 80L70 64Z'/%3E%3Ccircle cx='80' cy='80' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+.bg-royal-band.thai-lattice-royal {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none'%3E%3Cg stroke='%23f5dfae' stroke-opacity='0.085' stroke-width='0.85'%3E%3Cpath d='M80 28L90 64L132 80L90 96L80 132L70 96L28 80L70 64Z'/%3E%3Ccircle cx='80' cy='80' r='5'/%3E%3C/g%3E%3C/svg%3E"),
+    var(--grad-royal);
+  background-size: 160px 160px, 100% 100%;
+}
+
+/* Modern Kanok Corner Filigree Ornaments (Subtle Champagne Gold) */
+.thai-corner {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0.26;
+}
+
+.hero-carousel-viewport .thai-corner {
+  opacity: 0.22;
+}
+
+.thai-corner-tl {
+  top: 10px;
+  left: 10px;
+}
+
+.thai-corner-tr {
+  top: 10px;
+  right: 10px;
+  transform: scaleX(-1);
+}
+
+.thai-corner-bl {
+  bottom: 10px;
+  left: 10px;
+  transform: scaleY(-1);
+}
+
+.thai-corner-br {
+  bottom: 10px;
+  right: 10px;
+  transform: scale(-1, -1);
+}
+
+.thai-section-ornament .thai-corner {
+  opacity: 0.22;
+}
+
+/* Delicate Prajamyam Ornamental Divider */
+.thai-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  max-width: 480px;
+  margin: 0 auto 1.25rem;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.thai-divider svg {
+  width: 28px;
+  height: 28px;
+}
+
+.thai-divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(214, 173, 104, 0.78) 50%, transparent 100%);
+}
+
+.title-gold-underline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 220px;
+  margin: 0.75rem auto 0;
+  pointer-events: none;
+}
+
+@media (max-width: 1024px) {
+  .thai-corner {
+    width: 74px;
+    height: 74px;
+  }
+}
+
+@media (max-width: 640px) {
+  .thai-corner {
+    width: 50px;
+    height: 50px;
+    opacity: 0.3;
+  }
+}
+
