@@ -400,6 +400,17 @@ function admin_list_hidden(array $state): string
     return $h;
 }
 
+/**
+ * ลิงก์ลบ: เปิดกล่องยืนยัน (admin.js) ถ้ามี JavaScript ไม่มีก็ไปหน้ายืนยันตามปกติ
+ * การลบจริงยังเป็น POST + CSRF ที่ a=delete_do เท่านั้น
+ */
+function admin_delete_link(string $key, int $id, string $label, string $class, string $text): string
+{
+    return '<a class="' . e($class) . '" href="' . e(a_url(['a' => 'confirm', 'e' => $key, 'id' => $id])) . '"'
+        . ' data-del="' . e(a_url(['a' => 'delete_do', 'e' => $key, 'id' => $id])) . '"'
+        . ' data-label="' . e(mb_strimwidth($label, 0, 120, '…', 'UTF-8')) . '">' . $text . '</a>';
+}
+
 /** "PDF · 1.2 MB" ของไฟล์ที่อัปโหลดไว้ใน uploads/ — ไฟล์ภายนอกหรือหาไม่เจอคืน '' */
 function document_file_meta(string $path): string
 {
