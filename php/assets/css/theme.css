@@ -4816,3 +4816,178 @@ select.reg-input { cursor: pointer; }
     color: #0b2f83 !important;
   }
 }
+
+/* ==========================================================================
+   Clean Scannable Agenda Table (Schedule & Conference Pages)
+   ========================================================================== */
+.agenda-day-card {
+  margin-bottom: 1.75rem;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #dce5f2;
+  box-shadow: 0 10px 26px -14px rgba(11, 47, 131, 0.12);
+}
+
+.agenda-day-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.35rem;
+  background: linear-gradient(90deg, #eef4fc 0%, #f8fafd 100%);
+  border-bottom: 1px solid #dce5f2;
+}
+
+.agenda-day-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.agenda-day-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #0b2f83;
+}
+
+.agenda-day-count {
+  padding: 0.24rem 0.7rem;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid #d5e1ef;
+  color: #13347a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.agenda-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.agenda-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  padding: 1rem 1.35rem;
+  border-bottom: 1px solid #edf2f8;
+  transition: background-color 180ms ease;
+}
+
+.agenda-row:last-child {
+  border-bottom: 0;
+}
+
+@media (hover: hover) {
+  .agenda-row:hover {
+    background: #f7faff;
+  }
+}
+
+@media (min-width: 768px) {
+  .agenda-row {
+    grid-template-columns: 150px 1fr auto;
+    align-items: start;
+    gap: 1.25rem;
+    padding: 0.95rem 1.45rem;
+  }
+}
+
+.agenda-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #0b2f83;
+  white-space: nowrap;
+  padding-top: 0.12rem;
+}
+
+.agenda-time-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #d6ad68;
+  flex-shrink: 0;
+}
+
+.agenda-main {
+  min-width: 0;
+}
+
+.agenda-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #142b50;
+}
+
+.agenda-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin-top: 0.35rem;
+}
+
+.agenda-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.83rem;
+  color: #556581;
+  line-height: 1.4;
+}
+
+.agenda-meta-item svg {
+  color: #2f519f;
+  flex-shrink: 0;
+}
+
+.agenda-details {
+  margin-top: 0.4rem;
+}
+
+.agenda-details > summary {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1555a6;
+  cursor: pointer;
+  user-select: none;
+}
+
+.agenda-details > summary:hover {
+  text-decoration: underline;
+}
+
+.agenda-details-text {
+  margin: 0.45rem 0 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  background: #f5f8fd;
+  border-left: 3px solid #d6ad68;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: #475569;
+  white-space: pre-line;
+}
+
+.agenda-cat-col {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+@media (min-width: 768px) {
+  .agenda-cat-col {
+    justify-content: flex-end;
+    padding-top: 0.05rem;
+  }
+}
