@@ -4286,3 +4286,300 @@ select.reg-input { cursor: pointer; }
   .filter-form-card.is-searching .search-field-icon { animation: none; }
   .filter-form-card:hover { transform: none; }
 }
+
+/* ==========================================================================
+   Inner Pages Elevation: Compact Hero + Floating Glass Control Dock + Rich Cards
+   ========================================================================== */
+@media (min-width: 768px) {
+  .page-header-banner.page-header-schedule,
+  .page-header-banner.page-header-exhibition,
+  .page-header-banner.page-header-conference,
+  .page-header-banner.page-header-speakers,
+  .page-header-banner.page-header-documents,
+  .page-header-banner.page-header-news {
+    min-height: clamp(255px, 27vw, 315px);
+  }
+  .page-header-banner.page-header-schedule .page-header-content,
+  .page-header-banner.page-header-exhibition .page-header-content,
+  .page-header-banner.page-header-conference .page-header-content,
+  .page-header-banner.page-header-speakers .page-header-content,
+  .page-header-banner.page-header-documents .page-header-content,
+  .page-header-banner.page-header-news .page-header-content {
+    padding-top: 1.75rem;
+    padding-bottom: 3.6rem;
+  }
+}
+
+/* Floating Glass Control Dock overlapping bottom of cover banner */
+.inner-control-dock {
+  position: relative;
+  z-index: 20;
+  margin-top: -2.85rem;
+  margin-bottom: 2rem;
+  padding: 1.25rem 1.4rem;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(214, 173, 104, 0.42);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 20px 44px -18px rgba(11, 47, 131, 0.22),
+    0 4px 14px -4px rgba(214, 173, 104, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+@media (max-width: 767px) {
+  .inner-control-dock {
+    margin-top: -1.5rem;
+    padding: 1rem;
+    border-radius: 20px;
+  }
+}
+
+.dock-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.95rem;
+  border-bottom: 1px solid rgba(19, 43, 99, 0.08);
+}
+
+.dock-tabs-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dock-day-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.45rem 0.95rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: transform 200ms ease, background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.dock-day-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 0.4rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(11, 47, 131, 0.09);
+  color: #13347a;
+}
+
+.dock-day-pill.btn-primary .dock-day-count {
+  background: rgba(241, 199, 50, 0.24);
+  color: #f9e48e;
+}
+
+.dock-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #eef3fc 0%, #fcf7eb 100%);
+  border: 1px solid rgba(214, 173, 104, 0.45);
+  color: #0b2f83;
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dock-count-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #f1c732 0%, #d6ad68 100%);
+  box-shadow: 0 0 0 3px rgba(214, 173, 104, 0.24);
+}
+
+/* Nested search form inside Floating Dock (sleek, no double heavy box) */
+.inner-control-dock .filter-form-card {
+  margin-bottom: 0;
+  padding: 0.2rem 0 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.inner-control-dock .filter-form-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.inner-control-dock .filter-form-card::before {
+  top: -0.95rem;
+}
+
+/* Day Group Header with Calendar Icon Badge + Count + Soft Rule */
+.event-day-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+}
+
+.event-day-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0b2f83 0%, #1d4ed8 100%);
+  color: #f5dfae;
+  border: 1px solid rgba(214, 173, 104, 0.55);
+  box-shadow: 0 6px 16px -6px rgba(11, 47, 131, 0.45);
+}
+
+.event-day-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  background: rgba(11, 47, 131, 0.08);
+  color: #13347a;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.event-day-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(214, 173, 104, 0.5) 0%, rgba(19, 43, 99, 0.08) 65%, transparent 100%);
+}
+
+/* Rich Scannable Event Cards */
+.event-card-timeline,
+.event-card-exhibition {
+  border-left: 4px solid #1d4ed8;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease;
+}
+
+@media (hover: hover) {
+  .event-card-timeline:hover,
+  .event-card-exhibition:hover {
+    border-left-color: #d6ad68;
+  }
+}
+
+.event-time-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  padding: 0.42rem 0.78rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #eef3fc 0%, #fbf7ee 100%);
+  border: 1px solid rgba(11, 47, 131, 0.14);
+  color: #0b2f83;
+  font-size: 0.82rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+@media (min-width: 640px) {
+  .event-card-timeline {
+    grid-template-columns: 188px 1fr;
+  }
+}
+
+.event-time-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #d6ad68;
+  flex-shrink: 0;
+}
+
+/* Color-Coded Category Badges */
+.event-cat-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.72rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: #eef3fc;
+  color: #13347a;
+  border: 1px solid rgba(19, 52, 122, 0.18);
+}
+
+.event-cat-badge[data-cat="พิธีการ"] {
+  background: #fef6e0;
+  color: #8a5e0c;
+  border-color: rgba(214, 173, 104, 0.6);
+}
+
+.event-cat-badge[data-cat="ประชุมเสวนา"] {
+  background: #eaf0fd;
+  color: #0b2f83;
+  border-color: rgba(29, 78, 216, 0.26);
+}
+
+.event-cat-badge[data-cat="นิทรรศการ"] {
+  background: #e6f5fb;
+  color: #0e5a78;
+  border-color: rgba(14, 90, 120, 0.24);
+}
+
+.event-cat-badge[data-cat="ประกวด"],
+.event-cat-badge[data-cat="อบรม"],
+.event-cat-badge[data-cat="กิจกรรม"] {
+  background: #eff0fc;
+  color: #3730a3;
+  border-color: rgba(55, 48, 163, 0.22);
+}
+
+/* Venue & Host Metadata Chips */
+.event-meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.event-meta-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 10px;
+  background: #f5f7fc;
+  border: 1px solid rgba(19, 43, 99, 0.08);
+  font-size: 0.82rem;
+  color: #384664;
+  line-height: 1.45;
+}
+
+.event-meta-row svg {
+  margin-top: 0;
+  color: #2f519f;
+}
+
+/* Document List Row Polish */
+.doc-list-item {
+  transition: background-color 200ms ease;
+}
+
+@media (hover: hover) {
+  .doc-list-item:hover {
+    background: linear-gradient(90deg, rgba(238, 243, 252, 0.55) 0%, rgba(252, 247, 235, 0.4) 100%);
+  }
+}
