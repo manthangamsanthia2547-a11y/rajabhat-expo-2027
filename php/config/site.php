@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 
-const SITE = [
+/** ค่าเริ่มต้น — ค่าจริงของ SITE กำหนดใน index.php จาก "ตั้งค่าเว็บไซต์" ในหลังบ้าน (lib/settings.php) */
+const SITE_DEFAULTS = [
     'titleTH' => 'ราชภัฏเพื่อแผ่นดิน · Rajabhat Expo 2027',
     'titleEN' => 'Rajabhat Expo 2027',
     'dateTH'  => '13–16 กุมภาพันธ์ 2570',

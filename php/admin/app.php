@@ -9,6 +9,7 @@ require_once __DIR__ . '/entities.php';
 require_once __DIR__ . '/../lib/richtext.php';
 require_once __DIR__ . '/../lib/upload.php';
 require_once __DIR__ . '/../lib/content.php';   // youtube_id()
+require_once __DIR__ . '/../lib/settings.php';  // ตั้งค่าเว็บไซต์, event_day_list()
 require_once __DIR__ . '/ui.php';
 
 const ADMIN_IDLE_SECONDS   = 1200;  // หมดเวลาถ้าไม่ได้ใช้งาน 20 นาที (ใช้งานต่อเนื่องไม่หลุด)
@@ -166,8 +167,11 @@ function safe_url_ok(string $v, bool $allowRelative): bool
     return $allowRelative && (bool) preg_match('#^/?[A-Za-z0-9_./%-][^\s<>"\':]*$#', $v) && !str_contains($v, '..');
 }
 
-/** @return array{0: mixed, 1: ?string} [ค่าสำหรับ DB, ข้อผิดพลาด] */
-function field_from_post(array $f, array $post): array
+/**
+ * @param array $cur แถวเดิมใน DB (ตอนแก้ไข) ใช้กับฟิลด์ที่ยอมให้คงค่าเดิมไว้ได้
+ * @return array{0: mixed, 1: ?string} [ค่าสำหรับ DB, ข้อผิดพลาด]
+ */
+function field_from_post(array $f, array $post, array $cur = []): array
 {
     [$col, $label, $type, $max, $required] = $f;
     $raw = $post[$col] ?? '';
@@ -179,6 +183,17 @@ function field_from_post(array $f, array $post): array
             }
             if (!preg_match('/^-?\d{1,9}$/', $s)) {
                 return [null, "$label ต้องเป็นตัวเลข"];
+            }
+            return [(int) $s, null];
+        case 'eventday':
+            // วันที่ต้องเป็น 0 (ตลอดงาน) หรือวันในตั้งค่า "วันที่จัดงาน" — ค่าเดิมของรายการนี้คงไว้ได้แม้อยู่นอกช่วง
+            $s = is_string($raw) ? trim($raw) : '';
+            $allowed = array_merge([0], event_day_list());
+            if (isset($cur[$col])) {
+                $allowed[] = (int) $cur[$col];
+            }
+            if (!preg_match('/^\d{1,2}$/', $s) || !in_array((int) $s, $allowed, true)) {
+                return [null, "กรุณาเลือก{$label}จากรายการ"];
             }
             return [(int) $s, null];
         case 'upload_image':

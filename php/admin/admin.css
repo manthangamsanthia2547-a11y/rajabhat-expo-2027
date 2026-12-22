@@ -346,3 +346,16 @@ button.mini{border:0;cursor:pointer;font:inherit;font-size:.85rem;font-weight:70
 .rte-msg.busy{background:#eaf2ff;color:var(--blue)}
 .rte-msg.error{background:#fdecea;color:#9c2820}
 .rte-busy .rte-area{opacity:.7}
+
+/* ---------- ตั้งค่าเว็บไซต์ + ข้อผิดพลาดรายฟิลด์ ---------- */
+.ltrio{display:grid;gap:.45rem}
+.lt{display:flex;gap:.5rem;align-items:flex-start}
+.lt > input,.lt > textarea{flex:1;min-width:0}
+.lt > .ferr{flex-basis:100%}
+.lt{flex-wrap:wrap}
+.lt-b{flex:none;display:inline-grid;place-items:center;min-width:2.3rem;height:2.4rem;border-radius:8px;background:var(--bg);color:var(--navy);font-weight:800;font-size:.8rem;border:1px solid var(--line)}
+.lt:first-child .lt-b{background:#fbf6e8;border-color:#e8d4a4}
+.is-invalid{border-color:var(--red)!important;box-shadow:0 0 0 3px rgba(216,69,59,.15)!important}
+.ferr{margin:.3rem 0 0;color:#9c2820;font-size:.85rem;font-weight:600}
+.settings .panel{margin-bottom:1rem}
+.sticky-actions{position:sticky;bottom:0;background:#fff;padding:1rem;border-radius:var(--radius);box-shadow:var(--shadow);z-index:3}

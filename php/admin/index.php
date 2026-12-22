@@ -82,10 +82,16 @@ if ($isPost) {
             a_redirect();
         }
         $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+        $cur = $id > 0
+            ? (db_row(
+                "SELECT * FROM {$ent['table']} WHERE id = ?" . (isset($ent['type']) ? ' AND type = ?' : ''),
+                array_merge([$id], isset($ent['type']) ? [$ent['type']] : [])
+            ) ?? a_redirect(['a' => 'list', 'e' => $key]))
+            : [];
         $vals = [];
         $errors = [];
         foreach ($ent['fields'] as $f) {
-            [$v, $err] = field_from_post($f, $_POST);
+            [$v, $err] = field_from_post($f, $_POST, $cur);
             if ($err !== null) {
                 $errors[] = $err;
             }
@@ -268,6 +274,25 @@ if ($isPost) {
         a_redirect(['a' => 'users']);
     }
 
+    if ($action === 'settings_save') {
+        [$vals, $errors] = settings_from_post($_POST);
+        if ($errors !== []) {
+            $_SESSION['form_old'] = $_POST;
+            $_SESSION['form_errors'] = $errors;
+            flash_set('error', 'บันทึกไม่สำเร็จ: มีข้อมูลไม่ถูกต้อง ' . count($errors) . ' ช่อง กรุณาตรวจช่องที่มีกรอบสีแดง');
+            a_redirect(['a' => 'settings']);
+        }
+        try {
+            settings_save($vals);
+            flash_set('ok', 'บันทึกการตั้งค่าเว็บไซต์แล้ว');
+        } catch (Throwable $e) {
+            error_log('[expo-admin] settings: ' . $e->getMessage());
+            $_SESSION['form_old'] = $_POST;
+            flash_set('error', 'บันทึกไม่สำเร็จ กรุณาลองใหม่');
+        }
+        a_redirect(['a' => 'settings']);
+    }
+
     a_redirect();
 }
 
@@ -397,8 +422,11 @@ if ($action === 'edit') {
             return (string) ($old[$col] ?? '');
         }
         $v = field_to_form($f, $row[$col] ?? '');
-        if ($f[2] === 'number' && $id === 0 && in_array($col, ['views', 'day'], true)) {
+        if ($f[2] === 'number' && $id === 0 && $col === 'views') {
             return '0';
+        }
+        if ($f[2] === 'eventday' && $id === 0) {
+            return '';
         }
         return $v;
     };
@@ -455,6 +483,21 @@ if ($action === 'edit') {
                 $h .= '<option value="">ยังไม่มีหมวดหมู่ — เพิ่มที่เมนู "หมวดหมู่ข่าว"</option>';
             }
             return $h . '</select><small class="hint"><a href="' . e(a_url(['a' => 'list', 'e' => 'categories'])) . '">จัดการหมวดหมู่ →</a></small></div></div>';
+        }
+        if ($type === 'eventday') {
+            $days = event_day_list();
+            $opts = ['0' => 'ตลอดงาน (ทุกวัน)'];
+            foreach ($days as $d) {
+                $opts[(string) $d] = 'วันที่ ' . $d . ' ' . setting('event_month');
+            }
+            if ($val !== '' && !isset($opts[$val])) {
+                $opts[$val] = 'วันที่ ' . (int) $val . ' (ไม่อยู่ในวันที่จัดงานที่ตั้งไว้)';
+            }
+            $h .= '<select id="f_' . e($col) . '" name="' . e($col) . '" class="pubsel" required><option value=""' . ($val === '' ? ' selected' : '') . '>— เลือกวันที่ —</option>';
+            foreach ($opts as $v => $text) {
+                $h .= '<option value="' . e((string) $v) . '"' . ((string) $v === $val ? ' selected' : '') . '>' . e($text) . '</option>';
+            }
+            return $h . '</select><small class="hint">รายการวันมาจาก <a href="' . e(a_url(['a' => 'settings'])) . '#event">ตั้งค่าเว็บไซต์ › วันที่จัดงาน</a></small></div></div>';
         }
         if ($type === 'youtube') {
             $yid = youtube_id($val);
@@ -577,8 +620,57 @@ if ($action === 'confirm') {
     exit;
 }
 
+if ($action === 'settings') {
+    $old = $_SESSION['form_old'] ?? null;
+    $errs = $_SESSION['form_errors'] ?? [];
+    unset($_SESSION['form_old'], $_SESSION['form_errors']);
+    $stored = settings_stored();
+    $defaults = settings_defaults();
+    $valOf = static function (string $k) use ($old, $stored, $defaults): string {
+        if (is_array($old)) {
+            return is_string($old[$k] ?? null) ? $old[$k] : '';
+        }
+        return (string) ($stored[$k] ?? $defaults[$k] ?? '');
+    };
+    $input = static function (string $k, string $type, int $max, bool $req, string $label) use ($valOf, $errs): string {
+        $v = $valOf($k);
+        $err = $errs[$k] ?? null;
+        $aria = ' aria-label="' . e($label) . '"' . ($err !== null ? ' aria-invalid="true" aria-describedby="err_' . e($k) . '"' : '');
+        $cls = $err !== null ? ' class="is-invalid"' : '';
+        $html = $type === 'textarea'
+            ? '<textarea id="s_' . e($k) . '" name="' . e($k) . '" rows="3" maxlength="' . $max . '"' . $cls . $aria . ($req ? ' required' : '') . '>' . e($v) . '</textarea>'
+            : '<input id="s_' . e($k) . '" name="' . e($k) . '" value="' . e($v) . '" maxlength="' . $max . '"' . $cls . $aria . ($req ? ' required' : '')
+                . ($type === 'email' ? ' type="email" autocomplete="email"' : ($type === 'url' ? ' type="url" placeholder="https://"' : ($type === 'phone' ? ' inputmode="tel"' : ''))) . '>';
+        return $html . ($err !== null ? '<p class="ferr" id="err_' . e($k) . '" role="alert">' . e($err) . '</p>' : '');
+    };
+
+    admin_layout_start('ตั้งค่าเว็บไซต์', $user, 'settings');
+    echo '<form method="post" class="form settings" action="' . e(a_url(['a' => 'settings_save'])) . '">' . csrf_field();
+    foreach (SETTINGS_GROUPS as $gk => $g) {
+        echo '<section class="panel" id="' . e($gk) . '">' . ui_band($g['icon'], $g['label'], $gk === 'event' ? 'ข้อมูลที่แสดงบนหน้าเว็บไซต์ · ช่องที่มี * ต้องกรอก' : 'เว้นว่างได้ · ช่องที่ไม่กรอกจะไม่แสดงบนหน้าเว็บไซต์') . '<div class="pad">';
+        foreach ($g['fields'] as $k => [$label, $type, $max, $req, $i18n, , $hint]) {
+            echo '<div class="frow"><label for="s_' . e($k) . '">' . e($label) . ($req ? ' <b class="req">*</b>' : '') . '</label><div>';
+            if ($i18n) {
+                echo '<div class="ltrio">';
+                foreach (['' => ['TH', 'ภาษาไทย', $req], '_en' => ['EN', 'English', false], '_zh' => ['中', '中文', false]] as $suf => [$badge, $lname, $r]) {
+                    echo '<div class="lt"><span class="lt-b" title="' . e($lname) . '">' . $badge . '</span>' . $input($k . $suf, $type, $max, $r, $label . ' (' . $lname . ')') . '</div>';
+                }
+                echo '</div><small class="hint">ภาษาอังกฤษ/จีนเว้นว่างได้ เว็บไซต์จะแสดงภาษาไทยแทน' . ($hint !== '' ? ' · ' . e($hint) : '') . '</small>';
+            } else {
+                echo $input($k, $type, $max, $req, $label) . ($hint !== '' ? '<small class="hint">' . e($hint) . '</small>' : '');
+            }
+            echo '</div></div>';
+        }
+        echo '</div></section>';
+    }
+    echo '<div class="actions sticky-actions"><button class="btn navy" type="submit">' . ui_icon('save', 17) . 'บันทึกการตั้งค่า</button>'
+        . '<a class="btn ghost" href="' . e(a_url()) . '">ยกเลิก</a></div></form>';
+    admin_layout_end();
+    exit;
+}
+
 if ($action === 'users') {
-    $admins = db_all('SELECT id, username, created_at FROM admins ORDER BY id');
+    $admins =db_all('SELECT id, username, created_at FROM admins ORDER BY id');
     admin_layout_start('ผู้ดูแลระบบ', $user, 'users');
     echo '<section class="panel">' . ui_band('users', 'จัดการผู้ดูแลระบบ', 'เพิ่ม ลบ และเปลี่ยนรหัสผ่านของผู้ดูแล')
         . '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">#</th><th>ชื่อผู้ใช้</th><th class="c">สร้างเมื่อ</th><th class="c">จัดการ</th></tr></thead><tbody>';

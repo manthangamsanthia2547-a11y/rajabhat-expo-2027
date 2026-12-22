@@ -142,7 +142,7 @@ function admin_entity(string $key): ?array
             'preview'   => [null, null],
             'i18n'      => ['title', 'venue', 'host', 'description'],
             'fields'    => [
-                ['day',         'วันที่จัดงาน (20, 21, 22 หรือ 0 = ทุกวัน)', 'number', 0, false],
+                ['day',         'วันที่จัดงาน',              'eventday', 0, false],
                 ['time_text',   'เวลา (เช่น 09.00 – 10.00)', 'text',     60,  false],
                 ['title',       'ชื่อกิจกรรม',               'text',     600, true],
                 ['category',    'หมวดหมู่',                   'text',     100, false],

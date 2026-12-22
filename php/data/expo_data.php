@@ -129,5 +129,8 @@ function day_label(int $day): string
     if ($day <= 0) {
         return t('ตลอดงาน', 'Throughout the Expo');
     }
-    return t("{$day} กุมภาพันธ์ 2570", "{$day} February 2027");
+    // เดือน/ปีมาจาก "ตั้งค่าเว็บไซต์" (lib/settings.php)
+    $th = function_exists('setting') ? setting('event_month') : 'กุมภาพันธ์ 2570';
+    $en = function_exists('setting') ? setting('event_month', 'en') : 'February 2027';
+    return t("{$day} {$th}", "{$day} {$en}");
 }

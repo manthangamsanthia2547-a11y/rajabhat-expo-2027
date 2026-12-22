@@ -77,7 +77,7 @@ function db_value(string $sql, array $params = [])
     return $v === false ? null : $v;
 }
 
-const DB_SCHEMA_VERSION = '3';
+const DB_SCHEMA_VERSION = '4';
 
 /**
  * คอลัมน์ที่เพิ่มหลังสร้างตารางครั้งแรก: สถานะเผยแพร่ + เนื้อหา 3 ภาษา (ไทยเป็นค่าหลัก, en/zh เว้นว่างได้)
@@ -105,7 +105,7 @@ function db_extra_columns(): array
     ];
 }
 
-/** ตารางที่เพิ่มหลังเวอร์ชันแรก: หมวดหมู่ข่าว, แบนเนอร์, วิดีโอ YouTube, คลังไฟล์ */
+/** ตารางที่เพิ่มหลังเวอร์ชันแรก: หมวดหมู่ข่าว, แบนเนอร์, วิดีโอ YouTube, ตั้งค่าเว็บไซต์ (v4), คลังไฟล์ */
 function db_extra_tables(): array
 {
     $tail = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
@@ -136,6 +136,10 @@ function db_extra_tables(): array
             sort_order INT NOT NULL DEFAULT 0,
             updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             KEY idx_sort (sort_order)) $tail",
+        'site_settings' => "CREATE TABLE IF NOT EXISTS site_settings (
+            k VARCHAR(80) NOT NULL PRIMARY KEY,
+            v TEXT NOT NULL,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) $tail",
         'files' => "CREATE TABLE IF NOT EXISTS files (
             id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
             name VARCHAR(255) NOT NULL DEFAULT '',
