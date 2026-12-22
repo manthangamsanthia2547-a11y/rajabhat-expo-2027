@@ -94,3 +94,8 @@
 
 /* Inner pages: drop the filled wedge behind the kanok corner (its straight edges read as a grey box) */
 .inner-page-surface > .thai-corner > path:first-child{display:none}
+
+/* Statistics cover (chart illustration): keep the tops of the bars in view on desktop */
+@media (min-width: 768px) {
+  .page-header-banner.page-header-banner.page-header-statistics{background-position:center,center,right 30%}
+}

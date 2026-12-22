@@ -294,7 +294,9 @@
         }
       });
     },
-    { threshold: 0.08, rootMargin: '0px 0px -20px 0px' }
+    // threshold 0 (not a %): very tall cards, e.g. the 23-item document list, are only a
+    // small fraction on screen at first and would otherwise stay invisible until scrolled
+    { threshold: 0, rootMargin: '0px 0px -40px 0px' }
   );
 
   revealTargets.forEach(function (el) {

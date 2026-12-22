@@ -30,7 +30,7 @@ $memberRow = '<div class="reg-member-row">'
     </div>
   </header>
 
-  <form action="<?= e(page_url('register-success')) ?>" method="post" class="reg-form">
+  <form action="<?= e(page_url('register-success')) ?>" method="post" class="reg-form"<?= $regFormAttrs ?>>
     <input type="hidden" name="mode" value="group">
 
     <h3 class="reg-form-section"><?= render_icon('people', 18) ?> <?= e(t('ข้อมูลผู้ดูแลกลุ่ม (ครู/ผู้ประสานงาน)', 'Group leader (teacher / coordinator)')) ?></h3>

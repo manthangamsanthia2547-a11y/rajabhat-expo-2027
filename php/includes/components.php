@@ -1,6 +1,16 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * True for links to the previous event's website (regionalresearchexpo14).
+ * The new site must not send visitors there, so pages hide these links.
+ */
+function is_legacy_url(string $url): bool
+{
+    $host = strtolower((string) parse_url(trim($url), PHP_URL_HOST));
+    return $host !== '' && str_contains($host, 'regionalresearchexpo14');
+}
+
 function matches_query(string $q, string ...$haystacks): bool
 {
     $q = trim($q);
@@ -105,8 +115,15 @@ function render_select_field(array $options, string $selected = ''): string
         . '</label>';
 }
 
-function render_empty_state(): string
+function render_empty_state(bool $noData = false): string
 {
+    if ($noData) {
+        return '<div role="status" class="' . PANEL_CLASS . ' coming-soon-state">'
+            . '<span class="highlight-medallion highlight-medallion-sm">' . render_icon('cal', 20) . '</span>'
+            . '<p class="coming-soon-title">' . e(t('ข้อมูลจะประกาศเร็ว ๆ นี้', 'Coming soon')) . '</p>'
+            . '<p class="coming-soon-desc">' . e(t('ทีมงานกำลังเตรียมข้อมูลของงาน Rajabhat Expo 2027 โปรดติดตามอีกครั้ง', 'We are preparing the Rajabhat Expo 2027 details. Please check back soon.')) . '</p>'
+            . '</div>';
+    }
     return '<p role="status" class="' . PANEL_CLASS . ' p-6 text-sm text-[#425175]">'
         . e(t('ไม่พบรายการที่ตรงกับคำค้นหา ลองปรับคำค้นหรือตัวกรองใหม่อีกครั้ง', 'No matching items found. Try adjusting your search or filter.'))
         . '</p>';
@@ -206,11 +223,14 @@ function render_stats_band(): string
 {
     $data = expo_data();
     $stats = $data['stats'] ?? [];
+    if (empty($stats)) {
+        return '';
+    }
     $bandItems = [
-        ['value' => $stats[0]['value'] ?? '4,611', 'th' => $stats[0]['label'] ?? 'ผู้ลงทะเบียนทั้งหมด', 'en' => 'Total registrations'],
-        ['value' => $stats[1]['value'] ?? '99',    'th' => $stats[1]['label'] ?? 'นำเสนองานวิจัย',     'en' => 'Research presenters'],
-        ['value' => $stats[2]['value'] ?? '4,512', 'th' => $stats[2]['label'] ?? 'ผู้เข้าร่วมงาน',       'en' => 'Attendees'],
-        ['value' => $stats[3]['value'] ?? '10',    'th' => $stats[3]['label'] ?? 'ผลงานที่อนุมัติแล้ว',  'en' => 'Approved submissions'],
+        ['value' => $stats[0]['value'] ?? '', 'th' => $stats[0]['label'] ?? 'ผู้ลงทะเบียนทั้งหมด', 'en' => 'Total registrations'],
+        ['value' => $stats[1]['value'] ?? '',    'th' => $stats[1]['label'] ?? 'นำเสนองานวิจัย',     'en' => 'Research presenters'],
+        ['value' => $stats[2]['value'] ?? '', 'th' => $stats[2]['label'] ?? 'ผู้เข้าร่วมงาน',       'en' => 'Attendees'],
+        ['value' => $stats[3]['value'] ?? '',    'th' => $stats[3]['label'] ?? 'ผลงานที่อนุมัติแล้ว',  'en' => 'Approved submissions'],
     ];
 
     $cards = '';

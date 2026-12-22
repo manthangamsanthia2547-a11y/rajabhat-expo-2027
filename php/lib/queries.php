@@ -31,8 +31,12 @@ function events_for_page(string $page): array
 
 function event_day_options(string $page): array
 {
-    $opts = [-1, 20, 21, 22];
-    if ($page === 'schedule') {
+    // days come from the data itself (e.g. 19 = exhibitor set-up day)
+    $days = array_unique(array_map(fn ($x) => (int) ($x['day'] ?? 0), events_for_page($page)));
+    $dated = array_values(array_filter($days, fn ($d) => $d > 0));
+    sort($dated);
+    $opts = array_merge([-1], $dated);
+    if (in_array(0, $days, true)) {
         $opts[] = 0;
     }
     return $opts;

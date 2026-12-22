@@ -27,7 +27,7 @@ echo render_page_start('documents', t('เอกสาร แบบฟอร์�
 </div>
 
 <?php if (empty($filtered)): ?>
-  <?= render_empty_state() ?>
+  <?= render_empty_state(empty($docs)) ?>
 <?php else: ?>
   <ul class="<?= PANEL_CLASS ?> divide-gold-soft overflow-hidden">
     <?php foreach ($filtered as $doc): ?>
@@ -46,9 +46,14 @@ echo render_page_start('documents', t('เอกสาร แบบฟอร์�
           <p class="text-muted-plum mt-1 text-sm"><?= e((string) ($doc['desc'] ?? '')) ?></p>
         </div>
         <div class="flex flex-wrap gap-2.5">
-          <?= render_btn((string) ($doc['url'] ?? '#'), t('เปิดดู', 'Open'), 'outline', 'external') ?>
-          <?php if (!empty($doc['download'])): ?>
-            <?= render_btn((string) ($doc['url'] ?? '#'), t('ดาวน์โหลด', 'Download'), 'primary', 'down') ?>
+          <?php $docUrl = trim((string) ($doc['url'] ?? '')); ?>
+          <?php if ($docUrl === '' || $docUrl === '#' || is_legacy_url($docUrl)): ?>
+            <span class="doc-pending"><?= render_icon('cal', 15) ?><?= e(t('เปิดให้ดาวน์โหลดเร็ว ๆ นี้', 'Coming soon')) ?></span>
+          <?php else: ?>
+            <?= render_btn($docUrl, t('เปิดดู', 'Open'), 'outline', 'external') ?>
+            <?php if (!empty($doc['download'])): ?>
+              <?= render_btn($docUrl, t('ดาวน์โหลด', 'Download'), 'primary', 'down') ?>
+            <?php endif; ?>
           <?php endif; ?>
         </div>
       </li>

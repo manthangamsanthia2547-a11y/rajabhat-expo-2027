@@ -134,8 +134,12 @@ $bannerCount = count($banners);
       </div>
       <?= render_btn(page_url('news'), t('ดูข่าวทั้งหมด', 'All news'), 'outline', 'arrow', 'sm', true) ?>
     </div>
+    <?php $homeNews = array_slice(expo_data()['news'] ?? [], 0, 6); ?>
+    <?php if (empty($homeNews)): ?>
+      <?= render_empty_state(true) ?>
+    <?php endif; ?>
     <div class="news-grid">
-      <?php foreach (array_slice(expo_data()['news'] ?? [], 0, 6) as $newsItem): ?>
+      <?php foreach ($homeNews as $newsItem): ?>
         <?= render_news_card($newsItem) ?>
       <?php endforeach; ?>
     </div>
@@ -157,4 +161,3 @@ $bannerCount = count($banners);
 </section>
 
 <?= render_stats_band() ?>
-<?= render_survey_band() ?>

@@ -121,7 +121,7 @@ function cat_label(string $th): string
 function day_label(int $day): string
 {
     if ($day <= 0) {
-        return t('ตลอดทั้ง 3 วัน', 'All three days');
+        return t('ตลอดงาน', 'Throughout the Expo');
     }
-    return t("{$day} สิงหาคม 2569", "{$day} August 2026");
+    return t("{$day} กุมภาพันธ์ 2570", "{$day} February 2027");
 }

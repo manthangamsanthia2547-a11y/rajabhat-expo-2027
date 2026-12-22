@@ -2,6 +2,10 @@
 declare(strict_types=1);
 
 $isLogin = ($page === 'login');
+$certName = $isLogin ? '' : mb_substr(query_str('name'), 0, 100);
+// No member accounts exist yet (backend not built), so every sign-in attempt is reported as not found.
+$loginTried = $isLogin && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+$loginEmail = $loginTried ? mb_substr(post_str('email'), 0, 150) : '';
 
 echo render_page_start(
     $isLogin ? 'login' : 'certificates',
@@ -19,7 +23,7 @@ $steps = $isLogin
       ]
     : [
         ["search", t("พิมพ์ชื่อหรือนามสกุล", "Type a first or last name"), t("ใช้ชื่อตามที่ลงทะเบียนไว้ พิมพ์เพียงบางส่วนก็ค้นหาได้", "Use the name you registered with; part of it is enough.")],
-        ["external", t("ค้นหาบนเว็บไซต์ทางการ", "Search on the official site"), t("ระบบจะเปิดหน้าผลการค้นหาของมหาวิทยาลัยในแท็บใหม่", "Results open on the university website in a new tab.")],
+        ["people", t("ตรวจสอบรายชื่อ", "Check the results"), t("เลือกรายชื่อที่ตรงกับชื่อ–นามสกุลและกิจกรรมที่ลงทะเบียนไว้", "Pick the entry that matches your name and registered activity.")],
         ["down", t("ดาวน์โหลดหรือพิมพ์", "Download or print"), t("เลือกใบประกาศนียบัตรของคุณ แล้วดาวน์โหลดหรือสั่งพิมพ์ได้ทันที", "Pick your certificate, then download or print it.")],
       ];
 ?>
@@ -36,15 +40,26 @@ $steps = $isLogin
     <p class="highlight-desc service-card-desc">
       <?= e(t('ใช้อีเมลและเบอร์โทรศัพท์ที่ใช้ตอนลงทะเบียน', 'Use the email and phone number you registered with.')) ?>
     </p>
-    <form action="<?= e(page_url('register')) ?>" method="post" class="service-login-form">
+    <form action="<?= e(page_url('login')) ?>" method="post" class="service-login-form" data-login-form>
       <label class="service-field">
         <span class="service-field-label"><?= e(t('อีเมล (ชื่อผู้ใช้)', 'Email (username)')) ?> <span class="service-req">*</span></span>
-        <input type="email" name="email" required autocomplete="email" placeholder="<?= e(t('อีเมลที่ใช้ลงทะเบียน', 'Registered email')) ?>" class="<?= FIELD_CLASS ?>">
+        <input type="email" name="email" required value="<?= e($loginEmail) ?>" autocomplete="email" placeholder="<?= e(t('อีเมลที่ใช้ลงทะเบียน', 'Registered email')) ?>" class="<?= FIELD_CLASS ?>">
       </label>
       <label class="service-field">
         <span class="service-field-label"><?= e(t('เบอร์โทรศัพท์ (รหัสผ่าน)', 'Phone number (password)')) ?> <span class="service-req">*</span></span>
         <input type="password" name="phone" required inputmode="tel" autocomplete="current-password" placeholder="<?= e(t('เบอร์โทรศัพท์ที่ใช้ลงทะเบียน', 'Registered phone number')) ?>" class="<?= FIELD_CLASS ?>">
       </label>
+      <div data-login-result aria-live="assertive">
+      <?php if ($loginTried): ?>
+        <div class="cert-result" role="alert">
+          <span class="cert-result-icon"><?= render_icon('close', 16) ?></span>
+          <div>
+            <p class="cert-result-title"><?= e(t('เข้าสู่ระบบไม่สำเร็จ', 'Sign-in failed')) ?></p>
+            <p class="cert-result-desc"><?= e(t('ไม่พบบัญชีที่ตรงกับอีเมลและเบอร์โทรศัพท์นี้ กรุณาตรวจสอบข้อมูลอีกครั้ง หรือลงทะเบียนก่อนเข้าสู่ระบบ', 'No account matches this email and phone number. Please check your details, or register first.')) ?></p>
+          </div>
+        </div>
+      <?php endif; ?>
+      </div>
       <div class="service-card-actions">
         <button type="submit" class="service-login-submit">
           <span><?= e(t('เข้าสู่ระบบ', 'Sign in')) ?></span>
@@ -56,22 +71,43 @@ $steps = $isLogin
         </p>
       </div>
     </form>
-    <div class="border-gold-soft bg-pearl text-muted-plum service-info-note rounded-[16px] border border-dashed text-sm">
-      <?= e(t('ใช้อีเมลและเบอร์โทรศัพท์เดียวกับที่กรอกตอนลงทะเบียน', 'Use the same email and phone number you entered when registering.')) ?>
+    <div class="cert-status-note" role="note">
+      <span class="cert-status-icon" aria-hidden="true"><?= render_icon('people', 16) ?></span>
+      <p>
+        <strong><?= e(t('ใช้ข้อมูลเดียวกับตอนลงทะเบียน', 'Use your registration details')) ?></strong>
+        <span><?= e(t('อีเมลและเบอร์โทรศัพท์ที่กรอกไว้ในแบบฟอร์มลงทะเบียน', 'The email and phone number from your registration form.')) ?></span>
+      </p>
     </div>
   <?php else: ?>
-    <form action="<?= e(official_url('certificate.php')) ?>" method="get" target="_blank" class="service-cert-form">
+    <form action="index.php" method="get" class="service-cert-form" data-cert-search>
+      <input type="hidden" name="page" value="certificates">
+      <?php if ($isEn): ?><input type="hidden" name="lang" value="en"><?php endif; ?>
       <label class="text-royal-ink grid gap-2 text-sm font-bold">
         <?= e(t('ชื่อ–นามสกุล', 'First or last name')) ?>
-        <input name="name" required placeholder="<?= e(t('พิมพ์ชื่อหรือนามสกุล', 'Enter a first or last name')) ?>" class="<?= FIELD_CLASS ?>">
+        <input name="name" required value="<?= e($certName) ?>" autocomplete="name" placeholder="<?= e(t('พิมพ์ชื่อหรือนามสกุล', 'Enter a first or last name')) ?>" class="<?= FIELD_CLASS ?>">
       </label>
       <button type="submit" class="btn-soft btn-gold min-h-[48px] rounded-[20px] px-6 py-3 text-sm">
         <?= render_icon('search', 18) ?>
-        <?= e(t('ค้นหาบนเว็บไซต์ทางการ', 'Search on official site')) ?>
+        <?= e(t('ค้นหาใบประกาศนียบัตร', 'Find certificate')) ?>
       </button>
     </form>
-    <div class="border-gold-soft bg-pearl text-muted-plum service-info-note rounded-[16px] border border-dashed text-sm">
-      <?= e(t('ผลการค้นหาและตัวเลือกดาวน์โหลดหรือพิมพ์ จะปรากฏในระบบใบประกาศนียบัตรของมหาวิทยาลัย', 'Search results and download or print options are provided by the university certificate system.')) ?>
+    <div data-cert-result aria-live="polite">
+    <?php if ($certName !== ''): ?>
+      <div class="cert-result" role="status">
+        <span class="cert-result-icon"><?= render_icon('search', 16) ?></span>
+        <div>
+          <p class="cert-result-title"><?= e(t('ยังไม่พบใบประกาศนียบัตรสำหรับ', 'No certificate found yet for')) ?> <span class="cert-result-name">“<?= e($certName) ?>”</span></p>
+          <p class="cert-result-desc"><?= e(t('ใบประกาศนียบัตรของ Rajabhat Expo 2027 จะเปิดให้ค้นหาและดาวน์โหลดหลังจบงาน หากมีข้อสงสัยโปรดติดต่อฝ่ายลงทะเบียนของงาน', 'Rajabhat Expo 2027 certificates will be available to search and download after the event. For questions, please contact the registration desk.')) ?></p>
+        </div>
+      </div>
+    <?php endif; ?>
+    </div>
+    <div class="cert-status-note" role="note">
+      <span class="cert-status-icon" aria-hidden="true"><?= render_icon('cal', 16) ?></span>
+      <p>
+        <strong><?= e(t('เปิดให้บริการหลังจบงาน', 'Available after the event')) ?></strong>
+        <span><?= e(t('ค้นหา ดาวน์โหลด และพิมพ์ใบประกาศนียบัตรได้ที่หน้านี้', 'Search, download and print your certificate on this page.')) ?></span>
+      </p>
     </div>
   <?php endif; ?>
 </div>
@@ -95,5 +131,10 @@ $steps = $isLogin
   </div>
 </aside>
 </div>
+<?php if (!$isLogin): ?>
+<script defer src="<?= e(asset_url('assets/js/cert-search.js')) ?>"></script>
+<?php else: ?>
+<script defer src="<?= e(asset_url('assets/js/login-form.js')) ?>"></script>
+<?php endif; ?>
 <?php
 echo render_page_end();

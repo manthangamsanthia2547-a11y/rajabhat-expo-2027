@@ -47,3 +47,6 @@
   }
 }
 
+
+/* utility missing from the frozen style.css build */
+.whitespace-pre-line { white-space: pre-line; }
