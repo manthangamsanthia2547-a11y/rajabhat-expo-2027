@@ -5194,3 +5194,59 @@ select.reg-input { cursor: pointer; }
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 90' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23dcb46c' stop-opacity='0'/%3E%3Cstop offset='.15' stop-color='%23f3e2bb'/%3E%3Cstop offset='.5' stop-color='%23dcb46c'/%3E%3Cstop offset='.85' stop-color='%23f3e2bb'/%3E%3Cstop offset='1' stop-color='%23dcb46c' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='n' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%230a1f5c'/%3E%3Cstop offset='.55' stop-color='%23163f9e'/%3E%3Cstop offset='1' stop-color='%230a1f5c'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%232f519f' stop-opacity='.55'/%3E%3Cstop offset='.6' stop-color='%23acbee7' stop-opacity='.4'/%3E%3Cstop offset='1' stop-color='%232f519f' stop-opacity='.55'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 28 C380 78 920 86 1440 22 L1440 90 L0 90 Z' fill='url(%23p)'/%3E%3Cpath d='M0 46 C420 88 980 92 1440 40 L1440 90 L0 90 Z' fill='url(%23n)'/%3E%3Cpath d='M0 46 C420 88 980 92 1440 40' fill='none' stroke='url(%23g)' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat bottom / 100% 100%;
   filter:drop-shadow(0 -2px 6px rgba(220,180,108,.25));
 }
+
+/* Header backgrounds never tile (fixes stripes on pages without their own cover) */
+.page-header-banner.page-header-banner.page-header-banner{
+  background-size:cover,cover,cover;background-repeat:no-repeat;background-position:center,center,right 85%;
+}
+/* Contact + design-system get a cover (blue Thai pavilion) and the same header height as other pages */
+.page-header-banner.page-header-contact,
+.page-header-banner.page-header-design-system{
+  --page-cover:url('../media/covers/cover-contact.jpg');
+  min-height:clamp(340px,22vw,420px);
+}
+/* restore per-page image framing now that headers have 3 background layers (wash, veil, photo) */
+.page-header-banner.page-header-banner.page-header-conference{background-position:center,center,70% 88%}
+.page-header-banner.page-header-banner.page-header-contact,
+.page-header-banner.page-header-banner.page-header-design-system{background-position:center,center,right center}
+@media (max-width:767px){
+  .page-header-banner.page-header-banner.page-header-banner{background-position:center,center,78% 85%}
+  .page-header-banner.page-header-banner.page-header-schedule{background-position:center,center,72% 85%}
+  .page-header-banner.page-header-banner.page-header-exhibition{background-position:center,center,68% 85%}
+  .page-header-banner.page-header-banner.page-header-conference{background-position:center,center,60% 85%}
+  .page-header-banner.page-header-banner.page-header-speakers{background-position:center,center,85% 85%}
+  .page-header-banner.page-header-banner.page-header-contact{background-position:center,center,75% center}
+}
+.page-header-banner.page-header-contact h1,.page-header-banner.page-header-design-system h1{font-size:clamp(2.4rem,4.8vw,3.9rem);line-height:1.12}
+.page-header-banner.page-header-contact h1::after,.page-header-banner.page-header-design-system h1::after{
+  content:'';display:block;width:64px;height:3px;margin-top:.7rem;border-radius:3px;background:linear-gradient(90deg,#dcb46c,rgba(220,180,108,.25));
+}
+
+/* Round icon badges never get squeezed into ovals by long text beside them */
+.highlight-medallion{flex-shrink:0;aspect-ratio:1/1}
+
+/* Search dock: the inner form is not a second card (removes doubled box / white edge) */
+.inner-control-dock .filter-form-card.card-soft{
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible;transform:none;
+}
+.inner-control-dock .filter-form-card.card-soft::before{top:-1.05rem;height:2px}
+.inner-control-dock .field-soft{
+  background:#fbfaf6;border-color:rgba(10,31,92,.12);
+  box-shadow:inset 0 1px 2px rgba(10,31,92,.05);
+}
+.inner-control-dock .field-soft:hover{border-color:rgba(47,81,159,.38)}
+.inner-control-dock .field-soft:focus{
+  background:#fff;border-color:#2f519f;box-shadow:0 0 0 4px rgba(47,81,159,.13);
+}
+.inner-control-dock .search-kbd{background:#fff}
+
+/* Registration summary: notice that online saving is not active yet */
+.reg-done-note{
+  margin:.9rem auto 0;max-width:480px;padding:.6rem .9rem;border-radius:12px;
+  background:rgba(220,180,108,.14);border:1px solid rgba(220,180,108,.45);
+  color:#6b4e1c;font-size:.875rem;line-height:1.6;
+}
+
+/* Inner pages: drop the filled wedge behind the kanok corner (its straight edges read as a grey box) */
+.inner-page-surface > .thai-corner > path:first-child{display:none}

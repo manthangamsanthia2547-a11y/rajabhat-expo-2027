@@ -46,11 +46,11 @@ $fields = array_values(array_filter($fields, fn ($f) => $f[1] !== ''));
       <span class="text-gold-soft"><?= render_icon('right', 13) ?></span>
       <a href="<?= e(page_url('register')) ?>" class="footer-link inline-flex min-h-11 items-center"><?= e(t('ลงทะเบียน', 'Register')) ?></a>
       <span class="text-gold-soft"><?= render_icon('right', 13) ?></span>
-      <span class="font-medium text-white"><?= e($hasData ? t('ลงทะเบียนสำเร็จ', 'Registered') : t('ยืนยันการลงทะเบียน', 'Confirmation')) ?></span>
+      <span class="font-medium text-white"><?= e($hasData ? t('ตรวจสอบข้อมูล', 'Review details') : t('ยืนยันการลงทะเบียน', 'Confirmation')) ?></span>
     </nav>
     <p class="text-gold-soft mb-2 flex items-center gap-2 text-sm font-bold tracking-widest uppercase"><?= render_diamond(15) ?>REGISTRATION</p>
-    <h1 class="leading-tight font-extrabold text-white"><?= e($hasData ? t('ลงทะเบียนสำเร็จ', 'You are registered') : t('ยังไม่มีข้อมูลการลงทะเบียน', 'No registration yet')) ?></h1>
-    <p class="text-pearl-soft mt-3 max-w-xl text-base leading-relaxed"><?= e($hasData ? t('ขอบคุณที่ลงทะเบียนเข้าร่วมงาน Rajabhat Expo 2027', 'Thank you for registering for Rajabhat Expo 2027.') : t('กรุณากรอกแบบฟอร์มลงทะเบียนก่อน', 'Please fill in the registration form first.')) ?></p>
+    <h1 class="leading-tight font-extrabold text-white"><?= e($hasData ? t('ตรวจสอบข้อมูลการลงทะเบียน', 'Review your registration') : t('ยังไม่มีข้อมูลการลงทะเบียน', 'No registration yet')) ?></h1>
+    <p class="text-pearl-soft mt-3 max-w-xl text-base leading-relaxed"><?= e($hasData ? t('สรุปข้อมูลที่คุณกรอกสำหรับงาน Rajabhat Expo 2027', 'A summary of the details you entered for Rajabhat Expo 2027.') : t('กรุณากรอกแบบฟอร์มลงทะเบียนก่อน', 'Please fill in the registration form first.')) ?></p>
   </div>
 </section>
 <div class="inner-page-surface">
@@ -63,8 +63,9 @@ $fields = array_values(array_filter($fields, fn ($f) => $f[1] !== ''));
         <div class="reg-done-badge" aria-hidden="true">
           <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
         </div>
-        <h2 class="reg-done-title"><?= e($isGroup ? t('ลงทะเบียนกลุ่มเรียบร้อยแล้ว', 'Group registration complete') : t('ลงทะเบียนเรียบร้อยแล้ว', 'Registration complete')) ?></h2>
+        <h2 class="reg-done-title"><?= e($isGroup ? t('สรุปข้อมูลการลงทะเบียนกลุ่ม', 'Group registration summary') : t('สรุปข้อมูลการลงทะเบียน', 'Registration summary')) ?></h2>
         <p class="reg-done-desc"><?= e(t('กรุณาตรวจสอบข้อมูลด้านล่าง และใช้อีเมลกับเบอร์โทรศัพท์นี้เมื่อเข้าสู่ระบบสมาชิก', 'Please check your details below. Use this email and phone number to sign in to the member portal.')) ?></p>
+        <p class="reg-done-note" role="note"><?= e(t('ขณะนี้ระบบบันทึกข้อมูลออนไลน์ยังไม่เปิดใช้งาน ข้อมูลนี้จึงยังไม่ถูกบันทึก', 'Online saving is not open yet, so these details have not been stored.')) ?></p>
 
         <dl class="reg-done-list">
           <?php foreach ($fields as [$label, $value]): ?>
