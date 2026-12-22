@@ -51,6 +51,9 @@ function ui_icon(string $name, int $size = 20): string
         'undo'     => '<path d="M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-3"/>',
         'redo'     => '<path d="M15 7l5 5-5 5M20 12H9a5 5 0 000 10h3"/>',
         'eraser'   => '<path d="M4 17l9-11 7 6-7 8H7zM9 20h11"/>',
+        'tag'      => '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
+        'video'    => '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l5-2.8z"/>',
+        'upload'   => '<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
         'palette'  => '<path d="M6 17l6-13 6 13M8.5 12.5h7"/><path d="M4 21h16" stroke-width="3"/>',
     ];
     return '<svg class="ic" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -90,6 +93,7 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
     foreach (ADMIN_ENTITIES as $k => $def) {
         $items[] = [$k, $def['label'], $def['icon'], a_url(['a' => 'list', 'e' => $k])];
     }
+    $items[] = ['files', 'อัปโหลดไฟล์', 'upload', a_url(['a' => 'files'])];
     $items[] = ['messages', 'ข้อความติดต่อ', 'mail', a_url(['a' => 'messages'])];
     $items[] = ['users', 'จัดการผู้ดูแลระบบ', 'users', a_url(['a' => 'users'])];
     foreach ($items as [$key, $label, $icon, $href]) {
@@ -98,6 +102,7 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
             . ($key === 'messages' && $unread > 0 ? '<b class="badge">' . $unread . '</b>' : '') . '</a>';
     }
     echo '</nav><a class="to-site" href="../index.php" target="_blank" rel="noopener">' . ui_icon('external', 16) . '<span>ดูหน้าเว็บไซต์</span></a></aside>'
+        . '<label for="navtoggle" class="nav-backdrop" aria-hidden="true"></label>'
         . '<div class="content"><header class="topbar">'
         . '<label for="navtoggle" class="hamburger" title="เมนู">' . ui_icon('menu', 24) . '</label><div class="spacer"></div>'
         . '<details class="usermenu"><summary><span class="avatar">' . e(mb_strtoupper(mb_substr($user, 0, 1, 'UTF-8'), 'UTF-8')) . '</span><span class="uname">' . e($user) . '</span></summary>'
@@ -113,7 +118,7 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
 
 function admin_layout_end(): void
 {
-    echo '</main></div></div><script src="editor.js?v=' . (int) @filemtime(__DIR__ . '/editor.js') . '" defer></script></body></html>';
+    echo '</main></div></div><script src="editor.js?v=' . (int) @filemtime(__DIR__ . '/editor.js') . '" defer></script><script src="admin.js?v=' . (int) @filemtime(__DIR__ . '/admin.js') . '" defer></script></body></html>';
 }
 
 /** แถบหัวการ์ดสีน้ำเงิน-ทอง พร้อมไอคอนและปุ่มด้านขวา */
@@ -205,7 +210,11 @@ function ui_line_chart(array $points): string
 function thai_date_short(string $mysqlDate): string
 {
     $ts = strtotime($mysqlDate);
-    return $ts ? date('d M Y', $ts) : '';
+    if (!$ts) {
+        return '';
+    }
+    $m = [1 => 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    return (int) date('j', $ts) . ' ' . $m[(int) date('n', $ts)] . ' ' . ((int) date('Y', $ts) + 543);
 }
 
 /** path รูป (จาก expo_data เป็น /media/... หรือ URL) → src ที่ใช้ได้จากโฟลเดอร์ admin/ */
@@ -231,7 +240,7 @@ function ui_rich_editor(string $name, string $html, bool $required = false): str
     foreach ($colors as $cls => $hex) {
         $sw .= '<button type="button" class="sw sw-' . $cls . '" data-color="' . $hex . '" title="' . $hex . '" aria-label="สี ' . $cls . '"></button>';
     }
-    return '<div class="rte" data-rte><div class="rte-bar" role="toolbar" aria-label="เครื่องมือจัดรูปแบบ">'
+    return '<div class="rte" data-rte data-upload="' . e(a_url(['a' => 'rte_upload'])) . '" data-accept="' . e(upload_accept_attr('image')) . '"><div class="rte-bar" role="toolbar" aria-label="เครื่องมือจัดรูปแบบ">'
         . '<select class="rte-block" data-block aria-label="รูปแบบย่อหน้า"><option value="p">ย่อหน้า</option><option value="h2">หัวข้อใหญ่</option><option value="h3">หัวข้อรอง</option><option value="h4">หัวข้อย่อย</option><option value="blockquote">ข้อความอ้างอิง</option></select>'
         . '<span class="rte-sep"></span>'
         . $btn('bold', 'bold', 'ตัวหนา') . $btn('italic', 'italic', 'ตัวเอียง') . $btn('underline', 'underline', 'ขีดเส้นใต้') . $btn('strikeThrough', 'strike', 'ขีดทับ')
@@ -241,7 +250,7 @@ function ui_rich_editor(string $name, string $html, bool $required = false): str
         . $btn('insertUnorderedList', 'list-ul', 'รายการหัวข้อย่อย') . $btn('insertOrderedList', 'list-ol', 'รายการลำดับเลข')
         . $btn('justifyLeft', 'align-l', 'ชิดซ้าย') . $btn('justifyCenter', 'align-c', 'กึ่งกลาง') . $btn('justifyRight', 'align-r', 'ชิดขวา') . $btn('justifyFull', 'align-j', 'เต็มแนว')
         . '<span class="rte-sep"></span>'
-        . $btn('link', 'link', 'แทรกลิงก์') . $btn('image', 'image', 'แทรกรูป (URL)') . $btn('table', 'table', 'แทรกตาราง 3×3') . $btn('hr', 'align-j', 'เส้นคั่น')
+        . $btn('link', 'link', 'แทรกลิงก์') . $btn('image', 'image', 'แทรกรูปจากเครื่อง') . $btn('table', 'table', 'แทรกตาราง 3×3') . $btn('hr', 'align-j', 'เส้นคั่น')
         . '<span class="rte-sep"></span>'
         . $btn('undo', 'undo', 'ย้อนกลับ') . $btn('redo', 'redo', 'ทำซ้ำ')
         . '<span class="rte-grow"></span>'

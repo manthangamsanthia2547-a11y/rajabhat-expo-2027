@@ -23,3 +23,7 @@ exports/
 
 # Local secrets (never commit)
 php/config/db.local.php
+
+# อัปโหลดจากแอดมิน (เก็บเฉพาะโฟลเดอร์)
+php/uploads/*
+!php/uploads/.gitkeep

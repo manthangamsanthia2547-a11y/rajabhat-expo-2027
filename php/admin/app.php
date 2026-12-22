@@ -7,6 +7,8 @@ require_once __DIR__ . '/../lib/security.php';
 require_once __DIR__ . '/../data/expo_data.php';   // resolve_media()
 require_once __DIR__ . '/entities.php';
 require_once __DIR__ . '/../lib/richtext.php';
+require_once __DIR__ . '/../lib/upload.php';
+require_once __DIR__ . '/../lib/content.php';   // youtube_id()
 require_once __DIR__ . '/ui.php';
 
 const ADMIN_IDLE_SECONDS   = 7200;  // หมดเวลาถ้าไม่ได้ใช้งาน 2 ชั่วโมง
@@ -130,8 +132,57 @@ function field_from_post(array $f, array $post): array
                 return [null, "$label ต้องเป็นตัวเลข"];
             }
             return [(int) $s, null];
+        case 'upload_image':
+        case 'upload_file':
+            $cur = clean_text($post[$col] ?? '', $max);
+            if (!empty($post[$col . '__clear'])) {
+                $cur = '';
+            }
+            $files = upload_normalize($_FILES[$col . '__file'] ?? null);
+            if ($files !== [] && (int) $files[0]['error'] !== UPLOAD_ERR_NO_FILE) {
+                [$path, $upErr] = upload_store($files[0], $type === 'upload_image' ? 'image' : 'doc');
+                if ($upErr !== null) {
+                    return [null, "$label: $upErr"];
+                }
+                $cur = (string) $path;
+            } elseif ($cur !== '' && !safe_url_ok($cur, true)) {
+                return [null, "$label ไม่ถูกต้อง"];
+            }
+            if ($required && $cur === '') {
+                return [null, "กรุณาเลือกไฟล์ $label"];
+            }
+            return [$cur, null];
+        case 'upload_images':
+            $list = [];
+            foreach ((array) ($post[$col . '_keep'] ?? []) as $p) {
+                if (is_string($p) && $p !== '' && safe_url_ok($p, true) && count($list) < 30) {
+                    $list[] = $p;
+                }
+            }
+            foreach (upload_normalize($_FILES[$col . '__files'] ?? null) as $file) {
+                if ((int) $file['error'] === UPLOAD_ERR_NO_FILE) {
+                    continue;
+                }
+                [$path, $upErr] = upload_store($file, 'image');
+                if ($upErr !== null) {
+                    return [null, "$label: $upErr"];
+                }
+                $list[] = (string) $path;
+            }
+            return [json_encode(array_slice($list, 0, 30), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), null];
+        case 'youtube':
+            $v = clean_text($raw, $max);
+            $vid = youtube_id($v);
+            if ($vid === '') {
+                return [null, "$label ไม่ถูกต้อง (วางลิงก์วิดีโอจาก youtube.com หรือ youtu.be)"];
+            }
+            return ['https://www.youtube.com/watch?v=' . $vid, null];
+        case 'switch':
+            return [(is_string($raw) && $raw === '1') ? 1 : 0, null];
         case 'rich':
-            return [sanitize_html(is_string($raw) ? $raw : '', $max), null];
+            // รูปที่อัปโหลดแสดงในแอดมินเป็น ../uploads/ แต่เก็บเป็น uploads/ (ใช้ได้กับหน้าเว็บที่ root)
+            $html = str_replace(['src="../uploads/', "src='../uploads/"], ['src="uploads/', "src='uploads/"], is_string($raw) ? $raw : '');
+            return [sanitize_html($html, $max), null];
         case 'textarea':
             $v = clean_text($raw, $max, true);
             break;
@@ -185,7 +236,7 @@ function field_to_form(array $f, mixed $dbValue): string
     $type = $f[2];
     $v = (string) ($dbValue ?? '');
     if ($type === 'rich') {
-        return rich_to_editor_html($v);
+        return str_replace('src="uploads/', 'src="../uploads/', rich_to_editor_html($v));
     }
     if ($type === 'links') {
         $lines = [];
@@ -194,7 +245,7 @@ function field_to_form(array $f, mixed $dbValue): string
         }
         return implode("\n", $lines);
     }
-    if ($type === 'lines') {
+    if ($type === 'lines' || $type === 'upload_images') {
         return implode("\n", json_decode($v, true) ?: []);
     }
     return $v;

@@ -81,6 +81,63 @@
       }
     }
 
+    // แทรกรูป: เลือกไฟล์จากเครื่อง → อัปโหลด → วางรูปตรงตำแหน่งเคอร์เซอร์
+    var uploadUrl = root.getAttribute('data-upload');
+    var picker = document.createElement('input');
+    picker.type = 'file';
+    picker.accept = root.getAttribute('data-accept') || 'image/*';
+    picker.multiple = true;
+    picker.hidden = true;
+    root.appendChild(picker);
+    var msg = document.createElement('div');
+    msg.className = 'rte-msg';
+    msg.hidden = true;
+    bar.insertAdjacentElement('afterend', msg);
+
+    function showMsg(text, kind) {
+      msg.textContent = text;
+      msg.className = 'rte-msg ' + (kind || '');
+      msg.hidden = !text;
+    }
+    function pickImage() {
+      saveRange();
+      picker.value = '';
+      picker.click();
+    }
+    function uploadOne(file) {
+      var fd = new FormData();
+      var tok = form ? form.querySelector('input[name="_csrf"]') : null;
+      fd.append('_csrf', tok ? tok.value : '');
+      fd.append('image', file);
+      return fetch(uploadUrl, { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'เซสชันหมดอายุ กรุณาโหลดหน้าใหม่' }; }); });
+    }
+    picker.addEventListener('change', function () {
+      var files = Array.prototype.slice.call(picker.files || []);
+      if (!files.length || !uploadUrl) { return; }
+      root.classList.add('rte-busy');
+      showMsg('กำลังอัปโหลดรูป ' + files.length + ' ไฟล์…', 'busy');
+      var errors = [];
+      var chain = Promise.resolve();
+      files.forEach(function (file) {
+        chain = chain.then(function () {
+          return uploadOne(file).then(function (res) {
+            if (res && res.ok && res.url) {
+              restoreRange();
+              exec('insertHTML', '<img src="' + esc(res.url) + '" alt=""><p><br></p>');
+              saveRange();
+            } else {
+              errors.push(file.name + ': ' + ((res && res.error) || 'อัปโหลดไม่สำเร็จ'));
+            }
+          }, function () { errors.push(file.name + ': เชื่อมต่อไม่ได้'); });
+        });
+      });
+      chain.then(function () {
+        root.classList.remove('rte-busy');
+        if (errors.length) { showMsg(errors.join(' / '), 'error'); } else { showMsg('', ''); }
+      });
+    });
+
     function setCodeMode(on) {
       if (on === codeMode) { return; }
       if (on) {
@@ -149,7 +206,7 @@
       if (codeMode) { return; }
       switch (cmd) {
         case 'link': openLinkbar('link'); break;
-        case 'image': openLinkbar('image'); break;
+        case 'image': pickImage(); break;
         case 'table': exec('insertHTML', tableHtml()); break;
         case 'hr': exec('insertHorizontalRule'); break;
         default: exec(cmd);

@@ -52,7 +52,8 @@ const WRAP_CLASS  = 'mx-auto w-full max-w-[1376px] px-5 sm:px-8 lg:px-12';
 const FIELD_CLASS = 'field-soft';
 const PANEL_CLASS = 'card-soft';
 
-$lang = (isset($_GET['lang']) && $_GET['lang'] === 'en') ? 'en' : 'th';
+// th (ค่าเริ่มต้น) | en | zh — zh ใช้กับเนื้อหาจากแอดมิน ส่วนข้อความ UI ของเว็บยังเป็นภาษาไทย
+$lang = (isset($_GET['lang']) && in_array($_GET['lang'], ['en', 'zh'], true)) ? $_GET['lang'] : 'th';
 $isEn = ($lang === 'en');
 
 function e(string $value): string
@@ -68,7 +69,7 @@ function t(string $th, string $en): string
 
 function page_url(string $page = '', array $extra = []): string
 {
-    global $isEn;
+    global $lang;
     $params = [];
     if ($page !== '') {
         $params['page'] = $page;
@@ -78,8 +79,8 @@ function page_url(string $page = '', array $extra = []): string
             $params[$k] = $v;
         }
     }
-    if ($isEn && !array_key_exists('lang', $params)) {
-        $params['lang'] = 'en';
+    if ($lang !== 'th' && !array_key_exists('lang', $params)) {
+        $params['lang'] = $lang;
     }
     $query = http_build_query($params);
     return $query !== '' ? 'index.php?' . $query : 'index.php';

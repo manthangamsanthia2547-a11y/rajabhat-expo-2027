@@ -15,23 +15,43 @@ function content_decode_list(?string $json): array
     return is_array($d) ? $d : [];
 }
 
+/** ภาษาของเนื้อหาที่ผู้เข้าชมเลือก: th | en | zh */
+function content_lang(): string
+{
+    $l = $_GET['lang'] ?? '';
+    return is_string($l) && in_array($l, ['en', 'zh'], true) ? $l : 'th';
+}
+
+/** ค่าในภาษาที่เลือก ถ้าเว้นว่างใช้ภาษาไทย */
+function content_pick(array $r, string $col, string $lang): string
+{
+    if ($lang !== 'th') {
+        $v = (string) ($r[$col . '_' . $lang] ?? '');
+        if (trim($v) !== '') {
+            return $v;
+        }
+    }
+    return (string) ($r[$col] ?? '');
+}
+
 /** @return array<string, array> คีย์ที่ DB เป็นเจ้าของ: news, speakers, docs, schedule, exhibition, conference */
 function db_content_arrays(): array
 {
     $out = [];
+    $lg = content_lang();
 
     $news = [];
-    foreach (db_all('SELECT * FROM news ORDER BY sort_order ASC, id DESC') as $r) {
+    foreach (db_all('SELECT * FROM news WHERE published = 1 ORDER BY sort_order ASC, id DESC') as $r) {
         $news[] = [
             'id'     => (string) $r['id'],
             'url'    => $r['url'],
-            'title'  => $r['title'],
-            'desc'   => (string) $r['description'],
+            'title'  => content_pick($r, 'title', $lg),
+            'desc'   => content_pick($r, 'description', $lg),
             'cat'    => $r['category'],
             'date'   => $r['date_label'],
             'views'  => (string) $r['views'],
             'img'    => $r['image'],
-            'body'   => (string) $r['body'],
+            'body'   => content_pick($r, 'body', $lg),
             'links'  => content_decode_list($r['links']),
             'images' => content_decode_list($r['images']),
         ];
@@ -39,23 +59,23 @@ function db_content_arrays(): array
     $out['news'] = $news;
 
     $speakers = [];
-    foreach (db_all('SELECT * FROM speakers ORDER BY sort_order ASC, id ASC') as $r) {
+    foreach (db_all('SELECT * FROM speakers WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
         $speakers[(int) $r['id']] = [
-            'name'  => $r['name'],
-            'pos'   => $r['position'],
-            'org'   => $r['organization'],
-            'topic' => (string) $r['topic'],
-            'bio'   => (string) $r['bio'],
+            'name'  => content_pick($r, 'name', $lg),
+            'pos'   => content_pick($r, 'position', $lg),
+            'org'   => content_pick($r, 'organization', $lg),
+            'topic' => content_pick($r, 'topic', $lg),
+            'bio'   => content_pick($r, 'bio', $lg),
             'img'   => $r['image'],
         ];
     }
     $out['speakers'] = $speakers;
 
     $docs = [];
-    foreach (db_all('SELECT * FROM documents ORDER BY sort_order ASC, id ASC') as $r) {
+    foreach (db_all('SELECT * FROM documents WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
         $docs[] = [
-            'title' => $r['title'],
-            'desc'  => (string) $r['description'],
+            'title' => content_pick($r, 'title', $lg),
+            'desc'  => content_pick($r, 'description', $lg),
             'meta'  => $r['meta'],
             'url'   => $r['url'],
             'cat'   => $r['category'],
@@ -66,16 +86,68 @@ function db_content_arrays(): array
     foreach (['schedule', 'exhibition', 'conference'] as $type) {
         $out[$type] = [];
     }
-    foreach (db_all('SELECT * FROM events ORDER BY sort_order ASC, id ASC') as $r) {
+    foreach (db_all('SELECT * FROM events WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
         $out[$r['type']][] = [
             'day'   => (int) $r['day'],
             'time'  => $r['time_text'],
-            'title' => $r['title'],
+            'title' => content_pick($r, 'title', $lg),
             'cat'   => $r['category'],
-            'venue' => (string) $r['venue'],
-            'host'  => $r['host'],
-            'desc'  => (string) $r['description'],
+            'venue' => content_pick($r, 'venue', $lg),
+            'host'  => content_pick($r, 'host', $lg),
+            'desc'  => content_pick($r, 'description', $lg),
         ];
     }
+    $videos = [];
+    foreach (db_all('SELECT * FROM videos WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
+        $vid = youtube_id((string) $r['youtube']);
+        if ($vid !== '') {
+            $videos[] = ['title' => content_pick($r, 'title', $lg), 'youtube' => $vid, 'url' => 'https://www.youtube.com/watch?v=' . $vid];
+        }
+    }
+    $out['videos'] = $videos;
     return $out;
+}
+
+/** รหัสวิดีโอ YouTube จากลิงก์ (watch?v= / youtu.be / embed / shorts) หรือ '' ถ้าไม่ใช่ลิงก์ YouTube */
+function youtube_id(string $url): string
+{
+    $url = trim($url);
+    if (!preg_match('#^https?://(?:www\.|m\.)?(?:youtube\.com|youtube-nocookie\.com|youtu\.be)/#i', $url)) {
+        return '';
+    }
+    if (preg_match('#(?:[?&]v=|youtu\.be/|/embed/|/shorts/|/live/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])#', $url, $m)) {
+        return $m[1];
+    }
+    return '';
+}
+
+/**
+ * สไลด์แบนเนอร์หน้าแรก: จากแอดมิน (เฉพาะที่แสดง) — ถ้าไม่มี/ใช้ DB ไม่ได้ ใช้ HERO_BANNERS เดิม
+ * @return array<int, array{src: string, mobileSrc: string, altTH: string, altEN: string}>
+ */
+function site_banners(): array
+{
+    if (db_content_ready()) {
+        try {
+            $lg = content_lang();
+            $slides = [];
+            foreach (db_all('SELECT * FROM banners WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
+                if (trim((string) $r['image']) === '') {
+                    continue;
+                }
+                $slides[] = [
+                    'src'       => resolve_media((string) $r['image']),
+                    'mobileSrc' => '',
+                    'altTH'     => content_pick($r, 'title', $lg),
+                    'altEN'     => trim((string) $r['title_en']) !== '' ? (string) $r['title_en'] : (string) $r['title'],
+                ];
+            }
+            if ($slides !== []) {
+                return $slides;
+            }
+        } catch (Throwable $e) {
+            error_log('[expo] site_banners: ' . $e->getMessage());
+        }
+    }
+    return HERO_BANNERS;
 }

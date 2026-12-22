@@ -77,6 +77,114 @@ function db_value(string $sql, array $params = [])
     return $v === false ? null : $v;
 }
 
+const DB_SCHEMA_VERSION = '3';
+
+/**
+ * คอลัมน์ที่เพิ่มหลังสร้างตารางครั้งแรก: สถานะเผยแพร่ + เนื้อหา 3 ภาษา (ไทยเป็นค่าหลัก, en/zh เว้นว่างได้)
+ * @return array<string, array<string, string>> ตาราง => [คอลัมน์ => ชนิด]
+ */
+function db_extra_columns(): array
+{
+    $pub = ['published' => 'TINYINT(1) NOT NULL DEFAULT 1'];
+    $tr = static function (array $defs): array {
+        $out = [];
+        foreach ($defs as $col => $type) {
+            foreach (['en', 'zh'] as $l) {
+                $out[$col . '_' . $l] = $type;
+            }
+        }
+        return $out;
+    };
+    $v = 'VARCHAR(500) NOT NULL DEFAULT \'\'';
+    $t = 'TEXT NULL';
+    return [
+        'news'      => $pub + $tr(['title' => $v, 'description' => $t]) + $tr(['body' => 'MEDIUMTEXT NULL']),
+        'speakers'  => $pub + $tr(['name' => $v, 'position' => $v, 'organization' => $v, 'topic' => $t, 'bio' => $t]),
+        'documents' => $pub + $tr(['title' => $v, 'description' => $t]),
+        'events'    => $pub + $tr(['title' => $v, 'venue' => $t, 'host' => $v, 'description' => $t]),
+    ];
+}
+
+/** ตารางที่เพิ่มหลังเวอร์ชันแรก: หมวดหมู่ข่าว, แบนเนอร์, วิดีโอ YouTube, คลังไฟล์ */
+function db_extra_tables(): array
+{
+    $tail = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+    return [
+        'news_categories' => "CREATE TABLE IF NOT EXISTS news_categories (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            name VARCHAR(100) NOT NULL,
+            sort_order INT NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_name (name)) $tail",
+        'banners' => "CREATE TABLE IF NOT EXISTS banners (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(500) NOT NULL,
+            title_en VARCHAR(500) NOT NULL DEFAULT '',
+            title_zh VARCHAR(500) NOT NULL DEFAULT '',
+            image VARCHAR(500) NOT NULL DEFAULT '',
+            published TINYINT(1) NOT NULL DEFAULT 1,
+            sort_order INT NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            KEY idx_sort (sort_order)) $tail",
+        'videos' => "CREATE TABLE IF NOT EXISTS videos (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(500) NOT NULL,
+            title_en VARCHAR(500) NOT NULL DEFAULT '',
+            title_zh VARCHAR(500) NOT NULL DEFAULT '',
+            youtube VARCHAR(255) NOT NULL DEFAULT '',
+            published TINYINT(1) NOT NULL DEFAULT 1,
+            sort_order INT NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            KEY idx_sort (sort_order)) $tail",
+        'files' => "CREATE TABLE IF NOT EXISTS files (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            name VARCHAR(255) NOT NULL DEFAULT '',
+            path VARCHAR(255) NOT NULL,
+            mime VARCHAR(100) NOT NULL DEFAULT '',
+            size INT UNSIGNED NOT NULL DEFAULT 0,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_created (created_at)) $tail",
+    ];
+}
+
+/** ข้อมูลตั้งต้น: หมวดหมู่จากข่าวเดิม + แบนเนอร์ 4 ภาพที่หน้าแรกใช้อยู่ (ทำเฉพาะตารางที่ยังว่าง) */
+function db_seed_extra(): void
+{
+    if ((int) db_value('SELECT COUNT(*) FROM news_categories') === 0) {
+        db_query("INSERT INTO news_categories (name, sort_order)
+                  SELECT category, ROW_NUMBER() OVER (ORDER BY MIN(id)) - 1 FROM news WHERE category <> '' GROUP BY category");
+    }
+    if ((int) db_value('SELECT COUNT(*) FROM banners') === 0) {
+        $defaults = [
+            ['assets/media/banners/hero-banner.jpg', 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — 13–16 กุมภาพันธ์ 2570 ณ จังหวัดนครราชสีมา', 'Rajabhat Expo 2027 — 13–16 February 2027 in Nakhon Ratchasima'],
+            ['assets/media/banners/hero-banner-2.jpg', 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — เชื่อมโยง 3 พื้นที่จัดงาน NRRU เซ็นทรัล โคราช และลานอนุสาวรีย์ท้าวสุรนารี', 'Rajabhat Expo 2027 — Connecting NRRU, Central Korat, and Thao Suranari Monument'],
+            ['assets/media/banners/hero-banner-3.jpg', 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — นิทรรศการ นโยบาย ตลาดสร้างสรรค์ และศิลปวัฒนธรรมท้องถิ่น', 'Rajabhat Expo 2027 — Exhibitions, Policy, Creative Market, and Cultural Heritage'],
+            ['assets/media/banners/hero-banner-4.jpg', 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — พลังวิจัย เทคโนโลยี AI และนวัตกรรมเพื่ออนาคตไทย', 'Rajabhat Expo 2027 — Research Power, AI Technology, and Innovation for Thailand'],
+        ];
+        foreach ($defaults as $i => [$img, $th, $en]) {
+            db_query('INSERT INTO banners (title, title_en, image, sort_order) VALUES (?, ?, ?, ?)', [$th, $en, $img, $i]);
+        }
+    }
+}
+
+/** เพิ่มคอลัมน์/ตารางที่ยังไม่มี (ปลอดภัยถ้าเรียกซ้ำ) แล้วบันทึกเวอร์ชันใน site_meta */
+function db_ensure_schema(): void
+{
+    foreach (db_extra_tables() as $ddl) {
+        db_query($ddl);
+    }
+    foreach (db_extra_columns() as $table => $cols) {
+        $have = array_column(db_all("SHOW COLUMNS FROM `$table`"), 'Field');
+        foreach ($cols as $col => $type) {
+            if (!in_array($col, $have, true)) {
+                db_query("ALTER TABLE `$table` ADD COLUMN `$col` $type");
+            }
+        }
+    }
+    db_seed_extra();
+    db_query("REPLACE INTO site_meta (k, v) VALUES ('schema_ver', ?)", [DB_SCHEMA_VERSION]);
+}
+
 /** เนื้อหาถูก import เข้า DB แล้วหรือยัง (seed.php ตั้ง flag นี้) */
 function db_content_ready(): bool
 {
@@ -88,7 +196,11 @@ function db_content_ready(): bool
         return $ready = false;
     }
     try {
-        return $ready = (db_value("SELECT v FROM site_meta WHERE k = 'content_seeded'") === '1');
+        $meta = array_column(db_all("SELECT k, v FROM site_meta WHERE k IN ('content_seeded', 'schema_ver')"), 'v', 'k');
+        if (($meta['content_seeded'] ?? '') === '1' && ($meta['schema_ver'] ?? '') !== DB_SCHEMA_VERSION) {
+            db_ensure_schema();
+        }
+        return $ready = (($meta['content_seeded'] ?? '') === '1');
     } catch (Throwable $e) {
         error_log('[expo] db_content_ready: ' . $e->getMessage());
         return $ready = false;

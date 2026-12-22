@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+/** @var string $page  มาจาก index.php */
+/** @var string $lang  มาจาก config/site.php */
+/** @var bool   $isEn  มาจาก config/site.php */
+
 // Security headers สำหรับหน้าเว็บสาธารณะ (ต้องส่งก่อน HTML)
 if (!headers_sent()) {
     header('X-Frame-Options: SAMEORIGIN');
