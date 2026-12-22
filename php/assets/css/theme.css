@@ -4807,8 +4807,10 @@ select.reg-input { cursor: pointer; }
 /* Remove 4-pointed star lattice background on Royal Band */
 .thai-lattice-royal {
   background-image: none;
+  background-size: 100% 100%;
 }
 
 .bg-royal-band.thai-lattice-royal {
   background-image: var(--grad-royal);
+  background-size: 100% 100%;
 }
