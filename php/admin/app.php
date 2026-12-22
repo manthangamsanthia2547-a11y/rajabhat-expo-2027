@@ -11,8 +11,7 @@ require_once __DIR__ . '/../lib/upload.php';
 require_once __DIR__ . '/../lib/content.php';   // youtube_id()
 require_once __DIR__ . '/ui.php';
 
-const ADMIN_IDLE_SECONDS     = 1200;  // หมดเวลาถ้าไม่ได้ใช้งาน 20 นาที
-const ADMIN_ABSOLUTE_SECONDS = 1200;  // ต้อง login ใหม่ทุก 20 นาที แม้ใช้งานต่อเนื่อง
+const ADMIN_IDLE_SECONDS   = 1200;  // หมดเวลาถ้าไม่ได้ใช้งาน 20 นาที (ใช้งานต่อเนื่องไม่หลุด)
 const ADMIN_MAX_ATTEMPTS   = 5;     // ผิดได้กี่ครั้ง
 const ADMIN_LOCK_MINUTES   = 15;    // ในช่วงกี่นาที
 
@@ -51,16 +50,13 @@ function admin_fingerprint(array $row): string
 }
 
 /** ผูก session ปัจจุบันกับบัญชี (ใช้หลัง login และหลังเปลี่ยนรหัสผ่าน) */
-function admin_session_bind(array $row, bool $newLogin): void
+function admin_session_bind(array $row): void
 {
     session_regenerate_id(true);
     $_SESSION['admin_id'] = (int) $row['id'];
     $_SESSION['admin_user'] = $row['username'];
     $_SESSION['admin_fp'] = admin_fingerprint($row);
     $_SESSION['admin_seen'] = time();
-    if ($newLogin) {
-        $_SESSION['admin_login_at'] = time();
-    }
     unset($_SESSION['_csrf']);
 }
 
@@ -88,8 +84,7 @@ function admin_user(): ?string
         return null;
     }
     $now = time();
-    if ($now - (int) ($_SESSION['admin_seen'] ?? 0) > ADMIN_IDLE_SECONDS
-        || $now - (int) ($_SESSION['admin_login_at'] ?? 0) > ADMIN_ABSOLUTE_SECONDS) {
+    if ($now - (int) ($_SESSION['admin_seen'] ?? 0) > ADMIN_IDLE_SECONDS) {
         admin_session_clear();
         return null;
     }
@@ -154,7 +149,7 @@ function login_attempt(string $username, string $password): ?string
         db_query('UPDATE admins SET password_hash = ? WHERE id = ?', [$row['password_hash'], $row['id']]);
     }
     db_query('DELETE FROM login_attempts WHERE ip = ?', [$ip]);
-    admin_session_bind($row, true);
+    admin_session_bind($row);
     return null;
 }
 

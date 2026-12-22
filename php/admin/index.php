@@ -262,7 +262,7 @@ if ($isPost) {
             $row['password_hash'] = password_hash($pw, PASSWORD_DEFAULT);
             db_query('UPDATE admins SET password_hash = ? WHERE id = ?', [$row['password_hash'], $row['id']]);
             // hash เปลี่ยน ทำให้ session อื่นของบัญชีนี้หลุดทั้งหมด ผูก session นี้ใหม่ให้ใช้ต่อได้
-            admin_session_bind($row, false);
+            admin_session_bind($row);
             flash_set('ok', 'เปลี่ยนรหัสผ่านแล้ว อุปกรณ์อื่นที่ login บัญชีนี้ไว้จะต้อง login ใหม่');
         }
         a_redirect(['a' => 'users']);
