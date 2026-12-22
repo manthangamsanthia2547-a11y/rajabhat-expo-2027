@@ -66,7 +66,7 @@ declare(strict_types=1);
       <a href="<?= e(page_url('register')) ?>" class="mascot-cta"><?= e(t('ลงทะเบียนเลย →', 'Register now →')) ?></a>
     </div>
     <button type="button" class="mascot-figure" aria-label="<?= e(t('ทักทายน้อง', 'Say hi')) ?>">
-      <img src="<?= e(asset_url('assets/media/brand/mascot.webp')) ?>" alt="" width="376" height="560" loading="lazy" decoding="async">
+      <img src="<?= e(asset_url('assets/media/brand/mascot.webp')) ?>" alt="" width="424" height="640" loading="lazy" decoding="async">
       <span class="mascot-shadow" aria-hidden="true"></span>
       <span class="mascot-hello" aria-hidden="true">สวัสดีค่ะ 👋</span>
     </button>
