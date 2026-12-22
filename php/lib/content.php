@@ -105,6 +105,35 @@ function db_content_arrays(): array
         }
     }
     $out['videos'] = $videos;
+
+    // ไฮไลต์หน้าแรก / ประเภทการลงทะเบียน / ประเด็นวิจัย (content_items, schema v5)
+    // แยก try ไว้: ถ้าตารางนี้มีปัญหา เนื้อหาส่วนอื่นยังมาจาก DB และส่วนนี้ใช้ JSON เดิม
+    try {
+        $groups = ['highlight' => 'highlights', 'registration' => 'registration', 'theme' => 'themes'];
+        $lists = array_fill_keys(array_values($groups), []);
+        $en = ['highlights' => [], 'registration' => []];
+        foreach (db_all('SELECT * FROM content_items WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
+            $key = $groups[$r['type']] ?? null;
+            if ($key === null) {
+                continue;
+            }
+            $item = ['title' => content_pick($r, 'title', $lg), 'desc' => content_pick($r, 'description', $lg)];
+            if ($key === 'registration') {
+                $item['url'] = (string) $r['url'];
+            }
+            $lists[$key][] = $item;
+            if ($key === 'highlights') {
+                // ชื่อภาษาอังกฤษว่างได้ (ไม่แสดงบรรทัดรอง) · คำอธิบายใช้ภาษาไทยแทน
+                $en[$key][] = [trim((string) $r['title_en']), content_pick($r, 'description', 'en')];
+            } elseif ($key === 'registration') {
+                $en[$key][] = [content_pick($r, 'title', 'en'), content_pick($r, 'description', 'en')];
+            }
+        }
+        $out += $lists;
+        $out['_en'] = $en;
+    } catch (Throwable $e) {
+        error_log('[expo] content_items: ' . $e->getMessage());
+    }
     return $out;
 }
 

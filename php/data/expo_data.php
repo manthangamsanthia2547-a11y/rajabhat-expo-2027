@@ -33,7 +33,11 @@ const HERO_BANNERS = [
     ],
 ];
 
-const HI_EN_TITLES = [
+/**
+ * ข้อความภาษาอังกฤษตั้งต้นของไฮไลต์/ประเภทการลงทะเบียน (ใช้ตอน seed และเมื่อใช้ DB ไม่ได้)
+ * ค่าคงที่ HI_EN_* / REG_EN_* ที่หน้าเว็บใช้ ถูกกำหนดใน expo_data() จากข้อมูลในหลังบ้าน
+ */
+const HI_EN_TITLES_DEFAULT = [
     'Opening & Keynote',
     'Research & Innovation Exhibition',
     'Community Engagement',
@@ -42,7 +46,7 @@ const HI_EN_TITLES = [
     'Special Events',
 ];
 
-const HI_EN_DESCS = [
+const HI_EN_DESCS_DEFAULT = [
     'Opening and keynote addresses from national and international leaders.',
     'Research from across Isan and the Innovation Pavilion.',
     'Isan wisdom for the future and the Research Clinic.',
@@ -51,14 +55,14 @@ const HI_EN_DESCS = [
     'Networking Night and Cultural Showcase.',
 ];
 
-const REG_EN_TITLES = [
+const REG_EN_TITLES_DEFAULT = [
     'Competition',
     'Individual Attendees',
     'Group Attendees',
     'Exhibitors',
 ];
 
-const REG_EN_DESCS = [
+const REG_EN_DESCS_DEFAULT = [
     'For school and university students entering science project or research poster competitions.',
     'Attend the exhibitions, seminars and activities as an individual visitor.',
     'For teachers or coordinators registering multiple students or members together.',
@@ -97,7 +101,27 @@ function expo_data(): array
             error_log('[expo] load content from DB failed: ' . $e->getMessage());
         }
     }
+    expo_define_en_labels($cache);
+    unset($cache['_en']);
     return $cache;
+}
+
+/**
+ * กำหนดค่าคงที่ภาษาอังกฤษที่ includes/components.php ใช้ (เรียงตามลำดับรายการเดียวกับ expo_data())
+ * HI_EN_TITLES: เว้นว่างได้ (หน้าเว็บจะไม่แสดงบรรทัดภาษาอังกฤษ) · ที่เหลือใช้ภาษาไทยแทนเมื่อไม่ได้กรอก
+ */
+function expo_define_en_labels(array $data): void
+{
+    if (defined('HI_EN_TITLES')) {
+        return;
+    }
+    $en = $data['_en'] ?? [];
+    $hi = $en['highlights'] ?? null;
+    $rg = $en['registration'] ?? null;
+    define('HI_EN_TITLES', $hi !== null ? array_column($hi, 0) : HI_EN_TITLES_DEFAULT);
+    define('HI_EN_DESCS', $hi !== null ? array_column($hi, 1) : HI_EN_DESCS_DEFAULT);
+    define('REG_EN_TITLES', $rg !== null ? array_column($rg, 0) : REG_EN_TITLES_DEFAULT);
+    define('REG_EN_DESCS', $rg !== null ? array_column($rg, 1) : REG_EN_DESCS_DEFAULT);
 }
 
 function resolve_media(?string $src): string

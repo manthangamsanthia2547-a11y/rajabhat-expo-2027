@@ -311,8 +311,11 @@ if ($action === 'list') {
         $params[] = $ent['type'];
     }
     if ($q !== '') {
-        $where[] = $ent['search'] . ' LIKE ?';
-        $params[] = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+        // ค้นหาได้หลายคอลัมน์ (ชื่อคอลัมน์มาจาก entities.php เท่านั้น)
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+        $searchCols = (array) $ent['search'];
+        $where[] = '(' . implode(' OR ', array_map(fn ($c) => "$c LIKE ?", $searchCols)) . ')';
+        array_push($params, ...array_fill(0, count($searchCols), $like));
     }
     $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
     $total = (int) db_value("SELECT COUNT(*) FROM {$ent['table']}$whereSql", $params);
@@ -333,7 +336,7 @@ if ($action === 'list') {
         . '<button class="btn navy" type="submit">' . ui_icon('search', 17) . 'ค้นหา</button></form>'
         . '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">#</th>';
     foreach ($ent['columns'] as $c) {
-        echo '<th' . (in_array($c[2], ['thumb', 'yt', 'views', 'date', 'day', 'status'], true) ? ' class="c"' : '') . '>' . e($c[1]) . '</th>';
+        echo '<th' . (in_array($c[2], ['thumb', 'yt', 'views', 'date', 'day', 'status', 'open'], true) ? ' class="c"' : '') . '>' . e($c[1]) . '</th>';
     }
     echo '<th class="c">จัดการ</th></tr></thead><tbody>';
     foreach ($rows as $i => $r) {
@@ -360,6 +363,9 @@ if ($action === 'list') {
                     break;
                 case 'date':
                     echo '<td class="c"><span class="date">' . ui_icon('cal-s', 15) . e(thai_date_short($v)) . '</span></td>';
+                    break;
+                case 'open':
+                    echo '<td class="c">' . (trim($v) !== '' ? '<span class="pill ok">เปิดรับสมัคร</span>' : '<span class="pill off">ปิดรับสมัคร</span>') . '</td>';
                     break;
                 case 'day':
                     echo '<td class="c">' . ((int) $v === 0 ? 'ทุกวัน' : 'วันที่ ' . (int) $v) . '</td>';
@@ -780,7 +786,7 @@ if (!$topPages) {
 echo '</div></section><section class="panel"><div class="band slim"><div class="band-t"><h2>เนื้อหาในระบบ</h2></div></div><div class="pad"><ul class="counts">';
 foreach (ADMIN_ENTITIES as $k => $def) {
     $n = isset($def['type'])
-        ? (int) db_value('SELECT COUNT(*) FROM events WHERE type = ?', [$def['type']])
+        ? (int) db_value('SELECT COUNT(*) FROM ' . $def['table'] . ' WHERE type = ?', [$def['type']])
         : (int) db_value('SELECT COUNT(*) FROM ' . $def['table']);
     echo '<li><a href="' . e(a_url(['a' => 'list', 'e' => $k])) . '">' . ui_icon($def['icon'], 18) . e($def['label']) . '</a><b>' . number_format($n) . '</b></li>';
 }
