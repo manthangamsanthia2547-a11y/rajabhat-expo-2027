@@ -4814,3 +4814,20 @@ select.reg-input { cursor: pointer; }
   background-image: var(--grad-royal);
   background-size: 100% 100%;
 }
+
+/* Translucent Frosted Glass Style for Hero Secondary Button ("เกี่ยวกับงาน") */
+.hero-cta-overlay .btn-white {
+  background: rgba(255, 255, 255, 0.34);
+  color: #0b2a6f;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow:
+    0 8px 22px -6px rgba(11, 42, 111, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.hero-cta-overlay .btn-white:hover {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(244, 196, 48, 0.85);
+}
