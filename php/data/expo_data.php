@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 
-const OFFICIAL_BASE = 'https://regionalresearchexpo14.nrru.ac.th';
-
 /**
  * Hero Banner Slides (ผู้ดูแลสามารถเพิ่ม ลบ หรือสลับลำดับภาพได้ที่นี่โดยไม่ต้องแก้ JavaScript)
  */
@@ -106,11 +104,6 @@ function resolve_media(?string $src): string
         return 'assets/media/' . substr($src, strlen('/media/'));
     }
     return $src;
-}
-
-function official_url(string $path): string
-{
-    return OFFICIAL_BASE . '/' . ltrim($path, '/');
 }
 
 function cat_label(string $th): string

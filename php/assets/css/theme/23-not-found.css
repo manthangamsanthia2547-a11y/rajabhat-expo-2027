@@ -1,0 +1,48 @@
+/* ==========================================================
+   Page not found (404)
+   ========================================================== */
+.page-header-banner.page-header-not-found { --page-cover: url('../../media/covers/cover-about.jpg'); }
+
+.not-found-card {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 2.25rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.not-found-code {
+  margin: .9rem 0 0;
+  font-size: clamp(3rem, 8vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: .04em;
+  background: linear-gradient(135deg, #0e348d 0%, #2f519f 55%, #d6ad68 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.not-found-title { margin: .75rem 0 0; font-size: 1.25rem; font-weight: 800; color: #07173d; }
+.not-found-desc { margin: .4rem 0 0; color: #425175; font-size: .95rem; }
+.not-found-links {
+  margin-top: 1.6rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  width: 100%;
+  max-width: 30rem;
+}
+@media (min-width: 640px) { .not-found-links { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; } }
+.not-found-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  min-height: 46px; padding: .55rem .9rem;
+  border-radius: 16px;
+  border: 1px solid rgba(47, 81, 159, .18);
+  background: #fff;
+  color: #0e348d; font-weight: 700; font-size: .9rem;
+  box-shadow: 0 6px 16px -10px rgba(7, 23, 61, .3);
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.not-found-link:hover { transform: translateY(-2px); border-color: #d6ad68; box-shadow: 0 12px 22px -12px rgba(7, 23, 61, .38); }
+.not-found-link:focus-visible { outline: 2px solid #d6ad68; outline-offset: 2px; }

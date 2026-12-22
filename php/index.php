@@ -39,8 +39,15 @@ $routes = [
     'design-system' => __DIR__ . '/pages/design-system.php',
 ];
 
-if (!array_key_exists($page, $routes)) {
+// หน้าที่ไม่มีอยู่จริง: ตอบ 404 และแสดงหน้า "ไม่พบหน้า" แทนการพาไปหน้าแรกเงียบ ๆ
+if ($page === 'home' || $page === 'index') {
     $page = '';
+}
+$notFound = !array_key_exists($page, $routes);
+if ($notFound) {
+    http_response_code(404);
+    $page = 'not-found';
+    $routes['not-found'] = __DIR__ . '/pages/not_found.php';
 }
 
 // ฟอร์มติดต่อ: ต้องจัดการ POST/redirect ก่อนที่ header.php จะเริ่มส่ง HTML
@@ -56,7 +63,9 @@ if ($page === 'contact') {
     }
 }
 
-track_page_view($page);
+if (!$notFound) {
+    track_page_view($page);
+}
 
 require __DIR__ . '/includes/header.php';
 require $routes[$page];

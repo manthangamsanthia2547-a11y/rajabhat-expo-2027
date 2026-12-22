@@ -15,7 +15,9 @@ if (!headers_sent()) {
 }
 
 $navItem = find_nav_item($page);
-$pageTitle = ($navItem ? t($navItem[1], $navItem[2]) : 'Design System') . ' | Rajabhat Expo 2027';
+$pageTitle = ($page === 'not-found'
+    ? t('ไม่พบหน้าที่ต้องการ', 'Page not found')
+    : ($navItem ? t($navItem[1], $navItem[2]) : 'Design System')) . ' | Rajabhat Expo 2027';
 
 $langSwitchHtml = '<div class="lang-switch-shell ml-2 flex shrink-0 items-center gap-0.5 rounded-full p-1" aria-label="' . e(t('ภาษา', 'Language')) . '">'
     . '<a href="' . e(lang_url('th')) . '" aria-current="' . (!$isEn ? 'true' : 'false') . '" class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full px-3 text-[13px] font-bold transition-all duration-200 ' . (!$isEn ? 'lang-pill-active' : 'text-[#061b4d]/75 hover:text-[#061b4d]') . '">TH</a>'
