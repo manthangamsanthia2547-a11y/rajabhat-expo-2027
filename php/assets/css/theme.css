@@ -5090,8 +5090,16 @@ select.reg-input { cursor: pointer; }
   -webkit-backdrop-filter: none !important;
 }
 
-/* 6. Clean neutral dock shadow */
+/* 6. Clean neutral dock shadow (no double border on nested search form) */
 .inner-control-dock {
   margin-top: -2rem;
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+}
+
+.inner-control-dock .filter-form-card,
+.inner-control-dock .filter-form-card:hover {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 0 !important;
 }
