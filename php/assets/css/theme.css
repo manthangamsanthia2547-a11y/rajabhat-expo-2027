@@ -4804,13 +4804,8 @@ select.reg-input { cursor: pointer; }
   background: linear-gradient(90deg, transparent 0%, #2e74c8 35%, #f4c430 65%, transparent 100%);
 }
 
-/* Remove 4-pointed star lattice background on Royal Band */
-.thai-lattice-royal {
-  background-image: none;
-  background-size: 100% 100%;
-}
-
-.bg-royal-band.thai-lattice-royal {
+/* Remove 4-pointed star lattice background ONLY on Stats Band (keep Page Header cover images intact) */
+.bg-royal-band.thai-lattice-royal:not(.page-header-banner) {
   background-image: var(--grad-royal);
   background-size: 100% 100%;
 }
