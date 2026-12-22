@@ -98,10 +98,7 @@ foreach ($dayOptions as $dOpt) {
                   </div>
                 <?php endif; ?>
                 <?php if (!empty($item['desc'])): ?>
-                  <details class="event-details">
-                    <summary class="text-imperial text-sm font-bold"><?= e(t('ดูรายละเอียดกิจกรรม', 'Session details')) ?></summary>
-                    <p class="text-muted-plum event-details-body text-sm whitespace-pre-line"><?= e($item['desc']) ?></p>
-                  </details>
+                  <p class="text-muted-plum event-details-body text-sm whitespace-pre-line"><?= e($item['desc']) ?></p>
                 <?php endif; ?>
               </div>
             </article>
