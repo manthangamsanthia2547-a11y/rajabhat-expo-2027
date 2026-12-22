@@ -396,3 +396,206 @@
     inputs[0].select();
   });
 })();
+
+/* ==========================================================
+   3D TECH LAYER: card tilt + stats-band particle network
+   ========================================================== */
+(function () {
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var wide = function () { return window.innerWidth >= 1024; };
+  if (reduceMotion) return;
+
+  /* ---------- 1) Card tilt ---------- */
+  if (finePointer) {
+    var selector = [
+      '.card-soft-hover:not(.event-card-timeline):not(.event-card-exhibition)',
+      '.stat-glass-card',
+      '.reg-fact'
+    ].join(',');
+    var MAX = 7; // degrees
+
+    document.querySelectorAll(selector).forEach(function (card) {
+      card.classList.add('tilt-3d');
+      if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
+      var glare = document.createElement('span');
+      glare.className = 'tilt-glare';
+      glare.setAttribute('aria-hidden', 'true');
+      card.appendChild(glare);
+
+      var raf = 0;
+      card.addEventListener('mousemove', function (ev) {
+        if (!wide()) return;
+        var r = card.getBoundingClientRect();
+        var px = (ev.clientX - r.left) / r.width;   // 0..1
+        var py = (ev.clientY - r.top) / r.height;   // 0..1
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function () {
+          card.classList.add('is-tilting');
+          card.style.transform =
+            'perspective(900px) rotateX(' + ((0.5 - py) * MAX).toFixed(2) + 'deg) rotateY(' +
+            ((px - 0.5) * MAX).toFixed(2) + 'deg) translateY(-4px)';
+          card.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+          card.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+        });
+      });
+      card.addEventListener('mouseleave', function () {
+        cancelAnimationFrame(raf);
+        card.classList.remove('is-tilting');
+        card.style.transform = '';
+      });
+    });
+  }
+
+  /* ---------- 2) Particle networks (stats band, footer, …) ---------- */
+  if (window.innerWidth < 768) return;
+  document.querySelectorAll('canvas.tech-network').forEach(initNetwork);
+
+  function initNetwork(canvas) {
+    if (!canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var band = canvas.parentElement;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 0, H = 0, pts = [], running = false, visible = false;
+    var mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+    var LINK = 140;
+
+    function resize() {
+      var r = band.getBoundingClientRect();
+      W = r.width; H = r.height;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var count = Math.round(Math.min(90, Math.max(36, (W * H) / 9000)));
+      pts = [];
+      for (var i = 0; i < count; i++) {
+        var z = 0.35 + Math.random() * 0.65;          // depth: 0.35 far … 1 near
+        pts.push({
+          x: Math.random() * W, y: Math.random() * H, z: z,
+          ox: 0, oy: 0,
+          gold: Math.random() < 0.22
+        });
+      }
+    }
+
+    function frame() {
+      if (!running) return;
+      mouse.x += (mouse.tx - mouse.x) * 0.05;
+      mouse.y += (mouse.ty - mouse.y) * 0.05;
+      ctx.clearRect(0, 0, W, H);
+
+      var i, j, a, b, ax, ay, dx, dy, d;
+      for (i = 0; i < pts.length; i++) {
+        a = pts[i];
+        // still until the mouse moves: soft pull toward the cursor + gentle parallax
+        var tox = 0, toy = 0;
+        if (mouse.on) {
+          dx = mouse.cx - a.x; dy = mouse.cy - a.y;
+          d = Math.sqrt(dx * dx + dy * dy);
+          if (d < 180 && d > 0.1) { var pull = (1 - d / 180) * 22 * a.z; tox = dx / d * pull; toy = dy / d * pull; }
+        }
+        a.ox += (tox - a.ox) * 0.06; a.oy += (toy - a.oy) * 0.06;
+        a.px = a.x + a.ox + mouse.x * 30 * a.z;   // nearer points move more
+        a.py = a.y + a.oy + mouse.y * 20 * a.z;
+      }
+      for (i = 0; i < pts.length; i++) {
+        a = pts[i]; ax = a.px; ay = a.py;
+        for (j = i + 1; j < pts.length; j++) {
+          b = pts[j];
+          dx = ax - b.px; dy = ay - b.py;
+          if (Math.abs(dx) > LINK || Math.abs(dy) > LINK) continue;
+          d = Math.sqrt(dx * dx + dy * dy);
+          if (d < LINK) {
+            var alpha = (1 - d / LINK) * 0.32 * Math.min(a.z, b.z);
+            ctx.strokeStyle = (a.gold && b.gold) ? 'rgba(241,199,50,' + alpha + ')' : 'rgba(150,190,255,' + alpha + ')';
+            ctx.lineWidth = 0.7 * Math.min(a.z, b.z);
+            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(b.px, b.py); ctx.stroke();
+          }
+        }
+      }
+      for (i = 0; i < pts.length; i++) {
+        a = pts[i];
+        ctx.beginPath();
+        ctx.fillStyle = a.gold ? 'rgba(241,199,50,' + (0.45 + a.z * 0.5) + ')' : 'rgba(175,205,255,' + (0.35 + a.z * 0.5) + ')';
+        ctx.shadowColor = a.gold ? 'rgba(241,199,50,0.8)' : 'rgba(120,170,255,0.8)';
+        ctx.shadowBlur = 6 * a.z;
+        ctx.arc(a.px, a.py, 0.8 + a.z * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(frame);
+    }
+
+    function start() { if (!running && visible && !document.hidden) { running = true; requestAnimationFrame(frame); } }
+    function stop() { running = false; }
+
+    resize();
+    canvas.classList.add('is-ready');
+    band.addEventListener('mousemove', function (ev) {
+      var r = band.getBoundingClientRect();
+      mouse.tx = (ev.clientX - r.left) / r.width - 0.5;
+      mouse.ty = (ev.clientY - r.top) / r.height - 0.5;
+      mouse.cx = ev.clientX - r.left; mouse.cy = ev.clientY - r.top; mouse.on = true;
+    });
+    band.addEventListener('mouseleave', function () { mouse.tx = 0; mouse.ty = 0; mouse.on = false; });
+
+    var resizeT = 0;
+    window.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(resize, 200); });
+    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        visible ? start() : stop();
+      }, { rootMargin: '80px' }).observe(band);
+    } else { visible = true; start(); }
+  }
+})();
+
+/* Mascot: slide in, greet once, toggle bubble on click, hide for the session */
+(function () {
+  var root = document.getElementById('site-mascot');
+  if (!root) return;
+  try { sessionStorage.removeItem('mascotHidden'); } catch (e) {}
+  root.hidden = false;
+  document.body.classList.add("has-mascot");
+  var fig = root.querySelector('.mascot-figure');
+  var closeBtn = root.querySelector('.mascot-close');
+  var talkTimer;
+  function talk(ms) {
+    root.classList.add('is-talking');
+    clearTimeout(talkTimer);
+    if (ms) talkTimer = setTimeout(function () { root.classList.remove('is-talking'); }, ms);
+  }
+  setTimeout(function () { root.classList.add('is-in'); }, 600);
+  var greeted = false;
+  try { greeted = sessionStorage.getItem('mascotGreeted') === '1'; } catch (e) {}
+  if (!greeted) {
+    setTimeout(function () { talk(6000); }, 1500);
+    try { sessionStorage.setItem('mascotGreeted', '1'); } catch (e) {}
+  }
+  fig.addEventListener('click', function () {
+    if (root.classList.contains('is-talking')) { root.classList.remove('is-talking'); clearTimeout(talkTimer); }
+    else talk(0);
+  });
+  closeBtn.addEventListener('click', function () {
+    root.classList.remove('is-talking');
+    clearTimeout(talkTimer);
+  });
+})();
+
+/* Mascot hover greeting: rotate a few friendly lines */
+(function () {
+  var fig = document.querySelector('.site-mascot .mascot-figure');
+  var hello = fig && fig.querySelector('.mascot-hello');
+  if (!hello) return;
+  var th = document.documentElement.lang !== 'en';
+  var lines = th
+    ? ['สวัสดีครับ 👋', 'ยินดีต้อนรับครับ ☀️', 'มางาน Expo กันนะ!', 'ลงทะเบียนหรือยังครับ?']
+    : ['Hello! 👋', 'Welcome! ☀️', 'See you at the Expo!', 'Registered yet?'];
+  var i = 0;
+  hello.textContent = lines[0];
+  fig.addEventListener('mouseleave', function () {
+    i = (i + 1) % lines.length;
+    setTimeout(function () { hello.textContent = lines[i]; }, 300);
+  });
+})();
