@@ -210,7 +210,7 @@ if ($isPost) {
             if ($target === null) {
                 a_redirect(['a' => 'users']);
             }
-            if ($target['username'] === $user) {
+            if ((int) $target['id'] === admin_id()) {
                 flash_set('error', 'ลบบัญชีที่กำลังใช้งานอยู่ไม่ได้');
             } elseif ((int) db_value('SELECT COUNT(*) FROM admins') <= 1) {
                 flash_set('error', 'ต้องเหลือผู้ดูแลระบบอย่างน้อย 1 บัญชี');
@@ -253,15 +253,17 @@ if ($isPost) {
         $cur = is_string($_POST['current'] ?? null) ? $_POST['current'] : '';
         $pw = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
         $pw2 = is_string($_POST['password2'] ?? null) ? $_POST['password2'] : '';
-        $row = db_row('SELECT id, password_hash FROM admins WHERE username = ?', [$user]);
+        $row = db_row('SELECT id, username, password_hash FROM admins WHERE id = ?', [admin_id()]);
         if ($row === null || !password_verify($cur, $row['password_hash'])) {
             flash_set('error', 'รหัสผ่านปัจจุบันไม่ถูกต้อง');
         } elseif ($pw !== $pw2 || mb_strlen($pw) < 10) {
             flash_set('error', 'รหัสผ่านใหม่ต้องตรงกันและยาวอย่างน้อย 10 ตัวอักษร');
         } else {
-            db_query('UPDATE admins SET password_hash = ? WHERE id = ?', [password_hash($pw, PASSWORD_DEFAULT), $row['id']]);
-            session_regenerate_id(true);
-            flash_set('ok', 'เปลี่ยนรหัสผ่านแล้ว');
+            $row['password_hash'] = password_hash($pw, PASSWORD_DEFAULT);
+            db_query('UPDATE admins SET password_hash = ? WHERE id = ?', [$row['password_hash'], $row['id']]);
+            // hash เปลี่ยน ทำให้ session อื่นของบัญชีนี้หลุดทั้งหมด ผูก session นี้ใหม่ให้ใช้ต่อได้
+            admin_session_bind($row, false);
+            flash_set('ok', 'เปลี่ยนรหัสผ่านแล้ว อุปกรณ์อื่นที่ login บัญชีนี้ไว้จะต้อง login ใหม่');
         }
         a_redirect(['a' => 'users']);
     }

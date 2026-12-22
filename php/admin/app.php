@@ -12,6 +12,7 @@ require_once __DIR__ . '/../lib/content.php';   // youtube_id()
 require_once __DIR__ . '/ui.php';
 
 const ADMIN_IDLE_SECONDS   = 7200;  // หมดเวลาถ้าไม่ได้ใช้งาน 2 ชั่วโมง
+const ADMIN_ABSOLUTE_SECONDS = 43200; // ต้อง login ใหม่ทุก 12 ชั่วโมง แม้ใช้งานต่อเนื่อง
 const ADMIN_MAX_ATTEMPTS   = 5;     // ผิดได้กี่ครั้ง
 const ADMIN_LOCK_MINUTES   = 15;    // ในช่วงกี่นาที
 
@@ -40,18 +41,73 @@ function a_redirect(array $params = []): never
     exit;
 }
 
+/**
+ * ค่าที่ผูก session กับบัญชีในฐานข้อมูล: เปลี่ยนเมื่อบัญชีถูกลบ/สร้างใหม่ชื่อเดิม (id เปลี่ยน)
+ * หรือเมื่อเปลี่ยนรหัสผ่าน (password_hash เปลี่ยน) ทำให้ session เดิมทุกตัวใช้ไม่ได้
+ */
+function admin_fingerprint(array $row): string
+{
+    return hash('sha256', $row['id'] . "\0" . $row['username'] . "\0" . $row['password_hash']);
+}
+
+/** ผูก session ปัจจุบันกับบัญชี (ใช้หลัง login และหลังเปลี่ยนรหัสผ่าน) */
+function admin_session_bind(array $row, bool $newLogin): void
+{
+    session_regenerate_id(true);
+    $_SESSION['admin_id'] = (int) $row['id'];
+    $_SESSION['admin_user'] = $row['username'];
+    $_SESSION['admin_fp'] = admin_fingerprint($row);
+    $_SESSION['admin_seen'] = time();
+    if ($newLogin) {
+        $_SESSION['admin_login_at'] = time();
+    }
+    unset($_SESSION['_csrf']);
+}
+
+function admin_session_clear(): void
+{
+    $_SESSION = [];
+    session_regenerate_id(true);
+}
+
+/** ตรวจ session กับตาราง admins ทุก request คืนชื่อผู้ใช้ หรือ null ถ้าไม่ผ่าน */
 function admin_user(): ?string
 {
-    $u = $_SESSION['admin_user'] ?? null;
-    if (!is_string($u)) {
+    static $checked = false, $result = null;
+    if ($checked) {
+        return $result;
+    }
+    $checked = true;
+
+    $id = $_SESSION['admin_id'] ?? null;
+    $fp = $_SESSION['admin_fp'] ?? null;
+    if (!is_int($id) || !is_string($fp)) {
+        if (isset($_SESSION['admin_user'])) {
+            admin_session_clear();   // session รูปแบบเก่า (ก่อนแก้ SEC-01) ต้อง login ใหม่
+        }
         return null;
     }
-    if (time() - (int) ($_SESSION['admin_seen'] ?? 0) > ADMIN_IDLE_SECONDS) {
-        $_SESSION = [];
+    $now = time();
+    if ($now - (int) ($_SESSION['admin_seen'] ?? 0) > ADMIN_IDLE_SECONDS
+        || $now - (int) ($_SESSION['admin_login_at'] ?? 0) > ADMIN_ABSOLUTE_SECONDS) {
+        admin_session_clear();
         return null;
     }
-    $_SESSION['admin_seen'] = time();
-    return $u;
+    $row = db_row('SELECT id, username, password_hash FROM admins WHERE id = ?', [$id]);
+    if ($row === null || !hash_equals(admin_fingerprint($row), $fp)) {
+        admin_session_clear();
+        return null;
+    }
+    $_SESSION['admin_seen'] = $now;
+    $_SESSION['admin_user'] = $row['username'];
+    $result = $row['username'];
+    return $result;
+}
+
+/** id ของแอดมินที่ login อยู่ (เรียกหลัง admin_user() ผ่านแล้ว) */
+function admin_id(): int
+{
+    return (int) ($_SESSION['admin_id'] ?? 0);
 }
 
 function flash_set(string $type, string $msg): void
@@ -94,13 +150,11 @@ function login_attempt(string $username, string $password): ?string
         return 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
     }
     if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
-        db_query('UPDATE admins SET password_hash = ? WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $row['id']]);
+        $row['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
+        db_query('UPDATE admins SET password_hash = ? WHERE id = ?', [$row['password_hash'], $row['id']]);
     }
     db_query('DELETE FROM login_attempts WHERE ip = ?', [$ip]);
-    session_regenerate_id(true);
-    $_SESSION['admin_user'] = $row['username'];
-    $_SESSION['admin_seen'] = time();
-    unset($_SESSION['_csrf']);
+    admin_session_bind($row, true);
     return null;
 }
 
