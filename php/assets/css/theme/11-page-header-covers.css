@@ -1,0 +1,463 @@
+/* ==========================================================
+   Schedule page — header background image
+   (text stays readable thanks to a purple fade on the left)
+   ========================================================== */
+.page-header-banner.page-header-schedule {
+  min-height: 300px;
+  background-color: #132b63;
+  background-image:
+    linear-gradient(90deg, rgba(7, 23, 61, 0.78) 0%, rgba(7, 23, 61, 0.5) 38%, rgba(7, 23, 61, 0) 62%),
+    url('../../media/covers/cover-schedule-purple.jpg');
+  background-size: cover, cover;
+  background-position: center, right center;
+  background-repeat: no-repeat;
+}
+
+/* Hide the lattice glow overlay and corner ornaments so the image stays clean */
+.page-header-banner.page-header-schedule::after {
+  display: none;
+}
+
+.page-header-banner.page-header-schedule .thai-corner {
+  opacity: 0.12;
+}
+
+@media (max-width: 767px) {
+  .page-header-banner.page-header-schedule {
+    min-height: 240px;
+    background-image:
+      linear-gradient(180deg, rgba(7, 23, 61, 0.72) 0%, rgba(7, 23, 61, 0.55) 100%),
+      url('../../media/covers/cover-schedule-purple.jpg');
+    background-position: center, 72% center;
+  }
+}
+
+/* Remove the silk weave pattern over the schedule image (it would sit on the illustrations) */
+.page-header-banner.page-header-schedule > svg.pointer-events-none.absolute {
+  display: none;
+}
+
+/* ==========================================================
+   Exhibition page — header background image
+   (text stays readable thanks to a purple fade on the left)
+   ========================================================== */
+.page-header-banner.page-header-exhibition {
+  min-height: 300px;
+  background-color: #09276e;
+  background-image:
+    linear-gradient(90deg, rgba(7, 23, 61, 0.7) 0%, rgba(7, 23, 61, 0.42) 38%, rgba(7, 23, 61, 0) 60%),
+    url('../../media/covers/cover-exhibition-purple.jpg');
+  background-size: cover, cover;
+  background-position: center, right center;
+  background-repeat: no-repeat;
+}
+
+.page-header-banner.page-header-exhibition::after,
+.page-header-banner.page-header-exhibition > svg.pointer-events-none.absolute {
+  display: none;
+}
+
+.page-header-banner.page-header-exhibition .thai-corner {
+  opacity: 0.12;
+}
+
+@media (max-width: 767px) {
+  .page-header-banner.page-header-exhibition {
+    min-height: 240px;
+    background-image:
+      linear-gradient(180deg, rgba(7, 23, 61, 0.72) 0%, rgba(7, 23, 61, 0.55) 100%),
+      url('../../media/covers/cover-exhibition-purple.jpg');
+    background-position: center, 68% center;
+  }
+}
+
+/* ==========================================================
+   Conference page — header background image
+   (light image: stronger purple fade on the left for white text)
+   ========================================================== */
+.page-header-banner.page-header-conference {
+  min-height: 300px;
+  background-color: #132b63;
+  background-image:
+    linear-gradient(90deg, rgba(7, 23, 61, 0.9) 0%, rgba(13, 33, 81, 0.78) 30%, rgba(19, 43, 99, 0.4) 55%, rgba(19, 43, 99, 0.08) 78%),
+    linear-gradient(0deg, rgba(7, 23, 61, 0.25) 0%, rgba(7, 23, 61, 0) 40%),
+    url('../../media/covers/cover-conference-purple.jpg');
+  background-size: cover, cover, cover;
+  background-position: center, center, 70% 88%;
+  background-repeat: no-repeat;
+}
+
+.page-header-banner.page-header-conference::after,
+.page-header-banner.page-header-conference > svg.pointer-events-none.absolute {
+  display: none;
+}
+
+.page-header-banner.page-header-conference .thai-corner {
+  opacity: 0.12;
+}
+
+@media (max-width: 767px) {
+  .page-header-banner.page-header-conference {
+    min-height: 240px;
+    background-image:
+      linear-gradient(180deg, rgba(7, 23, 61, 0.82) 0%, rgba(7, 23, 61, 0.68) 100%),
+      url('../../media/covers/cover-conference-purple.jpg');
+    background-size: cover, cover;
+    background-position: center, 60% center;
+  }
+}
+
+/* ==========================================================
+   Page header background images — remaining pages
+   (existing purple-gold covers; illustration sits on the right)
+   ========================================================== */
+.page-header-banner.page-header-speakers,
+.page-header-banner.page-header-documents,
+.page-header-banner.page-header-certificates,
+.page-header-banner.page-header-news,
+.page-header-banner.page-header-about,
+.page-header-banner.page-header-login,
+.page-header-banner.page-header-register,
+.page-header-banner.page-header-statistics {
+  --page-cover: none;
+  min-height: 300px;
+  background-color: #08225f;
+  background-image:
+    linear-gradient(90deg, rgba(7, 23, 61, 0.55) 0%, rgba(7, 23, 61, 0.25) 40%, rgba(7, 23, 61, 0) 62%),
+    var(--page-cover);
+  background-size: cover, cover;
+  background-position: center, right center;
+  background-repeat: no-repeat;
+}
+
+.page-header-banner.page-header-speakers     { --page-cover: url('../../media/covers/cover-speakers.jpg'); }
+.page-header-banner.page-header-documents    { --page-cover: url('../../media/covers/cover-documents.jpg'); }
+.page-header-banner.page-header-certificates { --page-cover: url('../../media/covers/cover-certificates.jpg'); }
+.page-header-banner.page-header-news         { --page-cover: url('../../media/covers/cover-news.jpg'); }
+.page-header-banner.page-header-about        { --page-cover: url('../../media/covers/cover-about.jpg'); }
+.page-header-banner.page-header-login        { --page-cover: url('../../media/covers/cover-login.jpg'); }
+.page-header-banner.page-header-register     { --page-cover: url('../../media/covers/cover-register.jpg'); }
+.page-header-banner.page-header-statistics   { --page-cover: url('../../media/covers/cover-statistics.jpg'); }
+
+.page-header-banner.page-header-speakers::after,
+.page-header-banner.page-header-documents::after,
+.page-header-banner.page-header-certificates::after,
+.page-header-banner.page-header-news::after,
+.page-header-banner.page-header-about::after,
+.page-header-banner.page-header-login::after,
+.page-header-banner.page-header-register::after,
+.page-header-banner.page-header-statistics::after,
+.page-header-banner.page-header-speakers > svg.pointer-events-none.absolute,
+.page-header-banner.page-header-documents > svg.pointer-events-none.absolute,
+.page-header-banner.page-header-certificates > svg.pointer-events-none.absolute,
+.page-header-banner.page-header-news > svg.pointer-events-none.absolute,
+.page-header-banner.page-header-about > svg.pointer-events-none.absolute,
+.page-header-banner.page-header-login > svg.pointer-events-none.absolute,
+.page-header-banner.page-header-register > svg.pointer-events-none.absolute,
+.page-header-banner.page-header-statistics > svg.pointer-events-none.absolute {
+  display: none;
+}
+
+.page-header-banner.page-header-speakers .thai-corner,
+.page-header-banner.page-header-documents .thai-corner,
+.page-header-banner.page-header-certificates .thai-corner,
+.page-header-banner.page-header-news .thai-corner,
+.page-header-banner.page-header-about .thai-corner,
+.page-header-banner.page-header-login .thai-corner,
+.page-header-banner.page-header-register .thai-corner,
+.page-header-banner.page-header-statistics .thai-corner {
+  opacity: 0.12;
+}
+
+@media (max-width: 767px) {
+  .page-header-banner.page-header-speakers,
+  .page-header-banner.page-header-documents,
+  .page-header-banner.page-header-certificates,
+  .page-header-banner.page-header-news,
+  .page-header-banner.page-header-about,
+  .page-header-banner.page-header-login,
+  .page-header-banner.page-header-register,
+  .page-header-banner.page-header-statistics {
+    min-height: 240px;
+    background-image:
+      linear-gradient(180deg, rgba(7, 23, 61, 0.6) 0%, rgba(7, 23, 61, 0.45) 100%),
+      var(--page-cover);
+    background-position: center, 78% center;
+  }
+}
+
+/* Speakers header: show lower part of image (podium/audience) */
+.page-header-banner.page-header-speakers { background-position: center, right 85%; }
+@media (max-width: 767px) {
+  .page-header-banner.page-header-speakers { background-position: center, 85% 85%; }
+}
+
+/* All page headers: shift background images up (show lower part) */
+.page-header-banner.page-header-schedule,
+.page-header-banner.page-header-exhibition,
+.page-header-banner.page-header-documents,
+.page-header-banner.page-header-certificates,
+.page-header-banner.page-header-news,
+.page-header-banner.page-header-about,
+.page-header-banner.page-header-login,
+.page-header-banner.page-header-register,
+.page-header-banner.page-header-statistics { background-position: center, right 85%; }
+@media (max-width: 767px) {
+  .page-header-banner.page-header-schedule { background-position: center, 72% 85%; }
+  .page-header-banner.page-header-exhibition { background-position: center, 68% 85%; }
+  .page-header-banner.page-header-documents,
+  .page-header-banner.page-header-certificates,
+  .page-header-banner.page-header-news,
+  .page-header-banner.page-header-about,
+  .page-header-banner.page-header-login,
+  .page-header-banner.page-header-register,
+  .page-header-banner.page-header-statistics { background-position: center, 78% 85%; }
+}
+
+/* Page headers with images: height follows width so the wide image fits (less cropping) */
+@media (min-width: 768px) {
+  .page-header-banner.page-header-schedule,
+  .page-header-banner.page-header-exhibition,
+  .page-header-banner.page-header-conference,
+  .page-header-banner.page-header-speakers,
+  .page-header-banner.page-header-documents,
+  .page-header-banner.page-header-certificates,
+  .page-header-banner.page-header-news,
+  .page-header-banner.page-header-about,
+  .page-header-banner.page-header-login,
+  .page-header-banner.page-header-register,
+  .page-header-banner.page-header-statistics {
+    min-height: clamp(300px, 30vw, 560px);
+    display: flex;
+    align-items: center;
+  }
+  .page-header-banner.page-header-schedule > .page-header-content,
+  .page-header-banner.page-header-exhibition > .page-header-content,
+  .page-header-banner.page-header-conference > .page-header-content,
+  .page-header-banner.page-header-speakers > .page-header-content,
+  .page-header-banner.page-header-documents > .page-header-content,
+  .page-header-banner.page-header-certificates > .page-header-content,
+  .page-header-banner.page-header-news > .page-header-content,
+  .page-header-banner.page-header-about > .page-header-content,
+  .page-header-banner.page-header-login > .page-header-content,
+  .page-header-banner.page-header-register > .page-header-content,
+  .page-header-banner.page-header-statistics > .page-header-content {
+    width: 100%;
+  }
+}
+
+/* ==========================================================
+   Image page headers — polish pass
+   1) shorter  2) rich purple panel on the left
+   3) bigger title + gold rule  4) soft fade into the page
+   ========================================================== */
+.page-header-banner.page-header-schedule   { --page-cover: url('../../media/covers/cover-schedule-purple.jpg'); }
+.page-header-banner.page-header-exhibition { --page-cover: url('../../media/covers/cover-exhibition-purple.jpg'); }
+.page-header-banner.page-header-conference { --page-cover: url('../../media/covers/cover-conference-purple.jpg'); }
+
+.page-header-banner.page-header-schedule,
+.page-header-banner.page-header-exhibition,
+.page-header-banner.page-header-conference,
+.page-header-banner.page-header-speakers,
+.page-header-banner.page-header-documents,
+.page-header-banner.page-header-certificates,
+.page-header-banner.page-header-news,
+.page-header-banner.page-header-about,
+.page-header-banner.page-header-login,
+.page-header-banner.page-header-register,
+.page-header-banner.page-header-statistics {
+  border-bottom: 0;
+  background-color: #07173d;
+  background-image:
+    linear-gradient(90deg,
+      rgba(7, 23, 61, 0.96) 0%,
+      rgba(10, 33, 86, 0.9) 24%,
+      rgba(19, 43, 99, 0.62) 40%,
+      rgba(19, 43, 99, 0.18) 56%,
+      rgba(19, 43, 99, 0) 68%),
+    var(--page-cover);
+}
+
+/* 1) height: about 400px on desktop */
+@media (min-width: 768px) {
+  .page-header-banner.page-header-schedule,
+  .page-header-banner.page-header-exhibition,
+  .page-header-banner.page-header-conference,
+  .page-header-banner.page-header-speakers,
+  .page-header-banner.page-header-documents,
+  .page-header-banner.page-header-certificates,
+  .page-header-banner.page-header-news,
+  .page-header-banner.page-header-about,
+  .page-header-banner.page-header-login,
+  .page-header-banner.page-header-register,
+  .page-header-banner.page-header-statistics {
+    min-height: clamp(340px, 22vw, 420px);
+  }
+}
+
+/* 4) soft fade into the page below */
+.page-header-banner.page-header-schedule::after,
+.page-header-banner.page-header-exhibition::after,
+.page-header-banner.page-header-conference::after,
+.page-header-banner.page-header-speakers::after,
+.page-header-banner.page-header-documents::after,
+.page-header-banner.page-header-certificates::after,
+.page-header-banner.page-header-news::after,
+.page-header-banner.page-header-about::after,
+.page-header-banner.page-header-login::after,
+.page-header-banner.page-header-register::after,
+.page-header-banner.page-header-statistics::after {
+  content: '';
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto;
+  height: 72px;
+  background: linear-gradient(180deg, rgba(248, 249, 250, 0) 0%, rgba(248, 249, 250, 0.55) 60%, #f8f9fa 100%);
+  opacity: 1;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* 3) bigger title with a short gold rule */
+.page-header-banner.page-header-schedule h1,
+.page-header-banner.page-header-exhibition h1,
+.page-header-banner.page-header-conference h1,
+.page-header-banner.page-header-speakers h1,
+.page-header-banner.page-header-documents h1,
+.page-header-banner.page-header-certificates h1,
+.page-header-banner.page-header-news h1,
+.page-header-banner.page-header-about h1,
+.page-header-banner.page-header-login h1,
+.page-header-banner.page-header-register h1,
+.page-header-banner.page-header-statistics h1 {
+  font-size: clamp(2.4rem, 4.8vw, 3.9rem);
+  line-height: 1.12;
+  text-shadow: 0 2px 18px rgba(3, 11, 31, 0.35);
+}
+.page-header-banner.page-header-schedule h1::after,
+.page-header-banner.page-header-exhibition h1::after,
+.page-header-banner.page-header-conference h1::after,
+.page-header-banner.page-header-speakers h1::after,
+.page-header-banner.page-header-documents h1::after,
+.page-header-banner.page-header-certificates h1::after,
+.page-header-banner.page-header-news h1::after,
+.page-header-banner.page-header-about h1::after,
+.page-header-banner.page-header-login h1::after,
+.page-header-banner.page-header-register h1::after,
+.page-header-banner.page-header-statistics h1::after {
+  content: '';
+  display: block;
+  width: 64px;
+  height: 3px;
+  margin-top: 0.7rem;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #dcb46c, rgba(220, 180, 108, 0.25));
+}
+
+/* mobile: full-image overlay stays even, a bit richer */
+@media (max-width: 767px) {
+  .page-header-banner.page-header-schedule,
+  .page-header-banner.page-header-exhibition,
+  .page-header-banner.page-header-conference,
+  .page-header-banner.page-header-speakers,
+  .page-header-banner.page-header-documents,
+  .page-header-banner.page-header-certificates,
+  .page-header-banner.page-header-news,
+  .page-header-banner.page-header-about,
+  .page-header-banner.page-header-login,
+  .page-header-banner.page-header-register,
+  .page-header-banner.page-header-statistics {
+    background-image:
+      linear-gradient(180deg, rgba(7, 23, 61, 0.82) 0%, rgba(19, 43, 99, 0.7) 100%),
+      var(--page-cover);
+  }
+}
+
+@media (min-width: 768px) {
+  .page-header-banner.page-header-conference { background-size: cover, cover; background-position: center, 70% 88%; }
+}
+
+/* Tone down glare: keep a purple veil over the whole image */
+@media (min-width: 768px) {
+  .page-header-banner.page-header-schedule,
+  .page-header-banner.page-header-exhibition,
+  .page-header-banner.page-header-conference,
+  .page-header-banner.page-header-speakers,
+  .page-header-banner.page-header-documents,
+  .page-header-banner.page-header-certificates,
+  .page-header-banner.page-header-news,
+  .page-header-banner.page-header-about,
+  .page-header-banner.page-header-login,
+  .page-header-banner.page-header-register,
+  .page-header-banner.page-header-statistics {
+    background-image:
+      linear-gradient(90deg,
+        rgba(7, 23, 61, 0.96) 0%,
+        rgba(10, 33, 86, 0.9) 24%,
+        rgba(13, 37, 93, 0.68) 40%,
+        rgba(13, 37, 93, 0.42) 56%,
+        rgba(13, 37, 93, 0.34) 100%),
+      var(--page-cover);
+  }
+}
+
+/* shorter, gentler fade so the bottom is not a white glow */
+.page-header-banner.page-header-schedule::after,
+.page-header-banner.page-header-exhibition::after,
+.page-header-banner.page-header-conference::after,
+.page-header-banner.page-header-speakers::after,
+.page-header-banner.page-header-documents::after,
+.page-header-banner.page-header-certificates::after,
+.page-header-banner.page-header-news::after,
+.page-header-banner.page-header-about::after,
+.page-header-banner.page-header-login::after,
+.page-header-banner.page-header-register::after,
+.page-header-banner.page-header-statistics::after {
+  height: 40px;
+  background: linear-gradient(180deg, rgba(248, 249, 250, 0) 0%, rgba(248, 249, 250, 0.5) 70%, #f8f9fa 100%);
+}
+
+/* Grey veil on the image (instead of purple), left text panel stays purple */
+@media (min-width: 768px) {
+  .page-header-banner.page-header-schedule,
+  .page-header-banner.page-header-exhibition,
+  .page-header-banner.page-header-conference,
+  .page-header-banner.page-header-speakers,
+  .page-header-banner.page-header-documents,
+  .page-header-banner.page-header-certificates,
+  .page-header-banner.page-header-news,
+  .page-header-banner.page-header-about,
+  .page-header-banner.page-header-login,
+  .page-header-banner.page-header-register,
+  .page-header-banner.page-header-statistics {
+    background-image:
+      linear-gradient(90deg,
+        rgba(7, 23, 61, 0.94) 0%,
+        rgba(17, 33, 71, 0.86) 24%,
+        rgba(54, 64, 86, 0.55) 42%,
+        rgba(84, 82, 90, 0.3) 58%,
+        rgba(84, 82, 90, 0.26) 100%),
+      var(--page-cover);
+  }
+}
+
+/* Bottom edge: curved swoosh with glowing gold line (replaces straight fade) */
+.page-header-banner.page-header-schedule::after,
+.page-header-banner.page-header-exhibition::after,
+.page-header-banner.page-header-conference::after,
+.page-header-banner.page-header-speakers::after,
+.page-header-banner.page-header-documents::after,
+.page-header-banner.page-header-certificates::after,
+.page-header-banner.page-header-news::after,
+.page-header-banner.page-header-about::after,
+.page-header-banner.page-header-login::after,
+.page-header-banner.page-header-register::after,
+.page-header-banner.page-header-statistics::after {
+  height: clamp(44px, 5.5vw, 84px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 90' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='%23f1c732' stop-opacity='0'/%3E%3Cstop offset='.12' stop-color='%23ffe9a8'/%3E%3Cstop offset='.5' stop-color='%23d6ad68' stop-opacity='.85'/%3E%3Cstop offset='.85' stop-color='%23f1c732' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%23f1c732' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%232f519f' stop-opacity='.75'/%3E%3Cstop offset='.6' stop-color='%23acbee7' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%232f519f' stop-opacity='.7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 28 C380 78 920 86 1440 22 L1440 90 L0 90 Z' fill='url(%23p)'/%3E%3Cpath d='M0 46 C420 88 980 92 1440 40 L1440 90 L0 90 Z' fill='%23f8f9fa'/%3E%3Cpath d='M0 46 C420 88 980 92 1440 40' fill='none' stroke='url(%23g)' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat bottom / 100% 100%;
+  filter: drop-shadow(0 -2px 6px rgba(220, 180, 108, 0.25));
+}
+

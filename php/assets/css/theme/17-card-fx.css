@@ -1,0 +1,182 @@
+/* ==========================================================
+   Highlight cards — hover v4 "light show"
+   • a gold light runs around the border (conic gradient + mask)
+   • the card glows gold/blue and lifts
+   • one white shine sweeps across the card
+   • the medallion pulses gold light, sparkles twinkle beside it
+   ========================================================== */
+@property --hl-ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes hl-spin{to{--hl-ang:360deg}}
+@keyframes hl-pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(220,180,108,.55),0 0 18px 2px rgba(220,180,108,.45),0 12px 24px -10px rgba(10,31,92,.5)}
+  50%{box-shadow:0 0 0 10px rgba(220,180,108,0),0 0 30px 8px rgba(220,180,108,.6),0 12px 24px -10px rgba(10,31,92,.5)}
+}
+@keyframes hl-twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
+
+.highlights-grid .highlight-card{
+  background-image:
+    linear-gradient(105deg,transparent 0%,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%,transparent 100%),
+    linear-gradient(180deg,#f8f8fa 0%,#ffffff 32%,#ffffff 100%);
+  background-size:250% 100%,100% 100%;
+  background-position:120% 0,0 0;
+  background-repeat:no-repeat;
+  transition:transform 360ms cubic-bezier(.22,1,.36,1),box-shadow 360ms ease,border-color 300ms ease;
+}
+/* running-light border (replaces the old top bar on these cards) */
+.highlights-grid .highlight-card::before{
+  inset:0;left:0;right:0;top:0;width:auto;height:auto;transform:none;
+  border-radius:inherit;padding:2px;opacity:0;
+  background:conic-gradient(from var(--hl-ang),rgba(220,180,108,0) 0deg,rgba(220,180,108,0) 200deg,#c49a52 260deg,#fff3d6 300deg,#dcb46c 330deg,rgba(220,180,108,0) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  transition:opacity 300ms ease;pointer-events:none;z-index:2;
+}
+.highlights-grid .highlight-card .highlight-medallion{position:relative;overflow:visible;transition:transform 420ms cubic-bezier(.3,1.5,.5,1),border-color 300ms ease}
+.highlights-grid .highlight-card .highlight-medallion::before,
+.highlights-grid .highlight-card .highlight-medallion::after{
+  content:"";position:absolute;width:14px;height:14px;opacity:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0 14.6 9.4 24 12 14.6 14.6 12 24 9.4 14.6 0 12 9.4 9.4Z' fill='%23dcb46c'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.highlights-grid .highlight-card .highlight-medallion::before{top:-8px;right:-14px}
+.highlights-grid .highlight-card .highlight-medallion::after{bottom:-4px;left:-16px;width:10px;height:10px}
+
+@media (hover:hover){
+  .highlights-grid .highlight-card:hover{
+    transform:translateY(-8px);
+    border-color:rgba(220,180,108,.55);
+    background-position:-20% 0,0 0;
+    transition:transform 360ms cubic-bezier(.22,1,.36,1),box-shadow 360ms ease,border-color 300ms ease,background-position 900ms ease;
+    box-shadow:
+      0 0 0 1px rgba(220,180,108,.35),
+      0 0 28px -2px rgba(220,180,108,.45),
+      0 0 60px -10px rgba(47,111,224,.35),
+      0 28px 44px -22px rgba(10,31,92,.45);
+  }
+  .highlights-grid .highlight-card:hover::before{opacity:1;animation:hl-spin 2.4s linear infinite}
+  .highlights-grid .highlight-card:hover .highlight-medallion{
+    transform:translateY(-4px) scale(1.12);
+    border-color:#edd5a0;
+    animation:hl-pulse 1.6s ease-in-out infinite;
+  }
+  .highlights-grid .highlight-card:hover .highlight-medallion::before{animation:hl-twinkle 1.4s ease-in-out infinite}
+  .highlights-grid .highlight-card:hover .highlight-medallion::after{animation:hl-twinkle 1.4s ease-in-out .7s infinite}
+  .highlights-grid .highlight-card:hover h3{color:#163f9e}
+  .highlights-grid .highlight-card:hover .highlight-en-label{color:#b98d45}
+  .highlights-grid .highlight-card:hover .highlight-diamond-rule span{background:linear-gradient(90deg,transparent 0%,#dcb46c 50%,transparent 100%)}
+  .highlights-grid .highlight-card:hover .highlight-diamond-rule path{stroke:#c49a52;fill:#fff3d6}
+  .highlights-grid .highlight-card:hover::after{opacity:.85;transform:rotate(45deg) scale(1.2);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z' stroke='%23c49a52' stroke-width='1.3'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23c49a52'/%3E%3C/svg%3E")}
+}
+@media (prefers-reduced-motion:reduce){
+  .highlights-grid .highlight-card:hover,.highlights-grid .highlight-card:hover .highlight-medallion{transform:none}
+  .highlights-grid .highlight-card:hover::before,.highlights-grid .highlight-card:hover .highlight-medallion,
+  .highlights-grid .highlight-card:hover .highlight-medallion::before,.highlights-grid .highlight-card:hover .highlight-medallion::after{animation:none}
+  .highlights-grid .highlight-card:hover{background-position:120% 0,0 0}
+}
+.highlights-grid .highlight-card{
+  background-image:
+    linear-gradient(105deg,transparent 0%,transparent 38%,rgba(237,213,160,.0) 42%,rgba(255,240,205,.85) 49%,rgba(220,180,108,.35) 52%,rgba(237,213,160,0) 58%,transparent 100%),
+    linear-gradient(180deg,#f8f8fa 0%,#ffffff 32%,#ffffff 100%);
+}
+@media (hover:hover){
+  .highlights-grid .highlight-card:hover{
+    box-shadow:
+      0 0 0 1px rgba(220,180,108,.45),
+      0 0 34px 0 rgba(220,180,108,.55),
+      0 0 70px -6px rgba(47,111,224,.35),
+      0 30px 46px -22px rgba(10,31,92,.45);
+  }
+}
+
+/* ==========================================================
+   Light-show hover for all other cards (.fx-card, layers added by JS)
+   running gold border · gold/blue glow · gold shine sweep · medallion pulse
+   ========================================================== */
+.fx-card{position:relative}
+.fx-ring{
+  position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:4;opacity:0;
+  background:conic-gradient(from var(--hl-ang),rgba(220,180,108,0) 0deg,rgba(220,180,108,0) 200deg,#c49a52 260deg,#fff3d6 300deg,#dcb46c 330deg,rgba(220,180,108,0) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  transition:opacity 300ms ease;
+}
+.fx-shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}
+.fx-shine i{
+  position:absolute;top:-10%;bottom:-10%;left:-60%;width:45%;transform:skewX(-18deg);
+  background:linear-gradient(90deg,rgba(255,240,205,0) 0%,rgba(255,240,205,.75) 45%,rgba(220,180,108,.3) 55%,rgba(255,240,205,0) 100%);
+}
+.stat-glass-card .fx-shine i{background:linear-gradient(90deg,rgba(255,240,205,0) 0%,rgba(255,240,205,.35) 45%,rgba(220,180,108,.2) 55%,rgba(255,240,205,0) 100%)}
+
+@media (hover:hover){
+  .fx-card.fx-card:hover{
+    border-color:rgba(220,180,108,.6);
+    box-shadow:
+      0 0 0 1px rgba(220,180,108,.45),
+      0 0 34px 0 rgba(220,180,108,.5),
+      0 0 70px -6px rgba(47,111,224,.32),
+      0 30px 46px -22px rgba(10,31,92,.45);
+  }
+  .fx-card:hover > .fx-ring{opacity:1;animation:hl-spin 2.4s linear infinite}
+  .fx-card:hover > .fx-shine i{left:130%;transition:left 900ms ease}
+  .fx-card:hover .highlight-medallion,
+  .fx-card:hover .reg-fact-icon{animation:hl-pulse 1.6s ease-in-out infinite}
+}
+@media (prefers-reduced-motion:reduce){
+  .fx-card:hover > .fx-ring,.fx-card:hover .highlight-medallion,.fx-card:hover .reg-fact-icon{animation:none}
+  .fx-shine{display:none}
+}
+/* toned down for the other cards: static soft gold edge, gentle glow, one soft sweep, no pulse/spin */
+.fx-ring{display:none}
+@media (hover:hover){
+  .fx-card.fx-card:hover{
+    border-color:rgba(220,180,108,.6);
+    box-shadow:
+      0 0 0 1px rgba(220,180,108,.3),
+      0 0 22px -4px rgba(220,180,108,.35),
+      0 24px 40px -24px rgba(10,31,92,.38);
+  }
+  .fx-card:hover .highlight-medallion,.fx-card:hover .reg-fact-icon{animation:none}
+}
+.fx-shine i{width:35%;background:linear-gradient(90deg,rgba(255,240,205,0) 0%,rgba(255,240,205,.45) 50%,rgba(255,240,205,0) 100%)}
+
+/* ==========================================================
+   News cards — clean "magazine" hover (no sparkle):
+   photo zooms in slowly with a soft navy fade from the bottom,
+   title gets a sliding gold underline, arrow turns gold & nudges
+   ========================================================== */
+.news-card .media-zoom-frame img{transition:transform 900ms cubic-bezier(.22,1,.36,1),filter 600ms ease}
+.news-card .media-zoom-frame::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(0deg,rgba(10,31,92,.45) 0%,rgba(10,31,92,0) 55%);
+  transition:opacity 500ms ease;
+}
+.news-card h3 a{
+  background-image:linear-gradient(90deg,#dcb46c,#c49a52);
+  background-size:0% 2px;background-position:0 100%;background-repeat:no-repeat;
+  transition:background-size 450ms cubic-bezier(.22,1,.36,1),color 250ms ease;
+  padding-bottom:2px;
+}
+.news-card .news-arrow-circle{transition:transform 300ms cubic-bezier(.3,1.5,.5,1),background 250ms ease,color 250ms ease,box-shadow 250ms ease}
+.news-card .news-date-pill{transition:transform 350ms cubic-bezier(.22,1,.36,1)}
+@media (hover:hover){
+  .news-card.card-soft-hover:hover{
+    transform:translateY(-6px);
+    border-color:rgba(172,190,231,.7);
+    box-shadow:0 26px 44px -24px rgba(10,31,92,.45),0 6px 14px -8px rgba(10,31,92,.18);
+  }
+  .news-card:hover .media-zoom-frame img{transform:scale(1.06);filter:saturate(1.08)}
+  .news-card:hover .media-zoom-frame::after{opacity:1}
+  .news-card:hover .news-date-pill{transform:translateY(-2px)}
+  .news-card:hover h3 a{background-size:100% 2px;color:#163f9e}
+  .news-card:hover .news-arrow-circle{
+    transform:translateX(4px);
+    background:linear-gradient(145deg,#edd5a0 0%,#dcb46c 55%,#b98d45 100%);
+    color:#0a1f5c;box-shadow:0 8px 16px -8px rgba(185,141,69,.8);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .news-card.card-soft-hover:hover,.news-card:hover .media-zoom-frame img,.news-card:hover .news-date-pill,.news-card:hover .news-arrow-circle{transform:none}
+}
+/* news title: no underline on hover (colour change only) */
+.news-card h3 a,.news-card:hover h3 a{background-image:none;padding-bottom:0}
+

@@ -1,0 +1,485 @@
+/* ==========================================================
+   About page — Rajabhat Expo 2027 event information (ei-*)
+   ========================================================== */
+.about-hero-grid .highlight-desc {
+  white-space: pre-line;
+  line-height: 1.85;
+}
+
+.ei-tagline {
+  margin: -0.75rem 0 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #2f519f;
+}
+
+.ei-motto {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  background: rgba(172, 190, 231, 0.18);
+  border: 1px solid rgba(83, 117, 197, 0.3);
+  color: #132b63;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.ei-motto svg { color: #b98d45; }
+
+@media (min-width: 1024px) {
+  .ei-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.ei-subhead {
+  margin: 2rem 0 1rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #132b63;
+}
+
+/* Venues */
+.ei-venues {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1100px) {
+  .ei-venues { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.ei-venue {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.6rem 1.5rem 1.5rem;
+  overflow: hidden;
+}
+
+.ei-venue::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: linear-gradient(90deg, #132b63, #5375c5);
+}
+
+.ei-tone-orchid::before { background: linear-gradient(90deg, #2f519f, #acbee7); }
+.ei-tone-plum::before { background: linear-gradient(90deg, #07173d, #2f519f); }
+
+.ei-venue-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.ei-venue-no {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 28%, #2f519f 0%, #132b63 56%, #07173d 100%);
+  color: #dcb46c;
+  font-family: var(--font-display, inherit);
+  font-size: 1.35rem;
+  font-weight: 800;
+  border: 2px solid #acbee7;
+  box-shadow: 0 8px 18px -8px rgba(7, 23, 61, 0.45);
+}
+
+.ei-venue-name {
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #07173d;
+}
+
+.ei-venue-role {
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #2f519f;
+}
+
+.ei-venue-hours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 0.95rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f2f4f7 0%, #f9fafb 100%);
+  border: 1px solid rgba(83, 117, 197, 0.22);
+  color: #3d4e76;
+  font-size: 0.85rem;
+}
+
+.ei-venue-hours svg { color: #2f519f; }
+
+.ei-venue-hours strong {
+  margin-left: auto;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #132b63;
+}
+
+.ei-venue-theme {
+  font-weight: 700;
+  color: #0c6028;
+  font-size: 0.92rem;
+}
+
+.ei-venue-sub {
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #2f519f;
+}
+
+.ei-checklist {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.ei-checklist li {
+  position: relative;
+  padding-left: 1.35rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #142651;
+}
+
+.ei-checklist li::before {
+  content: '';
+  position: absolute;
+  left: 0.15rem;
+  top: 0.5em;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #5375c5, #2f519f);
+}
+
+.ei-venue-note {
+  margin-top: auto;
+  padding: 0.8rem 0.95rem;
+  border-radius: 14px;
+  background: rgba(220, 180, 108, 0.12);
+  border-left: 3px solid #dcb46c;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: #4a3a1f;
+}
+
+/* Flow */
+.ei-flow { padding: 1.5rem; }
+
+.ei-flow-steps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  counter-reset: none;
+}
+
+@media (min-width: 640px) {
+  .ei-flow-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ei-flow-steps-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+.ei-flow-steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1rem 0.75rem;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f8f8fa 0%, #ffffff 100%);
+  border: 1px solid rgba(83, 117, 197, 0.22);
+  text-align: center;
+}
+
+.ei-flow-steps li strong { color: #07173d; font-weight: 800; }
+.ei-flow-steps li span:last-child:not(.ei-flow-dot) { color: #2f519f; font-weight: 700; font-size: 0.9rem; }
+
+.ei-flow-dot {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: #132b63;
+  color: #dcb46c;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+/* Connect */
+.ei-connect {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) { .ei-connect { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .ei-connect { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.ei-connect-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 1.15rem 1.2rem;
+}
+
+/* Pavilions / teacher items */
+.ei-pavilions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) { .ei-pavilions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .ei-pavilions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.ei-pavilion {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.1rem 1.2rem;
+}
+
+.ei-teacher { align-items: flex-start; }
+
+.ei-pavilion-no {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #5375c5 0%, #132b63 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1.05rem;
+  box-shadow: 0 6px 14px -6px rgba(19, 43, 99, 0.5);
+}
+
+/* Plans & figures */
+.ei-plan-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .ei-plan-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .ei-plan-grid-reverse { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+}
+
+.ei-figure {
+  margin: 0;
+  overflow: hidden;
+}
+
+.ei-figure figcaption {
+  padding: 0.75rem 1rem;
+  font-size: 0.82rem;
+  color: #3d4e76;
+  border-top: 1px solid rgba(83, 117, 197, 0.18);
+}
+
+.ei-table-card { padding: 1.25rem 1.35rem; }
+
+.ei-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.ei-table th {
+  text-align: left;
+  padding: 0.55rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #2f519f;
+  border-bottom: 2px solid rgba(83, 117, 197, 0.3);
+}
+
+.ei-table td {
+  padding: 0.6rem 0.5rem;
+  color: #142651;
+  border-bottom: 1px solid rgba(83, 117, 197, 0.14);
+  vertical-align: top;
+}
+
+.ei-table td:not(:first-child),
+.ei-table th:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ei-table tbody tr { transition: background-color 220ms ease; }
+
+@media (hover: hover) {
+  .ei-table tbody tr:hover { background: rgba(172, 190, 231, 0.12); }
+}
+
+.ei-table tfoot td {
+  font-weight: 800;
+  color: #132b63;
+  border-bottom: 0;
+  border-top: 2px solid rgba(83, 117, 197, 0.3);
+}
+
+.ei-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 0.5rem;
+  border-radius: 3px;
+  vertical-align: 0;
+}
+
+/* Booths */
+.ei-booths {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) { .ei-booths { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.ei-booth {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+}
+
+.ei-booth-code {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #edeff3;
+  border: 1px solid rgba(83, 117, 197, 0.35);
+  color: #132b63;
+  font-weight: 800;
+}
+
+/* Central parts */
+.ei-two-col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) { .ei-two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.ei-part { overflow: hidden; display: flex; flex-direction: column; }
+.ei-part-body { padding: 1.25rem 1.35rem 1.4rem; }
+
+.ei-part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.ei-inline-list {
+  margin-top: 1.5rem;
+  padding: 1.15rem 1.35rem;
+}
+
+.ei-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.ei-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 9999px;
+  background: #f2f4f7;
+  border: 1px solid rgba(83, 117, 197, 0.25);
+  color: #132b63;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ei-chip svg { color: #2f519f; }
+
+/* Research map rows */
+.ei-theme-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  align-items: start;
+  padding: 1.15rem 1.35rem;
+}
+
+.ei-theme-result {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-self: start;
+  padding: 0.35rem 0.8rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #eef7f0 0%, #dcefe2 100%);
+  border: 1px solid rgba(12, 96, 40, 0.18);
+  color: #0c6028;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+@media (min-width: 900px) {
+  .ei-theme-row { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .ei-theme-result { grid-column: auto; justify-self: end; }
+}
+
+/* Additional events */
+.ei-extra-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  padding: 1.15rem 1.35rem;
+}
+
+@media (min-width: 640px) {
+  .ei-extra-row { grid-template-columns: 150px minmax(0, 1fr); gap: 1.25rem; }
+}
+
+.ei-extra-date {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ei-extra-date strong { color: #132b63; font-weight: 800; }
+.ei-extra-date span { color: #2f519f; font-size: 0.85rem; font-weight: 600; }
+.ei-extra-pin { flex-shrink: 0; margin-top: 0.15rem; color: #2f519f; }
+
