@@ -38,9 +38,6 @@ if ($newsId !== '') {
             <?php endforeach; ?>
             <div class="mt-7 flex flex-wrap gap-3">
               <?= render_btn(page_url('news'), t('กลับหน้าข่าวสาร', 'Back to news'), 'outline', 'left') ?>
-              <?php if (!empty($current['url'])): ?>
-                <?= render_btn($current['url'], t('ข่าวบนเว็บไซต์ทางการ', 'Official article'), 'primary', 'external') ?>
-              <?php endif; ?>
             </div>
           </div>
         </article>

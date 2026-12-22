@@ -231,7 +231,6 @@ function render_stats_band(): string
         . render_btn(page_url('statistics'), t('ดูสถิติทั้งหมด', 'View full statistics'), 'light')
         . '</div>'
         . '<div class="stats-grid">' . $cards . '</div>'
-        . '<p class="text-pearl-soft mt-5 text-sm">' . e(t('ข้อมูลอ้างอิงจากสถิติบนเว็บไซต์ทางการ regionalresearchexpo14.nrru.ac.th', 'Reference statistics from regionalresearchexpo14.nrru.ac.th')) . '</p>'
         . '</div></section>';
 }
 
