@@ -1,0 +1,156 @@
+/* ==========================================================
+   Contact page: new banner + two-column layout
+   ========================================================== */
+.page-header-banner.page-header-contact { --page-cover: url('../../media/covers/cover-contact-calendar.jpg'); }
+.page-header-banner.page-header-banner.page-header-contact { background-position: center, center, right center; }
+@media (max-width: 767px) {
+  .page-header-banner.page-header-banner.page-header-contact { background-position: center, center, 82% center; }
+}
+
+.contact-layout {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+@media (min-width: 1024px) {
+  .contact-layout { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr); gap: 2rem; align-items: start; }
+}
+
+/* left: event info (navy card, like the "how it works" panels) */
+.contact-info {
+  position: relative;
+  overflow: hidden;
+  padding: 2rem 1.75rem;
+  border-radius: 28px;
+  background: linear-gradient(160deg, #173a86 0%, #0b2a6f 55%, #061b4d 100%);
+  color: #fff;
+  box-shadow: 0 24px 50px -24px rgba(6, 27, 77, 0.6);
+}
+.contact-info::after {
+  content: '';
+  position: absolute;
+  right: -60px;
+  top: -60px;
+  width: 200px;
+  height: 200px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(232, 201, 131, 0.22), transparent 70%);
+  pointer-events: none;
+}
+.contact-kicker { color: #e8c983; font-size: 0.85rem; }
+.contact-info-title { margin-top: 0.25rem; margin-bottom: 1.4rem; font-size: 1.5rem; font-weight: 800; color: #fff; }
+.contact-info-item { display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.9rem 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.contact-info-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 14px;
+  background: rgba(232, 201, 131, 0.16);
+  color: #f1d28f;
+}
+.contact-info-label { color: rgba(255, 255, 255, 0.65); font-size: 0.8rem; font-weight: 600; }
+.contact-info-value { margin-top: 0.1rem; color: #fff; font-size: 1.05rem; font-weight: 700; }
+.contact-info-sub { color: rgba(255, 255, 255, 0.75); font-size: 0.85rem; }
+
+.contact-venues { padding: 0.9rem 0 0.4rem; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.contact-venues ul { display: grid; gap: 0.55rem; margin-top: 0.6rem; }
+.contact-venues li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 0.85rem;
+}
+.contact-venue-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #f1d28f, #c89b4c);
+  color: #0b2a6f;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.contact-venue-name { color: #fff; font-weight: 600; line-height: 1.35; }
+.contact-venue-hours { color: #f1d28f; font-weight: 700; white-space: nowrap; }
+
+.contact-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.2rem; }
+.contact-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 0.95rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(232, 201, 131, 0.4);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background 0.2s, border-color 0.2s;
+}
+.contact-links a:hover { background: rgba(232, 201, 131, 0.16); border-color: #e8c983; }
+
+/* right: form card */
+.contact-form-card { padding: 1.75rem 1.5rem 1.9rem; }
+@media (min-width: 640px) { .contact-form-card { padding: 2rem 2.1rem 2.2rem; } }
+.contact-form-head { display: flex; gap: 0.9rem; align-items: center; margin-bottom: 1.4rem; }
+.contact-form-title { color: #0b2a6f; font-size: 1.3rem; font-weight: 800; }
+.contact-form-sub { color: #5d6678; font-size: 0.85rem; }
+.contact-optional { color: #8a93a6; font-size: 0.8rem; font-weight: 500; }
+
+.contact-form { display: grid; gap: 1.1rem 1.25rem; }
+@media (min-width: 640px) {
+  .contact-form { grid-template-columns: 1fr 1fr; }
+  .contact-span-2 { grid-column: 1 / -1; }
+}
+.contact-textarea { min-height: 9rem; resize: vertical; }
+.contact-actions { display: flex; justify-content: flex-end; padding-top: 0.25rem; }
+.contact-submit { min-width: 12rem; justify-content: center; }
+@media (max-width: 639px) { .contact-submit { width: 100%; } }
+
+/* success / error messages */
+.contact-alert {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  margin-bottom: 1.25rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 16px;
+}
+.contact-alert-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  color: #fff;
+  font-weight: 800;
+}
+.contact-alert-title { font-size: 0.95rem; font-weight: 700; }
+.contact-alert-desc, .contact-alert-list { margin-top: 0.2rem; font-size: 0.85rem; line-height: 1.6; }
+.contact-alert-list { list-style: disc; padding-left: 1.1rem; }
+.contact-alert.is-success { background: #edf8f0; border: 1px solid rgba(30, 132, 73, 0.28); }
+.contact-alert.is-success .contact-alert-icon { background: #22a355; }
+.contact-alert.is-success .contact-alert-title { color: #17663a; }
+.contact-alert.is-success .contact-alert-desc { color: #3f6b50; }
+.contact-alert.is-error { background: #fdf1f1; border: 1px solid rgba(200, 40, 40, 0.28); }
+.contact-alert.is-error .contact-alert-icon { background: #c62828; }
+.contact-alert.is-error .contact-alert-title { color: #9b1c1c; }
+.contact-alert.is-error .contact-alert-list { color: #6b4a4a; }
+
+/* result sits right above the send button; hidden when empty */
+[data-contact-result]:not(:has(.contact-alert)) { display: none; }
+[data-contact-result] .contact-alert { margin-bottom: 0; }
+.contact-form .is-invalid { border-color: #d93025 !important; background: #fff7f6; box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.14); }
+.contact-submit.is-loading { opacity: 0.75; cursor: wait; }
