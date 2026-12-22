@@ -2508,6 +2508,13 @@ body {
     box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 280ms ease,
     background-position 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* keep the top accent bar inside the rounded corners (also while tilting) */
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.reg-grid > .card-soft-hover::before {
+  border-radius: 0 0 9999px 9999px;
 }
 
 .reg-grid > .card-soft-hover .highlight-medallion {
