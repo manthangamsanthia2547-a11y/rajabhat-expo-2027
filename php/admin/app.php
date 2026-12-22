@@ -130,6 +130,8 @@ function field_from_post(array $f, array $post): array
                 return [null, "$label ต้องเป็นตัวเลข"];
             }
             return [(int) $s, null];
+        case 'switch':
+            return [(is_string($raw) && $raw === '1') ? 1 : 0, null];
         case 'rich':
             return [sanitize_html(is_string($raw) ? $raw : '', $max), null];
         case 'textarea':

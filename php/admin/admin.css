@@ -245,8 +245,46 @@ body.rte-lock{overflow:hidden}
 /* ---------- ฟอร์มสองคอลัมน์ ---------- */
 .form-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:1.4rem;align-items:start}
 .form-main,.form-side{min-width:0}
-.form-side{background:#f4f8ff;border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem .2rem;position:sticky;top:1rem}
-.form-side h3{display:flex;align-items:center;gap:.45rem;color:var(--navy);font-size:1rem;margin-bottom:.9rem;padding-bottom:.6rem;border-bottom:2px solid var(--gold)}
+.form-side{position:sticky;top:1rem;display:grid;gap:1rem}
+.side-card{background:#f4f8ff;border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem .2rem}
+.side-card h3,.extra h3{display:flex;align-items:center;gap:.45rem;color:var(--navy);font-size:1rem;margin-bottom:.9rem;padding-bottom:.6rem;border-bottom:2px solid var(--gold)}
+.side-card.pub{background:linear-gradient(180deg,#fff8e6,#fff);border-color:#f3d98b;padding-bottom:1rem}
+.extra{margin-top:.6rem;padding-top:1rem;border-top:1px dashed #c9d7ef}
 .cover-prev{display:block;margin-top:.6rem;width:100%;max-height:170px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .form .actions{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 30%);padding-bottom:.8rem;z-index:5}
 @media (max-width:1100px){.form-grid{grid-template-columns:1fr}.form-side{position:static}}
+
+/* ---------- ส่วนภาษา ไทย / English / 中文 (เรียงลงมา) ---------- */
+.lang-sec{border:1px solid var(--line);border-radius:14px;padding:0 1.1rem .3rem;margin-bottom:1.1rem;background:#fff}
+.lang-sec header{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:0 -1.1rem 1rem;padding:.7rem 1.1rem;background:linear-gradient(100deg,#eaf2ff,#f6faff);border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
+.lang-sec header b{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;font-size:.8rem}
+.lang-sec header h3{color:var(--navy);font-size:1.05rem}
+.lang-sec header span{margin-left:auto;color:var(--muted);font-size:.85rem}
+.lang-sec.req{border-color:#f3d98b;box-shadow:0 0 0 3px rgba(246,185,59,.18)}
+.lang-sec.req header{background:linear-gradient(100deg,#fff1cc,#fffaf0);border-bottom-color:#f3d98b}
+.lang-sec.req header b{background:var(--gold);color:var(--navy)}
+.lang-sec.ls-en header b{background:var(--blue)}
+.lang-sec.ls-zh header b{background:#2a9dd8}
+
+/* ---------- สวิตช์ แสดง / ซ่อน ---------- */
+.switch{display:grid;grid-template-columns:auto 1fr;gap:.2rem .9rem;align-items:center;cursor:pointer}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .track{grid-row:1/3;width:58px;height:32px;border-radius:999px;background:#b6c2d9;position:relative;transition:background .2s;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:transform .2s}
+.switch input:checked~.track{background:linear-gradient(100deg,#1f9d58,#3cc47c)}
+.switch input:checked~.track::after{transform:translateX(26px)}
+.switch input:focus-visible~.track{outline:3px solid rgba(29,91,214,.45);outline-offset:2px}
+.switch .sw-on,.switch .sw-off{display:grid;line-height:1.3}
+.switch .sw-on b{color:#17683a}
+.switch .sw-off b{color:#7a4d00}
+.switch small{color:var(--muted);font-size:.82rem}
+.switch input:checked~.sw-off,.switch input:not(:checked)~.sw-on{display:none}
+
+/* ---------- ป้ายสถานะในตาราง ---------- */
+.inl{margin:0;display:inline}
+.status{display:inline-flex;align-items:center;gap:.4rem;border:0;border-radius:999px;padding:.25rem .8rem .25rem .6rem;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;transition:filter .15s,transform .1s}
+.status i{width:9px;height:9px;border-radius:50%;background:currentColor}
+.status.on{background:#e1f5ea;color:#17683a}
+.status.off{background:#eef0f4;color:#6a7488}
+.status:hover{filter:brightness(.95)}
+.status:active{transform:scale(.96)}

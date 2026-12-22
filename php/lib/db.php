@@ -77,6 +77,48 @@ function db_value(string $sql, array $params = [])
     return $v === false ? null : $v;
 }
 
+const DB_SCHEMA_VERSION = '2';
+
+/**
+ * คอลัมน์ที่เพิ่มหลังสร้างตารางครั้งแรก: สถานะเผยแพร่ + เนื้อหา 3 ภาษา (ไทยเป็นค่าหลัก, en/zh เว้นว่างได้)
+ * @return array<string, array<string, string>> ตาราง => [คอลัมน์ => ชนิด]
+ */
+function db_extra_columns(): array
+{
+    $pub = ['published' => 'TINYINT(1) NOT NULL DEFAULT 1'];
+    $tr = static function (array $defs): array {
+        $out = [];
+        foreach ($defs as $col => $type) {
+            foreach (['en', 'zh'] as $l) {
+                $out[$col . '_' . $l] = $type;
+            }
+        }
+        return $out;
+    };
+    $v = 'VARCHAR(500) NOT NULL DEFAULT \'\'';
+    $t = 'TEXT NULL';
+    return [
+        'news'      => $pub + $tr(['title' => $v, 'description' => $t]) + $tr(['body' => 'MEDIUMTEXT NULL']),
+        'speakers'  => $pub + $tr(['name' => $v, 'position' => $v, 'organization' => $v, 'topic' => $t, 'bio' => $t]),
+        'documents' => $pub + $tr(['title' => $v, 'description' => $t]),
+        'events'    => $pub + $tr(['title' => $v, 'venue' => $t, 'host' => $v, 'description' => $t]),
+    ];
+}
+
+/** เพิ่มคอลัมน์ที่ยังไม่มี (ปลอดภัยถ้าเรียกซ้ำ) แล้วบันทึกเวอร์ชันใน site_meta */
+function db_ensure_schema(): void
+{
+    foreach (db_extra_columns() as $table => $cols) {
+        $have = array_column(db_all("SHOW COLUMNS FROM `$table`"), 'Field');
+        foreach ($cols as $col => $type) {
+            if (!in_array($col, $have, true)) {
+                db_query("ALTER TABLE `$table` ADD COLUMN `$col` $type");
+            }
+        }
+    }
+    db_query("REPLACE INTO site_meta (k, v) VALUES ('schema_ver', ?)", [DB_SCHEMA_VERSION]);
+}
+
 /** เนื้อหาถูก import เข้า DB แล้วหรือยัง (seed.php ตั้ง flag นี้) */
 function db_content_ready(): bool
 {
@@ -88,7 +130,11 @@ function db_content_ready(): bool
         return $ready = false;
     }
     try {
-        return $ready = (db_value("SELECT v FROM site_meta WHERE k = 'content_seeded'") === '1');
+        $meta = array_column(db_all("SELECT k, v FROM site_meta WHERE k IN ('content_seeded', 'schema_ver')"), 'v', 'k');
+        if (($meta['content_seeded'] ?? '') === '1' && ($meta['schema_ver'] ?? '') !== DB_SCHEMA_VERSION) {
+            db_ensure_schema();
+        }
+        return $ready = (($meta['content_seeded'] ?? '') === '1');
     } catch (Throwable $e) {
         error_log('[expo] db_content_ready: ' . $e->getMessage());
         return $ready = false;

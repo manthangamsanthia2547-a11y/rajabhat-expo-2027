@@ -14,6 +14,8 @@ if (db() === null) {
     exit;
 }
 
+db_content_ready();   // เพิ่มคอลัมน์ใหม่ (สถานะ/3 ภาษา) อัตโนมัติถ้า DB ยังเป็นเวอร์ชันเก่า
+
 $action = is_string($_GET['a'] ?? null) ? $_GET['a'] : '';
 $isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 
@@ -131,6 +133,21 @@ if ($isPost) {
         a_redirect(['a' => 'list', 'e' => $key]);
     }
 
+    if ($action === 'toggle') {
+        $key = is_string($_GET['e'] ?? null) ? $_GET['e'] : '';
+        $ent = admin_entity($key);
+        if ($ent === null) {
+            a_redirect();
+        }
+        $id = (int) ($_GET['id'] ?? 0);
+        db_query(
+            "UPDATE {$ent['table']} SET published = 1 - published WHERE id = ?" . (isset($ent['type']) ? ' AND type = ?' : ''),
+            array_merge([$id], isset($ent['type']) ? [$ent['type']] : [])
+        );
+        $p = (int) ($_POST['p'] ?? 1);
+        a_redirect(array_filter(['a' => 'list', 'e' => $key, 'q' => clean_text($_POST['q'] ?? '', 100), 'p' => $p > 1 ? $p : null]));
+    }
+
     if ($action === 'delete_do') {
         $key = is_string($_GET['e'] ?? null) ? $_GET['e'] : '';
         $id = (int) ($_GET['id'] ?? 0);
@@ -240,7 +257,7 @@ if ($action === 'list') {
         . '<button class="btn navy" type="submit">' . ui_icon('search', 17) . 'ค้นหา</button></form>'
         . '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">#</th>';
     foreach ($ent['columns'] as $c) {
-        echo '<th' . (in_array($c[2], ['thumb', 'views', 'date', 'day'], true) ? ' class="c"' : '') . '>' . e($c[1]) . '</th>';
+        echo '<th' . (in_array($c[2], ['thumb', 'views', 'date', 'day', 'status'], true) ? ' class="c"' : '') . '>' . e($c[1]) . '</th>';
     }
     echo '<th class="c">จัดการ</th></tr></thead><tbody>';
     foreach ($rows as $i => $r) {
@@ -254,6 +271,12 @@ if ($action === 'list') {
                     break;
                 case 'views':
                     echo '<td class="c"><span class="pill">' . ui_icon('eye', 15) . number_format((int) $v) . '</span></td>';
+                    break;
+                case 'status':
+                    $on = ((int) $v === 1);
+                    echo '<td class="c"><form method="post" class="inl" action="' . e(a_url(['a' => 'toggle', 'e' => $key, 'id' => $r['id']])) . '">' . csrf_field()
+                        . '<input type="hidden" name="q" value="' . e($q) . '"><input type="hidden" name="p" value="' . $page . '">'
+                        . '<button class="status ' . ($on ? 'on' : 'off') . '" type="submit" title="' . ($on ? 'คลิกเพื่อซ่อน' : 'คลิกเพื่อแสดง') . '"><i></i>' . ($on ? 'แสดง' : 'ซ่อน') . '</button></form></td>';
                     break;
                 case 'date':
                     echo '<td class="c"><span class="date">' . ui_icon('cal-s', 15) . e(thai_date_short($v)) . '</span></td>';
@@ -302,38 +325,102 @@ if ($action === 'edit') {
         . ui_band('edit', ($id ? 'แก้ไข' : 'เพิ่ม') . $ent['singular'], ($id ? 'แก้ไขข้อมูล' : 'เพิ่มข้อมูลใหม่') . ' · ' . $ent['label'], $right)
         . '<form method="post" class="form" action="' . e(a_url(array_filter(['a' => 'save', 'e' => $key, 'id' => $id ?: null]))) . '">'
         . csrf_field();
-    $main = '';
-    $side = '';
+    $fieldMap = [];
     foreach ($ent['fields'] as $f) {
-        [$col, $label, $type, $max, $required] = $f;
-        $val = is_array($old) ? (string) ($old[$col] ?? '') : field_to_form($f, $row[$col] ?? '');
-        if ($type === 'number' && !is_array($old) && $id === 0 && in_array($col, ['views', 'day'], true)) {
-            $val = '0';
+        $fieldMap[$f[0]] = $f;
+    }
+    $i18n = $ent['i18n'] ?? [];
+    $i18nCols = [];
+    foreach ($i18n as $base) {
+        foreach (['', '_en', '_zh'] as $suf) {
+            $i18nCols[$base . $suf] = true;
         }
-        $wide = in_array($type, ['rich', 'textarea', 'links', 'lines'], true) || in_array($col, ['title', 'name'], true);
-        $h = '<div class="frow"><label for="f_' . e($col) . '">' . e($label) . ($required ? ' <b class="req">*</b>' : '') . '</label><div>';
+    }
+    $valOf = function (array $f) use ($old, $row, $id): string {
+        $col = $f[0];
+        if (is_array($old)) {
+            return (string) ($old[$col] ?? '');
+        }
+        $v = field_to_form($f, $row[$col] ?? '');
+        if ($f[2] === 'number' && $id === 0 && in_array($col, ['views', 'day'], true)) {
+            return '0';
+        }
+        return $v;
+    };
+    $render = function (array $f, bool $inTab) use ($valOf, $old, $row, $id): string {
+        [$col, $label, $type, $max, $required] = $f;
+        $val = $valOf($f);
+        $req = (bool) $required;
+        $name = $f[5] ?? $label;
+        $h = '<div class="frow"><label for="f_' . e($col) . '">' . e($name) . ($required ? ' <b class="req">*</b>' : '') . '</label><div>';
+        if ($type === 'switch') {
+            $on = is_array($old) ? (($old[$col] ?? '') === '1') : ($id === 0 ? true : ((int) ($row[$col] ?? 1) === 1));
+            return '<label class="switch"><input type="checkbox" name="' . e($col) . '" value="1"' . ($on ? ' checked' : '') . '>'
+                . '<span class="track"></span><span class="sw-on"><b>แสดงบนเว็บไซต์</b><small>ผู้เข้าชมเห็นรายการนี้</small></span>'
+                . '<span class="sw-off"><b>ซ่อนไว้</b><small>ไม่แสดงบนเว็บไซต์ (เป็นฉบับร่าง)</small></span></label>';
+        }
         if ($type === 'rich') {
-            $h .= ui_rich_editor($col, $val, (bool) $required);
+            $h .= ui_rich_editor($col, $val, $req);
         } elseif ($type === 'textarea' || $type === 'links' || $type === 'lines') {
             $lines = $type === 'textarea' ? ($max > 2000 ? 12 : 4) : 4;
-            $h .= '<textarea id="f_' . e($col) . '" name="' . e($col) . '" rows="' . $lines . '" maxlength="' . (int) $max . '"' . ($required ? ' required' : '') . '>' . e($val) . '</textarea>';
+            $h .= '<textarea id="f_' . e($col) . '" name="' . e($col) . '" rows="' . $lines . '" maxlength="' . (int) $max . '"' . ($req ? ' required' : '') . '>' . e($val) . '</textarea>';
         } elseif ($type === 'number') {
             $h .= '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" inputmode="numeric" pattern="-?[0-9]*">';
         } else {
-            $h .= '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" maxlength="' . (int) $max . '"' . ($required ? ' required' : '') . '>';
+            $h .= '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" maxlength="' . (int) $max . '"' . ($req ? ' required' : '') . '>';
         }
         if (($col === 'image' || $col === 'photo') && $val !== '' && admin_thumb_src($val) !== '') {
             $h .= '<img class="cover-prev" alt="" src="' . e(admin_thumb_src($val)) . '">';
         }
-        $h .= '</div></div>';
-        if ($wide) {
-            $main .= $h;
-        } else {
-            $side .= $h;
+        return $h . '</div></div>';
+    };
+
+    // ฟอร์มเรียงลงมา 3 ภาษา: ไทย (บังคับ) → English → 中文 (เว้นว่างได้ → ใช้ภาษาไทยแทน)
+    $tabs = '';
+    if ($i18n !== []) {
+        $langs = [
+            'th' => ['ภาษาไทย', 'TH', 'ภาษาหลัก · ต้องกรอก', 'req'],
+            'en' => ['English', 'EN', 'ไม่บังคับ · ถ้าเว้นว่าง เว็บไซต์จะแสดงเป็นภาษาไทย', ''],
+            'zh' => ['中文 (จีน)', '中', 'ไม่บังคับ · ถ้าเว้นว่าง เว็บไซต์จะแสดงเป็นภาษาไทย', ''],
+        ];
+        foreach ($langs as $lg => [$full, $badge, $hint, $cls]) {
+            $html = '';
+            foreach ($i18n as $base) {
+                $f = $fieldMap[$lg === 'th' ? $base : $base . '_' . $lg] ?? null;
+                if ($f !== null) {
+                    $html .= $render($f, true);
+                }
+            }
+            $tabs .= '<section class="lang-sec ' . $cls . ' ls-' . $lg . '"><header><b>' . $badge . '</b><h3>' . $full . '</h3><span>' . e($hint) . '</span></header>' . $html . '</section>';
         }
     }
-    echo '<div class="form-grid"><div class="form-main">' . $main . '</div>'
-        . ($side !== '' ? '<aside class="form-side"><h3>' . ui_icon('edit', 16) . 'ข้อมูลประกอบ</h3>' . $side . '</aside>' : '') . '</div>';
+
+    $main = $tabs;
+    $more = '';
+    $side = '';
+    $pub = '';
+    foreach ($ent['fields'] as $f) {
+        [$col, , $type] = $f;
+        if (isset($i18nCols[$col])) {
+            continue;
+        }
+        if ($type === 'switch') {
+            $pub .= $render($f, false);
+            continue;
+        }
+        if (in_array($type, ['rich', 'textarea', 'links', 'lines'], true)) {
+            $more .= $render($f, false);
+        } else {
+            $side .= $render($f, false);
+        }
+    }
+    if ($more !== '') {
+        $main .= '<div class="extra"><h3>ข้อมูลเพิ่มเติม</h3>' . $more . '</div>';
+    }
+    echo '<div class="form-grid"><div class="form-main">' . $main . '</div><aside class="form-side">'
+        . ($pub !== '' ? '<div class="side-card pub"><h3>' . ui_icon('eye', 16) . 'การเผยแพร่</h3>' . $pub . '</div>' : '')
+        . ($side !== '' ? '<div class="side-card"><h3>' . ui_icon('edit', 16) . 'ข้อมูลประกอบ</h3>' . $side . '</div>' : '')
+        . '</aside></div>';
     echo '<div class="actions"><button class="btn soft" type="reset">' . ui_icon('refresh', 17) . 'ล้างข้อมูล</button>'
         . '<span class="grow"></span><a class="btn ghost" href="' . e(a_url(['a' => 'list', 'e' => $key])) . '">ยกเลิก</a>'
         . '<button class="btn navy" type="submit">' . ui_icon('save', 17) . 'บันทึกข้อมูล</button></div></form></section>';

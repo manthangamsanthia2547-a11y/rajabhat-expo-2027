@@ -25,6 +25,7 @@ if ($pdo === null) {
 foreach (array_filter(array_map('trim', explode(';', (string) file_get_contents(__DIR__ . '/schema.sql')))) as $stmt) {
     $pdo->exec($stmt);
 }
+db_ensure_schema();   // คอลัมน์ published + เนื้อหา 3 ภาษา (en/zh)
 echo "สร้างตารางแล้ว\n";
 
 if (!$force && db_value("SELECT v FROM site_meta WHERE k = 'content_seeded'") === '1') {

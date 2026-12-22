@@ -17,8 +17,9 @@ const ADMIN_ENTITIES = [
         'manual_id' => true,
         'new_order' => 'top',
         'order_by'  => 'sort_order ASC, id DESC',
-        'columns'   => [['image', 'ภาพปก', 'thumb'], ['title', 'หัวข้อ', 'text'], ['category', 'หมวดหมู่', 'text'], ['views', 'เข้าชม', 'views'], ['updated_at', 'อัปเดต', 'date']],
+        'columns'   => [['image', 'ภาพปก', 'thumb'], ['title', 'หัวข้อ', 'text'], ['category', 'หมวดหมู่', 'text'], ['views', 'เข้าชม', 'views'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
         'preview'   => ['news', 'id'],
+        'i18n'      => ['title', 'description', 'body'],
         'fields'    => [
             ['title',       'หัวข้อข่าว',                 'text',     500, true],
             ['description', 'คำอธิบายสั้น',               'textarea', 1000, false],
@@ -42,8 +43,9 @@ const ADMIN_ENTITIES = [
         'table'     => 'speakers',
         'new_order' => 'bottom',
         'order_by'  => 'sort_order ASC, id ASC',
-        'columns'   => [['image', 'รูป', 'thumb'], ['name', 'ชื่อ', 'text'], ['organization', 'หน่วยงาน', 'text'], ['updated_at', 'อัปเดต', 'date']],
+        'columns'   => [['image', 'รูป', 'thumb'], ['name', 'ชื่อ', 'text'], ['organization', 'หน่วยงาน', 'text'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
         'preview'   => ['speakers', 'id'],
+        'i18n'      => ['name', 'position', 'organization', 'topic', 'bio'],
         'fields'    => [
             ['name',         'ชื่อ-สกุล',       'text',     255, true],
             ['position',     'ตำแหน่ง',          'text',     255, false],
@@ -63,8 +65,9 @@ const ADMIN_ENTITIES = [
         'table'     => 'documents',
         'new_order' => 'bottom',
         'order_by'  => 'sort_order ASC, id ASC',
-        'columns'   => [['title', 'หัวข้อ', 'text'], ['category', 'หมวดหมู่', 'text'], ['meta', 'ไฟล์', 'text'], ['updated_at', 'อัปเดต', 'date']],
+        'columns'   => [['title', 'หัวข้อ', 'text'], ['category', 'หมวดหมู่', 'text'], ['meta', 'ไฟล์', 'text'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
         'preview'   => ['documents', null],
+        'i18n'      => ['title', 'description'],
         'fields'    => [
             ['title',       'ชื่อเอกสาร',                'text',     600, true],
             ['description', 'คำอธิบาย',                  'textarea', 1000, false],
@@ -91,8 +94,9 @@ function admin_entity(string $key): ?array
             'new_order' => 'bottom',
             'order_by'  => 'sort_order ASC, id ASC',
             'search'    => 'title',
-            'columns'   => [['day', 'วัน', 'day'], ['time_text', 'เวลา', 'text'], ['title', 'หัวข้อ', 'text'], ['category', 'หมวดหมู่', 'text'], ['updated_at', 'อัปเดต', 'date']],
+            'columns'   => [['day', 'วัน', 'day'], ['time_text', 'เวลา', 'text'], ['title', 'หัวข้อ', 'text'], ['category', 'หมวดหมู่', 'text'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
             'preview'   => [null, null],
+            'i18n'      => ['title', 'venue', 'host', 'description'],
             'fields'    => [
                 ['day',         'วันที่จัดงาน (20, 21, 22 หรือ 0 = ทุกวัน)', 'number', 0, false],
                 ['time_text',   'เวลา (เช่น 09.00 – 10.00)', 'text',     60,  false],
@@ -105,5 +109,26 @@ function admin_entity(string $key): ?array
             ],
         ];
     }
+    return admin_expand_i18n($e);
+}
+
+/**
+ * เติมฟิลด์ภาษา en/zh ให้ทุกคอลัมน์ใน 'i18n' และฟิลด์สถานะเผยแพร่
+ * รูปแบบฟิลด์ที่เติม: [คอลัมน์, ป้ายกำกับ, ชนิด, ความยาวสูงสุด, จำเป็น, ป้ายกำกับฐาน, ภาษา]
+ */
+function admin_expand_i18n(array $e): array
+{
+    $base = $e['i18n'] ?? [];
+    $fields = [];
+    foreach ($e['fields'] as $f) {
+        $fields[] = $f;
+        if (in_array($f[0], $base, true)) {
+            foreach (['en' => 'English', 'zh' => '中文'] as $l => $name) {
+                $fields[] = [$f[0] . '_' . $l, $f[1] . ' (' . $name . ')', $f[2], $f[3], false, $f[1], $l];
+            }
+        }
+    }
+    $fields[] = ['published', 'สถานะการเผยแพร่', 'switch', 0, false];
+    $e['fields'] = $fields;
     return $e;
 }
