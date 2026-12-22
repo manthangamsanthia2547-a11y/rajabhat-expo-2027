@@ -593,7 +593,7 @@
   if (!hello) return;
   var th = document.documentElement.lang !== 'en';
   var lines = th
-    ? ['สวัสดีค่ะ 👋', 'ยินดีต้อนรับค่ะ ✨', 'มางาน Expo กันนะคะ!', 'ลงทะเบียนหรือยังคะ?']
+    ? ['สวัสดีครับ 👋', 'ยินดีต้อนรับครับ ✨', 'มางาน Expo กันนะครับ!', 'ลงทะเบียนหรือยังครับ?']
     : ['Hello! 👋', 'Welcome! ✨', 'See you at the Expo!', 'Registered yet?'];
   var i = 0;
   hello.textContent = lines[0];
