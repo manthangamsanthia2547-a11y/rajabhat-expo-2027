@@ -2234,73 +2234,68 @@ body {
 
 @media (hover: hover) {
   .card-soft-hover:hover {
-    transform: translateY(-5px);
-    border-color: rgba(83, 117, 197, 0.6);
+    transform: translateY(-3px);
+    border-color: rgba(19, 43, 99, 0.28);
     box-shadow:
-      0 22px 44px -18px rgba(19, 43, 99, 0.32),
-      0 6px 16px -6px rgba(47, 81, 159, 0.2),
-      0 0 0 4px rgba(172, 190, 231, 0.16);
+      0 14px 28px -14px rgba(15, 23, 42, 0.18),
+      0 4px 10px -4px rgba(15, 23, 42, 0.08);
   }
   .card-soft-hover:hover::before {
-    width: 72%;
+    width: 56%;
   }
   .card-soft-hover:hover .text-royal-ink {
     color: #132b63;
   }
   .card-soft-hover:hover .highlight-medallion {
-    border-color: #d2dcf2;
+    border-color: #d6ad68;
     box-shadow:
-      inset 0 0 0 2px rgba(172, 190, 231, 0.45),
-      0 14px 28px -8px rgba(19, 43, 99, 0.55),
-      0 0 0 6px rgba(172, 190, 231, 0.28);
+      inset 0 0 0 2px rgba(245, 223, 174, 0.32),
+      0 10px 20px -8px rgba(15, 23, 42, 0.35);
   }
   /* "View more" arrows nudge forward */
   .card-soft-hover:hover a:not(.media-zoom-frame) svg {
-    transform: translateX(4px);
+    transform: translateX(3px);
   }
 }
 
-/* --- 2. Images: soft purple veil on hover (news, speakers) --- */
+/* --- 2. Images: clean subtle zoom on hover (no bright/glowing veil) --- */
 @media (hover: hover) {
   .media-zoom-frame::after {
-    background: linear-gradient(160deg, rgba(7, 23, 61, 0.08) 0%, rgba(47, 81, 159, 0.14) 55%, rgba(172, 190, 231, 0.22) 100%);
+    display: none;
   }
   .card-soft-hover:hover .media-zoom-frame img,
   .media-zoom-frame:hover img {
-    transform: scale(1.06);
-    filter: saturate(1.06);
+    transform: scale(1.03);
+    filter: none;
   }
   .news-card:hover .media-zoom-frame::after {
-    opacity: 0.85;
+    opacity: 0;
   }
 }
 
 /* --- 3. News card details --- */
 .news-date-pill {
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 260ms ease, box-shadow 260ms ease;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
 }
 
 .news-card-footer {
-  transition: border-color 260ms ease;
+  transition: border-color 220ms ease;
 }
 
 @media (hover: hover) {
   .news-card:hover .news-date-pill {
-    transform: translateY(-2px);
-    background: rgba(19, 43, 99, 0.95);
-    border-color: rgba(172, 190, 231, 0.6);
-    box-shadow: 0 8px 18px -4px rgba(7, 23, 61, 0.45);
+    transform: translateY(-1px);
+    background: rgba(19, 43, 99, 0.94);
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.3);
   }
   .news-card:hover .news-card-footer {
-    border-top-color: rgba(83, 117, 197, 0.4);
+    border-top-color: rgba(19, 43, 99, 0.16);
   }
   .news-card:hover .news-arrow-circle,
   .news-arrow-circle:hover {
-    background: linear-gradient(135deg, #5375c5 0%, #2f519f 50%, #132b63 100%);
-    transform: translateX(4px) rotate(-8deg);
-    box-shadow:
-      0 8px 18px -4px rgba(19, 43, 99, 0.5),
-      0 0 0 4px rgba(172, 190, 231, 0.3);
+    background: linear-gradient(135deg, #2f519f 0%, #132b63 100%);
+    transform: translateX(3px);
+    box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.28);
   }
 }
 
