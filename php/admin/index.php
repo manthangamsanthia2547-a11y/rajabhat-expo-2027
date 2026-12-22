@@ -242,7 +242,7 @@ if ($action === 'list') {
     foreach ($ent['columns'] as $c) {
         echo '<th' . (in_array($c[2], ['thumb', 'views', 'date', 'day'], true) ? ' class="c"' : '') . '>' . e($c[1]) . '</th>';
     }
-    echo '<th class="c">Action</th></tr></thead><tbody>';
+    echo '<th class="c">จัดการ</th></tr></thead><tbody>';
     foreach ($rows as $i => $r) {
         echo '<tr><td class="c">' . ($offset + $i + 1) . '</td>';
         foreach ($ent['columns'] as [$col, , $kind]) {
@@ -302,25 +302,38 @@ if ($action === 'edit') {
         . ui_band('edit', ($id ? 'แก้ไข' : 'เพิ่ม') . $ent['singular'], ($id ? 'แก้ไขข้อมูล' : 'เพิ่มข้อมูลใหม่') . ' · ' . $ent['label'], $right)
         . '<form method="post" class="form" action="' . e(a_url(array_filter(['a' => 'save', 'e' => $key, 'id' => $id ?: null]))) . '">'
         . csrf_field();
+    $main = '';
+    $side = '';
     foreach ($ent['fields'] as $f) {
         [$col, $label, $type, $max, $required] = $f;
         $val = is_array($old) ? (string) ($old[$col] ?? '') : field_to_form($f, $row[$col] ?? '');
         if ($type === 'number' && !is_array($old) && $id === 0 && in_array($col, ['views', 'day'], true)) {
             $val = '0';
         }
-        echo '<div class="frow"><label for="f_' . e($col) . '">' . e($label) . ($required ? ' <b class="req">*</b>' : '') . '</label><div>';
+        $wide = in_array($type, ['rich', 'textarea', 'links', 'lines'], true) || in_array($col, ['title', 'name'], true);
+        $h = '<div class="frow"><label for="f_' . e($col) . '">' . e($label) . ($required ? ' <b class="req">*</b>' : '') . '</label><div>';
         if ($type === 'rich') {
-            echo ui_rich_editor($col, $val, (bool) $required);
+            $h .= ui_rich_editor($col, $val, (bool) $required);
         } elseif ($type === 'textarea' || $type === 'links' || $type === 'lines') {
             $lines = $type === 'textarea' ? ($max > 2000 ? 12 : 4) : 4;
-            echo '<textarea id="f_' . e($col) . '" name="' . e($col) . '" rows="' . $lines . '" maxlength="' . (int) $max . '"' . ($required ? ' required' : '') . '>' . e($val) . '</textarea>';
+            $h .= '<textarea id="f_' . e($col) . '" name="' . e($col) . '" rows="' . $lines . '" maxlength="' . (int) $max . '"' . ($required ? ' required' : '') . '>' . e($val) . '</textarea>';
         } elseif ($type === 'number') {
-            echo '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" inputmode="numeric" pattern="-?[0-9]*">';
+            $h .= '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" inputmode="numeric" pattern="-?[0-9]*">';
         } else {
-            echo '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" maxlength="' . (int) $max . '"' . ($required ? ' required' : '') . '>';
+            $h .= '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" maxlength="' . (int) $max . '"' . ($required ? ' required' : '') . '>';
         }
-        echo '</div></div>';
+        if (($col === 'image' || $col === 'photo') && $val !== '' && admin_thumb_src($val) !== '') {
+            $h .= '<img class="cover-prev" alt="" src="' . e(admin_thumb_src($val)) . '">';
+        }
+        $h .= '</div></div>';
+        if ($wide) {
+            $main .= $h;
+        } else {
+            $side .= $h;
+        }
     }
+    echo '<div class="form-grid"><div class="form-main">' . $main . '</div>'
+        . ($side !== '' ? '<aside class="form-side"><h3>' . ui_icon('edit', 16) . 'ข้อมูลประกอบ</h3>' . $side . '</aside>' : '') . '</div>';
     echo '<div class="actions"><button class="btn soft" type="reset">' . ui_icon('refresh', 17) . 'ล้างข้อมูล</button>'
         . '<span class="grow"></span><a class="btn ghost" href="' . e(a_url(['a' => 'list', 'e' => $key])) . '">ยกเลิก</a>'
         . '<button class="btn navy" type="submit">' . ui_icon('save', 17) . 'บันทึกข้อมูล</button></div></form></section>';
@@ -354,7 +367,7 @@ if ($action === 'users') {
     $admins = db_all('SELECT id, username, created_at FROM admins ORDER BY id');
     admin_layout_start('ผู้ดูแลระบบ', $user, 'users');
     echo '<section class="panel">' . ui_band('users', 'จัดการผู้ดูแลระบบ', 'เพิ่ม ลบ และเปลี่ยนรหัสผ่านของผู้ดูแล')
-        . '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">#</th><th>ชื่อผู้ใช้</th><th class="c">สร้างเมื่อ</th><th class="c">Action</th></tr></thead><tbody>';
+        . '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">#</th><th>ชื่อผู้ใช้</th><th class="c">สร้างเมื่อ</th><th class="c">จัดการ</th></tr></thead><tbody>';
     foreach ($admins as $i => $a) {
         $self = $a['username'] === $user;
         echo '<tr><td class="c">' . ($i + 1) . '</td><td>' . e($a['username']) . ($self ? ' <span class="pill">คุณ</span>' : '') . '</td>'
@@ -383,7 +396,7 @@ if ($action === 'messages') {
     $rows = db_all('SELECT id, name, email, subject, is_read, created_at FROM contact_messages ORDER BY id DESC LIMIT 300');
     admin_layout_start('ข้อความติดต่อ', $user, 'messages');
     echo '<section class="panel">' . ui_band('mail', 'ข้อความติดต่อ', 'ข้อความจากแบบฟอร์มติดต่อบนเว็บไซต์ (' . count($rows) . ' ข้อความ)')
-        . '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">วันที่</th><th>ชื่อ</th><th>อีเมล</th><th>หัวข้อ</th><th class="c">Action</th></tr></thead><tbody>';
+        . '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">วันที่</th><th>ชื่อ</th><th>อีเมล</th><th>หัวข้อ</th><th class="c">จัดการ</th></tr></thead><tbody>';
     foreach ($rows as $r) {
         echo '<tr class="' . ($r['is_read'] ? '' : 'unread') . '"><td class="c">' . e((string) $r['created_at']) . '</td><td>' . e($r['name']) . '</td><td>' . e($r['email'])
             . '</td><td>' . e(mb_strimwidth($r['subject'] ?: '(ไม่มีหัวข้อ)', 0, 60, '…', 'UTF-8')) . '</td><td class="c act"><a class="mini gold" href="'

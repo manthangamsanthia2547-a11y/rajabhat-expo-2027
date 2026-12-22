@@ -17,7 +17,7 @@ const ADMIN_ENTITIES = [
         'manual_id' => true,
         'new_order' => 'top',
         'order_by'  => 'sort_order ASC, id DESC',
-        'columns'   => [['image', 'Cover', 'thumb'], ['title', 'Title', 'text'], ['category', 'Type', 'text'], ['views', 'Views', 'views'], ['updated_at', 'Update', 'date']],
+        'columns'   => [['image', 'ภาพปก', 'thumb'], ['title', 'หัวข้อ', 'text'], ['category', 'หมวดหมู่', 'text'], ['views', 'เข้าชม', 'views'], ['updated_at', 'อัปเดต', 'date']],
         'preview'   => ['news', 'id'],
         'fields'    => [
             ['title',       'หัวข้อข่าว',                 'text',     500, true],
@@ -42,7 +42,7 @@ const ADMIN_ENTITIES = [
         'table'     => 'speakers',
         'new_order' => 'bottom',
         'order_by'  => 'sort_order ASC, id ASC',
-        'columns'   => [['image', 'Photo', 'thumb'], ['name', 'Name', 'text'], ['organization', 'Organization', 'text'], ['updated_at', 'Update', 'date']],
+        'columns'   => [['image', 'รูป', 'thumb'], ['name', 'ชื่อ', 'text'], ['organization', 'หน่วยงาน', 'text'], ['updated_at', 'อัปเดต', 'date']],
         'preview'   => ['speakers', 'id'],
         'fields'    => [
             ['name',         'ชื่อ-สกุล',       'text',     255, true],
@@ -63,7 +63,7 @@ const ADMIN_ENTITIES = [
         'table'     => 'documents',
         'new_order' => 'bottom',
         'order_by'  => 'sort_order ASC, id ASC',
-        'columns'   => [['title', 'Title', 'text'], ['category', 'Type', 'text'], ['meta', 'File', 'text'], ['updated_at', 'Update', 'date']],
+        'columns'   => [['title', 'หัวข้อ', 'text'], ['category', 'หมวดหมู่', 'text'], ['meta', 'ไฟล์', 'text'], ['updated_at', 'อัปเดต', 'date']],
         'preview'   => ['documents', null],
         'fields'    => [
             ['title',       'ชื่อเอกสาร',                'text',     600, true],
@@ -91,7 +91,7 @@ function admin_entity(string $key): ?array
             'new_order' => 'bottom',
             'order_by'  => 'sort_order ASC, id ASC',
             'search'    => 'title',
-            'columns'   => [['day', 'Day', 'day'], ['time_text', 'Time', 'text'], ['title', 'Title', 'text'], ['category', 'Type', 'text'], ['updated_at', 'Update', 'date']],
+            'columns'   => [['day', 'วัน', 'day'], ['time_text', 'เวลา', 'text'], ['title', 'หัวข้อ', 'text'], ['category', 'หมวดหมู่', 'text'], ['updated_at', 'อัปเดต', 'date']],
             'preview'   => [null, null],
             'fields'    => [
                 ['day',         'วันที่จัดงาน (20, 21, 22 หรือ 0 = ทุกวัน)', 'number', 0, false],

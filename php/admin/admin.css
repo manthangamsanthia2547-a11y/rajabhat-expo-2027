@@ -117,8 +117,9 @@ a.pg:hover{background:#e5edfb}
 
 /* ---------- ฟอร์ม ---------- */
 .form{padding:1.2rem 1.4rem}
-.frow{display:grid;grid-template-columns:230px 1fr;gap:.6rem 1rem;align-items:start;margin-bottom:.9rem}
-.frow>label{font-weight:700;padding-top:.55rem}
+.frow{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem;margin-bottom:1rem;min-width:0}
+.frow>label{font-weight:700;color:var(--navy)}
+.frow>div{min-width:0}
 .req{color:var(--red)}
 .actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line)}
 .grow{flex:1}
@@ -239,5 +240,13 @@ meter::-moz-meter-bar{background:var(--blue);border-radius:8px}
 .rte.rte-full .rte-bar{border-radius:0}
 .rte.rte-full .rte-area,.rte.rte-full .rte-source{flex:1;max-height:none;border-radius:0}
 body.rte-lock{overflow:hidden}
-.frow:has(.rte){grid-template-columns:230px 1fr}
-@media (max-width:900px){.frow:has(.rte){grid-template-columns:1fr}.rte-block{min-width:110px}}
+@media (max-width:900px){.rte-block{min-width:110px}}
+
+/* ---------- ฟอร์มสองคอลัมน์ ---------- */
+.form-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:1.4rem;align-items:start}
+.form-main,.form-side{min-width:0}
+.form-side{background:#f4f8ff;border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem .2rem;position:sticky;top:1rem}
+.form-side h3{display:flex;align-items:center;gap:.45rem;color:var(--navy);font-size:1rem;margin-bottom:.9rem;padding-bottom:.6rem;border-bottom:2px solid var(--gold)}
+.cover-prev{display:block;margin-top:.6rem;width:100%;max-height:170px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.form .actions{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 30%);padding-bottom:.8rem;z-index:5}
+@media (max-width:1100px){.form-grid{grid-template-columns:1fr}.form-side{position:static}}

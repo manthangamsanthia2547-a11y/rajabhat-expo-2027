@@ -205,7 +205,11 @@ function ui_line_chart(array $points): string
 function thai_date_short(string $mysqlDate): string
 {
     $ts = strtotime($mysqlDate);
-    return $ts ? date('d M Y', $ts) : '';
+    if (!$ts) {
+        return '';
+    }
+    $m = [1 => 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    return (int) date('j', $ts) . ' ' . $m[(int) date('n', $ts)] . ' ' . ((int) date('Y', $ts) + 543);
 }
 
 /** path รูป (จาก expo_data เป็น /media/... หรือ URL) → src ที่ใช้ได้จากโฟลเดอร์ admin/ */
