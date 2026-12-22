@@ -1,6 +1,16 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * True for links to the previous event's website (regionalresearchexpo14).
+ * The new site must not send visitors there, so pages hide these links.
+ */
+function is_legacy_url(string $url): bool
+{
+    $host = strtolower((string) parse_url(trim($url), PHP_URL_HOST));
+    return $host !== '' && str_contains($host, 'regionalresearchexpo14');
+}
+
 function matches_query(string $q, string ...$haystacks): bool
 {
     $q = trim($q);
@@ -83,9 +93,11 @@ function render_search_field(string $value = ''): string
 {
     return '<label class="text-royal-ink block min-w-0 flex-1 text-sm font-bold">'
         . '<span class="mb-1.5 block">' . e(t('ค้นหา', 'Search')) . '</span>'
-        . '<span class="relative block">'
-        . '<span class="text-lavender pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2">' . render_icon('search', 18) . '</span>'
-        . '<input type="search" name="q" value="' . e($value) . '" placeholder="' . e(t('พิมพ์คำค้นแล้วกด Enter…', 'Enter a keyword…')) . '" class="' . FIELD_CLASS . ' pl-11">'
+        . '<span class="search-field-wrap relative block">'
+        . '<span class="search-field-icon text-lavender pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2">' . render_icon('search', 18) . '</span>'
+        . '<input type="search" name="q" value="' . e($value) . '" placeholder="' . e(t('พิมพ์คำค้นแล้วกด Enter…', 'Enter a keyword…')) . '" class="' . FIELD_CLASS . ' search-field-input pl-11">'
+        . '<kbd class="search-kbd" aria-hidden="true" title="' . e(t('กด / เพื่อค้นหา', 'Press / to search')) . '">/</kbd>'
+        . '<button type="button" class="search-clear" aria-label="' . e(t('ล้างคำค้น', 'Clear search')) . '" tabindex="-1">&times;</button>'
         . '</span>'
         . '</label>';
 }
@@ -99,12 +111,19 @@ function render_select_field(array $options, string $selected = ''): string
     }
     return '<label class="block min-w-0 text-sm font-bold text-[#061b4d]">'
         . '<span class="mb-1.5 block">' . e(t('หมวดหมู่', 'Category')) . '</span>'
-        . '<select name="cat" onchange="this.form.submit()" class="' . FIELD_CLASS . ' sm:min-w-[190px]">' . $opts . '</select>'
+        . '<select name="cat" onchange="this.form.submit()" class="' . FIELD_CLASS . ' filter-select sm:min-w-[190px]">' . $opts . '</select>'
         . '</label>';
 }
 
-function render_empty_state(): string
+function render_empty_state(bool $noData = false): string
 {
+    if ($noData) {
+        return '<div role="status" class="' . PANEL_CLASS . ' coming-soon-state">'
+            . '<span class="highlight-medallion highlight-medallion-sm">' . render_icon('cal', 20) . '</span>'
+            . '<p class="coming-soon-title">' . e(t('ข้อมูลจะประกาศเร็ว ๆ นี้', 'Coming soon')) . '</p>'
+            . '<p class="coming-soon-desc">' . e(t('ทีมงานกำลังเตรียมข้อมูลของงาน Rajabhat Expo 2027 โปรดติดตามอีกครั้ง', 'We are preparing the Rajabhat Expo 2027 details. Please check back soon.')) . '</p>'
+            . '</div>';
+    }
     return '<p role="status" class="' . PANEL_CLASS . ' p-6 text-sm text-[#425175]">'
         . e(t('ไม่พบรายการที่ตรงกับคำค้นหา ลองปรับคำค้นหรือตัวกรองใหม่อีกครั้ง', 'No matching items found. Try adjusting your search or filter.'))
         . '</p>';
@@ -204,11 +223,14 @@ function render_stats_band(): string
 {
     $data = expo_data();
     $stats = $data['stats'] ?? [];
+    if (empty($stats)) {
+        return '';
+    }
     $bandItems = [
-        ['value' => $stats[0]['value'] ?? '4,611', 'th' => $stats[0]['label'] ?? 'ผู้ลงทะเบียนทั้งหมด', 'en' => 'Total registrations'],
-        ['value' => $stats[1]['value'] ?? '99',    'th' => $stats[1]['label'] ?? 'นำเสนองานวิจัย',     'en' => 'Research presenters'],
-        ['value' => $stats[2]['value'] ?? '4,512', 'th' => $stats[2]['label'] ?? 'ผู้เข้าร่วมงาน',       'en' => 'Attendees'],
-        ['value' => $stats[3]['value'] ?? '10',    'th' => $stats[3]['label'] ?? 'ผลงานที่อนุมัติแล้ว',  'en' => 'Approved submissions'],
+        ['value' => $stats[0]['value'] ?? '', 'th' => $stats[0]['label'] ?? 'ผู้ลงทะเบียนทั้งหมด', 'en' => 'Total registrations'],
+        ['value' => $stats[1]['value'] ?? '',    'th' => $stats[1]['label'] ?? 'นำเสนองานวิจัย',     'en' => 'Research presenters'],
+        ['value' => $stats[2]['value'] ?? '', 'th' => $stats[2]['label'] ?? 'ผู้เข้าร่วมงาน',       'en' => 'Attendees'],
+        ['value' => $stats[3]['value'] ?? '',    'th' => $stats[3]['label'] ?? 'ผลงานที่อนุมัติแล้ว',  'en' => 'Approved submissions'],
     ];
 
     $cards = '';
@@ -229,7 +251,6 @@ function render_stats_band(): string
         . render_btn(page_url('statistics'), t('ดูสถิติทั้งหมด', 'View full statistics'), 'light')
         . '</div>'
         . '<div class="stats-grid">' . $cards . '</div>'
-        . '<p class="text-pearl-soft mt-5 text-sm">' . e(t('ข้อมูลอ้างอิงจากสถิติบนเว็บไซต์ทางการ regionalresearchexpo14.nrru.ac.th', 'Reference statistics from regionalresearchexpo14.nrru.ac.th')) . '</p>'
         . '</div></section>';
 }
 

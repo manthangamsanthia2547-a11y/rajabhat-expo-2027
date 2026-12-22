@@ -1,0 +1,509 @@
+/* ==========================================================
+   Highlight cards — purple hover interaction
+   ========================================================== */
+.highlight-card {
+  background: linear-gradient(180deg, #eef0f4 0%, #ffffff 50%, #fffdf8 100%);
+  background-size: 100% 200%;
+  background-position: 0 100%;
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    background-position 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Purple top bar that grows from the centre */
+.highlight-card::before {
+  left: 50%;
+  right: auto;
+  width: 0;
+  height: 3px;
+  transform: translateX(-50%);
+  opacity: 1;
+  background: linear-gradient(90deg, transparent 0%, #5375c5 22%, #2f519f 50%, #5375c5 78%, transparent 100%);
+  transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.highlight-card h3,
+.highlight-card .highlight-en-label {
+  transition: color 260ms ease;
+}
+
+.highlight-card .highlight-diamond-rule span {
+  transition: background 260ms ease;
+}
+
+.highlight-card .highlight-diamond-rule path {
+  transition: stroke 260ms ease, fill 260ms ease;
+}
+
+.highlight-card::after {
+  transition: opacity 320ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .highlight-card:hover {
+    transform: translateY(-6px);
+    background-position: 0 0;
+    border-color: rgba(83, 117, 197, 0.6);
+    box-shadow:
+      0 24px 46px -18px rgba(19, 43, 99, 0.34),
+      0 6px 16px -6px rgba(47, 81, 159, 0.22),
+      0 0 0 4px rgba(172, 190, 231, 0.16);
+  }
+
+  .highlight-card:hover::before {
+    width: 72%;
+  }
+
+  .highlight-card:hover .highlight-medallion {
+    transform: translateY(-3px) scale(1.08);
+    border-color: #d2dcf2;
+    box-shadow:
+      inset 0 0 0 2px rgba(172, 190, 231, 0.45),
+      0 14px 28px -8px rgba(19, 43, 99, 0.55),
+      0 0 0 6px rgba(172, 190, 231, 0.28);
+  }
+
+  .highlight-card:hover h3 {
+    color: #132b63;
+  }
+
+  .highlight-card:hover .highlight-en-label {
+    color: #2f519f;
+  }
+
+  .highlight-card:hover .highlight-diamond-rule span {
+    background: linear-gradient(90deg, transparent 0%, rgba(83, 117, 197, 0.8) 50%, transparent 100%);
+  }
+
+  .highlight-card:hover .highlight-diamond-rule path {
+    stroke: #5375c5;
+    fill: #f2f4f7;
+  }
+
+  .highlight-card:hover::after {
+    opacity: 0.65;
+    transform: rotate(45deg) scale(1.15);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z' stroke='%235375c5' stroke-width='1.3'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%235375c5'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .highlight-card,
+  .highlight-card::before,
+  .highlight-card::after,
+  .highlight-card .highlight-medallion {
+    transition: none;
+  }
+  .highlight-card:hover,
+  .highlight-card:hover .highlight-medallion,
+  .highlight-card:hover::after {
+    transform: none;
+  }
+}
+
+/* ==========================================================
+   Site-wide purple hover interactions
+   (news, registration, events, speakers, documents, stats, forms)
+   ========================================================== */
+
+/* --- 1. All hoverable cards: purple border, glow and top bar --- */
+.card-soft-hover::before {
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, #5375c5 22%, #2f519f 50%, #5375c5 78%, transparent 100%);
+}
+
+.card-soft-hover .text-royal-ink,
+.card-soft-hover .text-imperial {
+  transition: color 260ms ease;
+}
+
+.card-soft-hover a svg {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .card-soft-hover:hover {
+    transform: translateY(-5px);
+    border-color: rgba(83, 117, 197, 0.6);
+    box-shadow:
+      0 22px 44px -18px rgba(19, 43, 99, 0.32),
+      0 6px 16px -6px rgba(47, 81, 159, 0.2),
+      0 0 0 4px rgba(172, 190, 231, 0.16);
+  }
+  .card-soft-hover:hover::before {
+    width: 72%;
+  }
+  .card-soft-hover:hover .text-royal-ink {
+    color: #132b63;
+  }
+  .card-soft-hover:hover .highlight-medallion {
+    border-color: #d2dcf2;
+    box-shadow:
+      inset 0 0 0 2px rgba(172, 190, 231, 0.45),
+      0 14px 28px -8px rgba(19, 43, 99, 0.55),
+      0 0 0 6px rgba(172, 190, 231, 0.28);
+  }
+  /* "View more" arrows nudge forward */
+  .card-soft-hover:hover a:not(.media-zoom-frame) svg {
+    transform: translateX(4px);
+  }
+}
+
+/* --- 2. Images: soft purple veil on hover (news, speakers) --- */
+@media (hover: hover) {
+  .media-zoom-frame::after {
+    background: linear-gradient(160deg, rgba(7, 23, 61, 0.08) 0%, rgba(47, 81, 159, 0.14) 55%, rgba(172, 190, 231, 0.22) 100%);
+  }
+  .card-soft-hover:hover .media-zoom-frame img,
+  .media-zoom-frame:hover img {
+    transform: scale(1.06);
+    filter: saturate(1.06);
+  }
+  .news-card:hover .media-zoom-frame::after {
+    opacity: 0.85;
+  }
+}
+
+/* --- 3. News card details --- */
+.news-date-pill {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 260ms ease, box-shadow 260ms ease;
+}
+
+.news-card-footer {
+  transition: border-color 260ms ease;
+}
+
+@media (hover: hover) {
+  .news-card:hover .news-date-pill {
+    transform: translateY(-2px);
+    background: rgba(19, 43, 99, 0.95);
+    border-color: rgba(172, 190, 231, 0.6);
+    box-shadow: 0 8px 18px -4px rgba(7, 23, 61, 0.45);
+  }
+  .news-card:hover .news-card-footer {
+    border-top-color: rgba(83, 117, 197, 0.4);
+  }
+  .news-card:hover .news-arrow-circle,
+  .news-arrow-circle:hover {
+    background: linear-gradient(135deg, #5375c5 0%, #2f519f 50%, #132b63 100%);
+    transform: translateX(4px) rotate(-8deg);
+    box-shadow:
+      0 8px 18px -4px rgba(19, 43, 99, 0.5),
+      0 0 0 4px rgba(172, 190, 231, 0.3);
+  }
+}
+
+/* --- 4. Event cards & timeline (calm: wide cards) --- */
+.event-card-time {
+  transition: color 260ms ease, background-color 260ms ease, border-color 260ms ease;
+}
+
+/* Wide event cards: no top bar, gentle lift, no outer ring */
+.event-card-timeline.card-soft-hover::before,
+.event-card-exhibition.card-soft-hover::before {
+  display: none;
+}
+
+@media (hover: hover) {
+  .event-card-timeline.card-soft-hover:hover,
+  .event-card-exhibition.card-soft-hover:hover {
+    transform: translateY(-2px);
+    border-color: rgba(83, 117, 197, 0.45);
+    box-shadow:
+      0 14px 30px -16px rgba(19, 43, 99, 0.22),
+      0 3px 10px -4px rgba(47, 81, 159, 0.12);
+  }
+  .card-soft-hover:hover .event-card-time {
+    color: #2f519f;
+  }
+  .timeline-item:hover .timeline-dot {
+    background: #ffffff;
+    border-color: #5375c5;
+    box-shadow: 0 0 0 4px rgba(172, 190, 231, 0.28);
+  }
+}
+
+@media (hover: hover) and (min-width: 640px) {
+  .event-card-timeline.card-soft-hover:hover .event-card-time,
+  .event-card-exhibition.card-soft-hover:hover .event-card-time {
+    background: linear-gradient(180deg, rgba(238, 240, 244, 0.9) 0%, rgba(238, 240, 244, 0.45) 100%);
+    border-right-color: rgba(83, 117, 197, 0.3);
+  }
+}
+
+/* --- 5. Document & content lists: row highlight with purple side bar --- */
+.divide-gold-soft > li,
+.divide-gold-soft > article {
+  position: relative;
+  transition: background-color 260ms ease;
+}
+
+.divide-gold-soft > li::before,
+.divide-gold-soft > article::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 3px;
+  border-radius: 0 9999px 9999px 0;
+  background: linear-gradient(180deg, #5375c5 0%, #2f519f 100%);
+  transform: scaleY(0);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.divide-gold-soft .highlight-medallion,
+.divide-gold-soft .text-gold-champagne {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), color 260ms ease, box-shadow 280ms ease;
+}
+
+@media (hover: hover) {
+  .divide-gold-soft > li:hover,
+  .divide-gold-soft > article:hover {
+    background-color: rgba(172, 190, 231, 0.12);
+  }
+  .divide-gold-soft > li:hover::before,
+  .divide-gold-soft > article:hover::before {
+    transform: scaleY(1);
+  }
+  .divide-gold-soft > li:hover .highlight-medallion {
+    transform: scale(1.08) rotate(-6deg);
+    box-shadow:
+      0 10px 22px -8px rgba(19, 43, 99, 0.5),
+      0 0 0 5px rgba(172, 190, 231, 0.3);
+  }
+  .divide-gold-soft > article:hover .text-gold-champagne {
+    color: #2f519f;
+    transform: scale(1.12);
+  }
+  .divide-gold-soft > li:hover .text-royal-ink,
+  .divide-gold-soft > article:hover .text-royal-ink {
+    color: #132b63;
+  }
+}
+
+/* --- 6. Stat number panels (statistics & about pages) --- */
+.stats-grid > .card-soft {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms ease,
+    border-color 260ms ease;
+}
+
+.stats-grid > .card-soft::after {
+  content: '';
+  position: absolute;
+  right: -30px;
+  top: -30px;
+  width: 110px;
+  height: 110px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(172, 190, 231, 0.45) 0%, transparent 70%);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 360ms ease, transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.stats-grid > .card-soft .font-display {
+  transition: color 260ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: left center;
+}
+
+@media (hover: hover) {
+  .stats-grid > .card-soft:hover {
+    transform: translateY(-4px);
+    border-color: rgba(83, 117, 197, 0.55);
+    box-shadow:
+      0 18px 36px -16px rgba(19, 43, 99, 0.3),
+      0 0 0 4px rgba(172, 190, 231, 0.14);
+  }
+  .stats-grid > .card-soft:hover::after {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .stats-grid > .card-soft:hover .font-display {
+    color: #132b63;
+    transform: scale(1.06);
+  }
+}
+
+/* --- 7. Chart panels & single detail cards: gentle purple border on hover --- */
+.stats-charts-grid > .card-soft,
+.speaker-detail-card,
+.service-card {
+  transition: box-shadow 300ms ease, border-color 260ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .stats-charts-grid > .card-soft:hover,
+  .speaker-detail-card:hover,
+  .service-card:hover {
+    border-color: rgba(83, 117, 197, 0.5);
+    box-shadow:
+      0 20px 40px -18px rgba(19, 43, 99, 0.26),
+      0 0 0 4px rgba(172, 190, 231, 0.12);
+  }
+  .service-card:hover {
+    transform: translateY(-3px);
+  }
+  .service-card:hover .highlight-medallion {
+    transform: translateY(-2px) scale(1.06);
+    box-shadow:
+      inset 0 0 0 2px rgba(172, 190, 231, 0.45),
+      0 14px 28px -8px rgba(19, 43, 99, 0.55),
+      0 0 0 6px rgba(172, 190, 231, 0.28);
+  }
+}
+
+/* --- 8. Search / filter forms: purple focus ring --- */
+.filter-form-card {
+  transition: box-shadow 260ms ease, border-color 260ms ease;
+}
+
+.filter-form-card:focus-within {
+  border-color: rgba(83, 117, 197, 0.55);
+  box-shadow:
+    0 14px 30px -16px rgba(19, 43, 99, 0.24),
+    0 0 0 4px rgba(172, 190, 231, 0.22);
+}
+
+/* --- Reduced motion --- */
+@media (prefers-reduced-motion: reduce) {
+  .card-soft-hover:hover,
+  .card-soft-hover:hover a svg,
+  .news-card:hover .news-date-pill,
+  .news-card:hover .news-arrow-circle,
+  .divide-gold-soft > li:hover .highlight-medallion,
+  .divide-gold-soft > article:hover .text-gold-champagne,
+  .stats-grid > .card-soft:hover,
+  .stats-grid > .card-soft:hover .font-display,
+  .service-card:hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================
+   Registration cards — full purple hover (matches highlight cards)
+   ========================================================== */
+.reg-grid > .card-soft-hover {
+  background: linear-gradient(180deg, #eef0f4 0%, #ffffff 50%, #fffdf8 100%);
+  background-size: 100% 200%;
+  background-position: 0 100%;
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    background-position 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* keep the top accent bar inside the rounded corners (also while tilting) */
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.reg-grid > .card-soft-hover::before {
+  border-radius: 0 0 9999px 9999px;
+}
+
+.reg-grid > .card-soft-hover .highlight-medallion {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease, border-color 260ms ease;
+}
+
+.reg-grid .highlight-diamond-rule span {
+  transition: background 260ms ease;
+}
+
+.reg-grid .highlight-diamond-rule path {
+  transition: stroke 260ms ease, fill 260ms ease;
+}
+
+.reg-grid .highlight-desc {
+  transition: color 260ms ease;
+}
+
+.reg-grid .badge-open,
+.reg-grid .badge-closed {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+}
+
+@media (hover: hover) {
+  .reg-grid > .card-soft-hover:hover {
+    background-position: 0 0;
+  }
+  .reg-grid > .card-soft-hover:hover .highlight-medallion {
+    transform: translateY(-3px) scale(1.08);
+  }
+  .reg-grid > .card-soft-hover:hover .highlight-diamond-rule span {
+    background: linear-gradient(90deg, transparent 0%, rgba(83, 117, 197, 0.8) 50%, transparent 100%);
+  }
+  .reg-grid > .card-soft-hover:hover .highlight-diamond-rule path {
+    stroke: #5375c5;
+    fill: #f2f4f7;
+  }
+  .reg-grid > .card-soft-hover:hover .highlight-desc {
+    color: #142651;
+  }
+  .reg-grid > .card-soft-hover:hover .badge-open,
+  .reg-grid > .card-soft-hover:hover .badge-closed {
+    transform: translateY(-1px);
+  }
+  /* Register button inside the card turns purple */
+  .reg-grid > .card-soft-hover:hover .btn-outline {
+    background: linear-gradient(135deg, #5375c5 0%, #2f519f 50%, #132b63 100%);
+    border-color: rgba(172, 190, 231, 0.6);
+    color: #ffffff;
+    box-shadow:
+      0 12px 24px -8px rgba(19, 43, 99, 0.5),
+      0 0 0 4px rgba(172, 190, 231, 0.2);
+  }
+}
+
+/* Outline buttons everywhere: purple hover instead of green */
+.btn-outline:hover {
+  background: linear-gradient(180deg, #ffffff 0%, rgba(172, 190, 231, 0.22) 100%);
+  border-color: #5375c5;
+  color: #132b63;
+  box-shadow:
+    0 10px 22px -6px rgba(19, 43, 99, 0.16),
+    0 0 0 3px rgba(172, 190, 231, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reg-grid > .card-soft-hover:hover .highlight-medallion,
+  .reg-grid > .card-soft-hover:hover .badge-open,
+  .reg-grid > .card-soft-hover:hover .badge-closed {
+    transform: none;
+  }
+}
+
+/* Header brand: Rajabhat University seal + Rajabhat Expo 2027 logo */
+.header-logo-seal {
+  display: block;
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+}
+
+.header-logo-divider {
+  display: block;
+  width: 1px;
+  height: 28px;
+  background: rgba(47, 81, 159, 0.22);
+}
+
+.header-logo-expo {
+  display: block;
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 480px) {
+  .header-logo-seal { height: 34px; }
+  .header-logo-divider { height: 24px; }
+  .header-logo-expo { height: 32px; }
+}
+

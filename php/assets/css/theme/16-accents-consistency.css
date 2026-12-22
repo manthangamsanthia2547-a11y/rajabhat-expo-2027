@@ -1,0 +1,191 @@
+/* Subtle Navy (#0B2A6F) × Expo Gold (#C68808 / #d9b067) Color Accents (Layout Untouched) */
+.highlights-section h2,
+.news-title,
+.text-royal-ink {
+  color: #0b2a6f;
+}
+
+.kicker-gold,
+.highlight-en-label {
+  color: #c68808;
+}
+
+.highlight-medallion {
+  background: linear-gradient(135deg, #1e5bb0 0%, #0b2a6f 100%);
+  color: #ffffff;
+  border-color: #d9b067;
+}
+
+.title-gold-underline .thai-divider-line,
+.thai-divider-line {
+  background: linear-gradient(90deg, transparent 0%, #2e74c8 35%, #d9b067 65%, transparent 100%);
+}
+
+/* Remove 4-pointed star lattice background ONLY on Stats Band (keep Page Header cover images intact) */
+.bg-royal-band.thai-lattice-royal:not(.page-header-banner) {
+  background-image: var(--grad-royal);
+  background-size: 100% 100%;
+}
+
+/* Translucent Frosted Glass Style for Hero Secondary Button ("เกี่ยวกับงาน") */
+.hero-cta-overlay .btn-white,
+.hero-cta-overlay .btn-soft.btn-white {
+  background: rgba(255, 255, 255, 0.34) !important;
+  color: #0b2a6f !important;
+  border: 1.5px solid rgba(148, 163, 184, 0.75) !important;
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow:
+    0 8px 22px -6px rgba(11, 42, 111, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+.hero-cta-overlay .btn-white:hover,
+.hero-cta-overlay .btn-soft.btn-white:hover {
+  background: rgba(255, 255, 255, 0.56) !important;
+  border-color: rgba(100, 116, 139, 0.92) !important;
+}
+
+/* Hero banner: horizontal slide transition (next → enters from right, prev → from left) */
+.hero-carousel .hero-slide{opacity:1;visibility:hidden;transform:translateX(100%);transition:none}
+.hero-carousel[data-dir="prev"] .hero-slide{transform:translateX(-100%)}
+.hero-carousel .hero-slide.is-active{visibility:visible;transform:translateX(0);transition:transform 750ms cubic-bezier(.65,0,.35,1);z-index:2}
+.hero-carousel .hero-slide.is-leaving{visibility:visible;transform:translateX(-100%);transition:transform 750ms cubic-bezier(.65,0,.35,1);z-index:1}
+.hero-carousel[data-dir="prev"] .hero-slide.is-leaving{transform:translateX(100%)}
+@media (prefers-reduced-motion:reduce){.hero-carousel .hero-slide,.hero-carousel .hero-slide.is-leaving{transition:none!important}}
+
+/* ==========================================================================
+   Inner pages ↔ Home consistency
+   1) Bright sky header like the home hero banner (navy title, gold accents)
+   2) Same cream silk surface as the home sections
+   3) Home-style section titles with the gold diamond underline
+   4) Entrance + reveal motion (JS adds .is-in / .reveal-item)
+   Triple class = beats every earlier per-page header rule.
+   ========================================================================== */
+.page-header-banner.page-header-banner.page-header-banner{
+  color:#13307f;
+  background-color:#eef4ff;
+  background-image:
+    linear-gradient(90deg,rgba(247,250,255,.97) 0%,rgba(240,246,255,.9) 30%,rgba(232,241,255,.5) 46%,rgba(232,241,255,0) 62%),
+    var(--page-cover, none);
+  border-bottom:0;
+}
+.page-header-banner.page-header-banner.page-header-banner::before{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:3px;z-index:6;
+  background:linear-gradient(90deg,transparent,#c9a159 18%,#dcb46c 50%,#c9a159 82%,transparent);
+}
+@media (max-width:767px){
+  .page-header-banner.page-header-banner.page-header-banner{
+    background-image:linear-gradient(180deg,rgba(247,250,255,.92) 0%,rgba(236,243,255,.8) 100%),var(--page-cover, none);
+  }
+}
+.page-header-banner.page-header-banner .page-header-content h1{color:#13307f;text-shadow:0 2px 14px rgba(255,255,255,.7)}
+.page-header-banner.page-header-banner .page-header-content p{color:#33456e;text-shadow:none}
+.page-header-banner.page-header-banner .page-header-content .text-gold-soft{color:#b8860b}
+.page-header-banner.page-header-banner .page-header-content .text-white{color:#0f2557}
+.page-header-banner.page-header-banner .page-header-content .footer-link{color:#1e4fb8}
+.page-header-banner.page-header-banner .page-header-content .footer-link:hover{color:#0c6028}
+.page-header-banner.page-header-banner .thai-corner{opacity:.4}
+
+/* 2) cream silk surface = home sections */
+.inner-page-surface{
+  background:
+    radial-gradient(ellipse 52% 44% at 14% 16%,rgba(172,190,231,.22) 0%,transparent 64%),
+    radial-gradient(ellipse 48% 42% at 88% 84%,rgba(12,96,40,.12) 0%,transparent 64%),
+    linear-gradient(180deg,#f7f6ee 0%,#f2f0e4 100%);
+}
+.inner-page-surface .thai-corner{opacity:.34;width:112px;height:112px}
+
+/* 3) section titles like the home "กิจกรรมภายในงาน" heading */
+.reg-section-title,.event-day-heading{color:#0e348d}
+.reg-section-title::after,.reg-steps-title::after{
+  content:"";display:block;width:72px;height:3px;margin-top:.55rem;border-radius:3px;
+  background:linear-gradient(90deg,#d6ad68 0%,#dcb46c 45%,rgba(214,173,104,0) 100%);
+}
+
+/* 4) header entrance on load (pure CSS, no flash) */
+@keyframes page-head-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.page-header-content > *{animation:page-head-in .7s cubic-bezier(.22,1,.36,1) both}
+.page-header-content > *:nth-child(2){animation-delay:.08s}
+.page-header-content > *:nth-child(3){animation-delay:.16s}
+.page-header-content > *:nth-child(4){animation-delay:.24s}
+@media (prefers-reduced-motion:reduce){.page-header-content > *{animation:none}}
+
+/* Register facts strip — icon badge + gold top accent + hover lift */
+.reg-facts{gap:1rem}
+.reg-fact{
+  position:relative;overflow:hidden;flex-direction:row;align-items:center;text-align:left;gap:.9rem;
+  padding:1.15rem 1.2rem;border-radius:20px;
+  background:linear-gradient(160deg,#ffffff 0%,#f6f9ff 100%);
+  border:1px solid rgba(172,190,231,.5);
+  box-shadow:0 14px 30px -22px rgba(7,23,61,.5);
+  transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s ease,border-color .3s ease;
+}
+.reg-fact::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#d6ad68,#dcb46c 50%,#d6ad68)}
+.reg-fact::after{content:"";position:absolute;right:-30px;bottom:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(47,111,224,.10),transparent 70%);pointer-events:none}
+.reg-fact:hover{transform:translateY(-4px);border-color:rgba(214,173,104,.75);box-shadow:0 22px 36px -22px rgba(7,23,61,.55)}
+.reg-fact-icon{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:16px;color:#0a1f5c;
+  background:linear-gradient(145deg,#f4e3bd 0%,#dcb46c 55%,#d6a63a 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 16px -8px rgba(168,116,18,.7);
+  transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.reg-fact:hover .reg-fact-icon{transform:rotate(-8deg) scale(1.08)}
+.reg-fact-text{display:flex;flex-direction:column;gap:.1rem;min-width:0}
+.reg-fact-value{font-size:clamp(1.55rem,2.6vw,2rem);font-weight:800;line-height:1.1;
+  background:linear-gradient(135deg,#0a1f5c 0%,#1e4fb8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.reg-fact-label{font-size:.85rem;line-height:1.35;color:#3d5288}
+@media (max-width:520px){
+  .reg-fact{flex-direction:column;align-items:flex-start;gap:.6rem;padding:1rem}
+  .reg-fact-icon{width:42px;height:42px;border-radius:13px}
+}
+@media (prefers-reduced-motion:reduce){.reg-fact,.reg-fact-icon{transition:none}.reg-fact:hover,.reg-fact:hover .reg-fact-icon{transform:none}}
+
+/* Header — clear glass ("ใสๆ"): transparent bar, frosted see-through pill */
+.header-bar,.header-bar.is-scrolled{background:transparent;border-bottom:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.header-bar .nav-pill-shell.border-gradient-gold{
+  background:linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.34) 50%,rgba(235,243,255,.42) 100%);
+  border:1px solid rgba(255,255,255,.75);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  box-shadow:
+    0 0 0 1px rgba(214,173,104,.28),
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -1px 0 rgba(156,199,255,.25),
+    0 12px 32px -14px rgba(6,27,77,.25);
+  transition:background .3s ease,box-shadow .3s ease;
+}
+.header-bar.is-scrolled .nav-pill-shell.border-gradient-gold{
+  background:linear-gradient(135deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.5) 50%,rgba(235,243,255,.55) 100%);
+  box-shadow:0 0 0 1px rgba(214,173,104,.32),inset 0 1px 0 rgba(255,255,255,.95),0 16px 36px -14px rgba(6,27,77,.32);
+}
+.header-bar .lang-switch-shell{background:rgba(255,255,255,.4);border-color:rgba(214,173,104,.35)}
+.header-bar .nav-link-item:hover{background-color:rgba(255,255,255,.55)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .header-bar .nav-pill-shell.border-gradient-gold{background:rgba(255,255,255,.94)}
+}
+
+/* Register facts — navy blue cards */
+.reg-fact{
+  background:linear-gradient(150deg,#0a1f5c 0%,#163f9e 60%,#1e4fb8 100%);
+  border-color:rgba(156,199,255,.28);
+  box-shadow:0 18px 34px -20px rgba(7,23,61,.7);
+}
+.reg-fact::after{background:radial-gradient(circle,rgba(156,199,255,.22),transparent 70%)}
+.reg-fact:hover{border-color:rgba(220, 180, 108,.7);box-shadow:0 24px 40px -20px rgba(7,23,61,.75)}
+.reg-fact-value{background:linear-gradient(135deg,#ffffff 0%,#ecd29c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.reg-fact-label{color:rgba(225,236,255,.88)}
+
+/* Register facts — white cards, blue icon badges */
+.reg-fact{
+  background:linear-gradient(160deg,#ffffff 0%,#f6f9ff 100%);
+  border-color:rgba(172,190,231,.5);
+  box-shadow:0 14px 30px -22px rgba(7,23,61,.5);
+}
+.reg-fact::after{background:radial-gradient(circle,rgba(47,111,224,.10),transparent 70%)}
+.reg-fact:hover{border-color:rgba(214,173,104,.75);box-shadow:0 22px 36px -22px rgba(7,23,61,.55)}
+.reg-fact-icon{
+  color:#ecd29c;
+  background:linear-gradient(145deg,#2a5fd0 0%,#163f9e 55%,#0a1f5c 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 16px -8px rgba(10,31,92,.7);
+}
+.reg-fact-value{background:linear-gradient(135deg,#0a1f5c 0%,#1e4fb8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.reg-fact-label{color:#3d5288}
+

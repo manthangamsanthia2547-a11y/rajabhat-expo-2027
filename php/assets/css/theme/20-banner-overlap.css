@@ -1,0 +1,37 @@
+/* ==========================================================
+   Inner pages with a search/filter dock (schedule, exhibition, conference,
+   news, documents, speakers): the dock floats up over the bottom edge of the
+   header banner — same idea as the statistics page. Other pages are unchanged.
+   ========================================================== */
+
+/* the content area may spill upward over the banner */
+.inner-page-surface:has(> .relative > .thai-divider + .inner-control-dock) {
+  overflow: visible;
+  clip-path: inset(-12rem 0 0 0); /* keep clipping sides/bottom, allow the overlap upward */
+  z-index: 10;                    /* above the banner and its bottom wave strip */
+}
+.inner-page-surface > .relative > .thai-divider:has(+ .inner-control-dock) { display: none; }
+
+/* the dock */
+.inner-page-surface > .relative > .thai-divider + .inner-control-dock {
+  position: relative;
+  z-index: 30;
+  margin-top: -4.75rem;
+  box-shadow:
+    0 26px 50px -24px rgba(7, 23, 61, 0.42),
+    0 4px 14px -4px rgba(214, 173, 104, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+@media (min-width: 1024px) {
+  .inner-page-surface > .relative > .thai-divider + .inner-control-dock { margin-top: -6.5rem; }
+}
+
+/* room under the banner title so the dock never covers it */
+.page-header-banner:has(+ .inner-page-surface > .relative > .thai-divider + .inner-control-dock) > .page-header-content {
+  padding-bottom: 4rem;
+}
+@media (min-width: 1024px) {
+  .page-header-banner:has(+ .inner-page-surface > .relative > .thai-divider + .inner-control-dock) > .page-header-content {
+    padding-bottom: 5.25rem;
+  }
+}

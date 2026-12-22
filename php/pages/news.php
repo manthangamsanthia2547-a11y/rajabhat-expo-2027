@@ -28,7 +28,7 @@ if ($newsId !== '') {
             <div class="highlight-desc mt-5 whitespace-pre-line [overflow-wrap:anywhere]">
               <?= render_rich_body((string) ($current['body'] ?? '')) ?>
             </div>
-            <?php foreach ($current['links'] ?? [] as $lnk): ?>
+            <?php foreach ($current['links'] ?? [] as $lnk): if (is_legacy_url((string) ($lnk['url'] ?? ''))) { continue; } ?>
               <a href="<?= e($lnk['url'] ?? '#') ?>" target="_blank" rel="noopener" class="text-imperial mt-3 block break-all text-sm font-semibold underline">
                 <?= e(($lnk['label'] ?? '') !== '' ? $lnk['label'] : ($lnk['url'] ?? '')) ?>
               </a>
@@ -38,9 +38,6 @@ if ($newsId !== '') {
             <?php endforeach; ?>
             <div class="mt-7 flex flex-wrap gap-3">
               <?= render_btn(page_url('news'), t('กลับหน้าข่าวสาร', 'Back to news'), 'outline', 'left') ?>
-              <?php if (!empty($current['url'])): ?>
-                <?= render_btn($current['url'], t('ข่าวบนเว็บไซต์ทางการ', 'Official article'), 'primary', 'external') ?>
-              <?php endif; ?>
             </div>
           </div>
         </article>
@@ -60,22 +57,25 @@ $slice = $paged['items'];
 
 echo render_page_start('news', t('ติดตามข่าวสาร ประกาศ และความเคลื่อนไหวจากงานมหกรรม', 'Official announcements and event updates.'));
 ?>
-<form method="get" action="index.php" class="<?= PANEL_CLASS ?> filter-form-card flex flex-col gap-4 sm:flex-row">
-  <input type="hidden" name="page" value="news">
-  <?php if ($isEn): ?><input type="hidden" name="lang" value="en"><?php endif; ?>
-  <?= render_search_field($q) ?>
-  <?= render_select_field($allCats, $cat) ?>
-</form>
+<div class="inner-control-dock">
+  <div class="dock-header-row">
+    <p class="text-royal-ink text-sm font-bold"><?= e(t('ข่าวสารและประกาศของงาน Rajabhat Expo 2027', 'Rajabhat Expo 2027 news and announcements')) ?></p>
+    <span class="dock-count-badge">
+      <span class="dock-count-dot" aria-hidden="true"></span>
+      <?= count($filtered) ?> <?= e(t('ข่าว', 'articles')) ?>
+    </span>
+  </div>
 
-<div class="filter-pills-row">
-  <?= render_btn(page_url('news', ['id' => '33']), t('ข่าวล่าสุด: สูจิบัตร', 'Latest: Expo programme'), 'outline', 'arrow', 'sm', true) ?>
-  <?= render_btn(page_url('news', ['id' => '32']), t('ข่าวแนะนำ: แผนผังบูธ', 'Featured: Booth directory'), 'outline', 'arrow', 'sm', true) ?>
+  <form method="get" action="index.php" class="<?= PANEL_CLASS ?> filter-form-card flex flex-col gap-4 sm:flex-row">
+    <input type="hidden" name="page" value="news">
+    <?php if ($isEn): ?><input type="hidden" name="lang" value="en"><?php endif; ?>
+    <?= render_search_field($q) ?>
+    <?= render_select_field($allCats, $cat) ?>
+  </form>
 </div>
 
-<p class="events-count-label"><?= count($filtered) ?> <?= e(t('ข่าว', 'articles')) ?></p>
-
 <?php if (empty($slice)): ?>
-  <?= render_empty_state() ?>
+  <?= render_empty_state(empty($newsList)) ?>
 <?php else: ?>
   <div class="news-grid">
     <?php foreach ($slice as $item): ?>

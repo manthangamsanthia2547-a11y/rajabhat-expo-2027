@@ -16,10 +16,14 @@ echo render_page_start(
 ?>
 <?php if (!empty($facts)): ?>
   <div class="reg-facts">
-    <?php foreach ($facts as $f): ?>
+    <?php $factIcons = ['cal', 'pin', 'grad', 'flask']; ?>
+    <?php foreach ($facts as $fi => $f): ?>
       <div class="reg-fact">
-        <span class="reg-fact-value"><?= e(tr($f['value'])) ?></span>
-        <span class="reg-fact-label"><?= e(tr($f['label'])) ?></span>
+        <span class="reg-fact-icon" aria-hidden="true"><?= render_icon($factIcons[$fi] ?? 'star', 22) ?></span>
+        <span class="reg-fact-text">
+          <span class="reg-fact-value"><?= e(tr($f['value'])) ?></span>
+          <span class="reg-fact-label"><?= e(tr($f['label'])) ?></span>
+        </span>
       </div>
     <?php endforeach; ?>
   </div>

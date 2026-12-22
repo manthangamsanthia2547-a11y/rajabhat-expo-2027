@@ -1,0 +1,346 @@
+/* ==========================================================================
+   Rajabhat Expo 2027 — Tonal Color Design System
+   Royal Purple (Primary) × Botanical Green & Soft Lime (Secondary) × Lavender Bridge × Warm Cream
+   ========================================================================== */
+:root {
+  /* 1. Royal Purple Tonal Scale (Primary Identity) */
+  --purple-900: #07173d;
+  --purple-800: #132b63;
+  --purple-700: #2f519f;
+  --purple-500: #5375c5;
+  --purple-300: #acbee7;
+  --purple-200: rgba(172, 190, 231, 0.34);
+  --purple-100: rgba(172, 190, 231, 0.14);
+
+  /* 2. Botanical Green & Soft Lime Tonal Scale (Restrained Secondary) */
+  --green-900: #0c6028;
+  --green-700: #0c6028;
+  --green-600: #0c6028;
+  --lime-500: #0c6028;
+  --lime-300: #0c6028;
+  --sage-700: var(--green-900);
+  --sage-600: var(--green-700);
+  --sage-500: var(--green-600);
+  --sage-400: var(--lime-500);
+  --sage-300: var(--lime-300);
+  --sage-200: rgba(12, 96, 40, 0.16);
+  --sage-100: rgba(12, 96, 40, 0.08);
+
+  /* 3. Warm Cream Surfaces (Comfortable Eye-Friendly Base) */
+  --cream-200: #f2f0e4;
+  --cream-100: #f0f0e3;
+  --pearl-white: var(--cream-200);
+  --cream-soft: #f7f6ee;
+  --pure-white: #ffffff;
+
+  /* 4. Warm Yellow Accent (Tiny Accent Only — Never Dominant) */
+  --accent-yellow: #dcb46c;
+  --gold-700: #2f519f;
+  --gold-600: #0c6028;
+  --gold-500: #acbee7;
+  --gold-400: var(--accent-yellow);
+  --gold-300: var(--lime-300);
+  --gold-100: var(--cream-100);
+
+  /* Semantic Aliases */
+  --deep-purple: var(--purple-900);
+  --royal-deep-purple: var(--purple-800);
+  --royal-purple: var(--purple-800);
+  --imperial-purple: var(--purple-700);
+  --lavender-violet: var(--purple-500);
+  --light-lavender: var(--purple-100);
+  --champagne-gold: var(--accent-yellow);
+  --soft-gold: var(--accent-yellow);
+  --ink-primary: var(--purple-900);
+  --ink-muted: #3a4767;
+  --line-gold: rgba(83, 117, 197, 0.28);
+  --line-subtle: rgba(19, 43, 99, 0.12);
+
+  /* Same-Family Tonal Gradients (Lavender bridges Purple smoothly) */
+  --grad-royal: linear-gradient(132deg, #07173d 0%, #132b63 44%, #2f519f 82%, #5375c5 100%);
+  --grad-footer: linear-gradient(132deg, #07173d 0%, #132b63 54%, #2f519f 100%);
+  --grad-gold-metallic: linear-gradient(135deg, #edd5a0 0%, #dcb46c 52%, #c49a52 100%);
+  --grad-gold-metallic-hover: linear-gradient(135deg, #f3e2bb 0%, #e2c07f 52%, #d2aa62 100%);
+  --grad-hairline: linear-gradient(90deg, #132b63 0%, #5375c5 38%, #acbee7 64%, #0c6028 86%, #dcb46c 100%);
+}
+
+/* Base Surface: strictly Pearl White & Pure White */
+html {
+  scroll-padding-top: 96px;
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+main section,
+main [id] {
+  scroll-margin-top: 96px;
+}
+
+body {
+  background: var(--pearl-white);
+  color: var(--ink-primary);
+}
+
+.bg-pearl {
+  background-color: var(--pearl-white);
+}
+
+.bg-pure {
+  background-color: var(--pure-white);
+}
+
+/* Signature Royal Purple Surface (Page Headers & Stats Band only) */
+.bg-royal-band {
+  background: var(--grad-royal);
+  position: relative;
+}
+
+.bg-royal-band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 68% at 90% 18%, rgba(172, 190, 231, 0.24), transparent 58%),
+    radial-gradient(ellipse 42% 62% at 12% 88%, rgba(12, 96, 40, 0.07), transparent 56%);
+}
+
+/* Footer: Luminous Royal Violet → Lavender with Champagne Gold corner accents */
+.bg-royal-footer {
+  background: var(--grad-footer);
+  color: var(--pearl-white);
+  border-top: 1px solid rgba(214, 173, 104, 0.48);
+}
+
+.footer-bottom-bar {
+  border-top: 1px solid rgba(245, 223, 174, 0.25);
+  color: rgba(250, 247, 245, 0.88);
+}
+
+.footer-card-box {
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(245, 223, 174, 0.48);
+  color: var(--soft-gold);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.footer-link {
+  color: var(--soft-gold);
+  text-decoration: underline;
+  text-decoration-color: rgba(214, 173, 104, 0.55);
+  text-underline-offset: 4px;
+  transition: color 200ms ease;
+}
+
+.footer-link:hover {
+  color: #ffffff;
+}
+
+.accent-hairline {
+  background: var(--grad-hairline);
+}
+
+/* Explicit Semantic Color Utilities (guaranteed to render without Tailwind rebuild) */
+.text-gold-champagne {
+  color: var(--champagne-gold);
+}
+
+.text-gold-soft {
+  color: var(--soft-gold);
+}
+
+.text-pearl {
+  color: var(--pearl-white);
+}
+
+.text-pearl-soft {
+  color: rgba(250, 247, 245, 0.85);
+}
+
+.text-lavender {
+  color: var(--lavender-violet);
+}
+
+.badge-gold-soft {
+  background: linear-gradient(135deg, #eef7f0 0%, #dcefe2 100%);
+  color: var(--green-900);
+  border: 1px solid rgba(12, 96, 40, 0.2);
+  box-shadow:
+    0 4px 12px -5px rgba(12, 96, 40, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  letter-spacing: 0.01em;
+}
+
+/* Registration-open status: soft live dot */
+.badge-open::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.45rem;
+  border-radius: 9999px;
+  vertical-align: 1px;
+  background: radial-gradient(circle at 35% 35%, #3fb56a 0%, #0c6028 100%);
+  animation: badge-open-pulse 2.2s ease-out infinite;
+}
+
+/* Registration-closed status: calm muted plum */
+.badge-closed {
+  background: linear-gradient(135deg, #f4f5f6 0%, #e7e9ec 100%);
+  color: #3d4e76;
+  border: 1px solid rgba(47, 81, 159, 0.18);
+  box-shadow:
+    0 4px 12px -6px rgba(7, 23, 61, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  letter-spacing: 0.01em;
+}
+
+.badge-closed::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.45rem;
+  border-radius: 9999px;
+  vertical-align: 1px;
+  background: #8394bb;
+  box-shadow: 0 0 0 2px rgba(131, 148, 187, 0.22);
+}
+
+@keyframes badge-open-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(31, 154, 74, 0.45); }
+  70% { box-shadow: 0 0 0 6px rgba(31, 154, 74, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(31, 154, 74, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-open::before { animation: none; }
+}
+
+.badge-dark-gold {
+  background-color: rgba(7, 23, 61, 0.88);
+  color: var(--accent-yellow);
+  border: 1px solid rgba(172, 190, 231, 0.42);
+}
+
+/* Crystal-Clear Liquid Glass Stat Cards (Royal Plum Glass × Lime Cream Glow) */
+.stat-glass-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 1.55rem 1.65rem;
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(242, 240, 228, 0.09) 52%,
+    rgba(172, 190, 231, 0.06) 100%
+  );
+  border: 1px solid rgba(242, 240, 228, 0.26);
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  box-shadow:
+    0 12px 32px -10px rgba(3, 12, 33, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(12, 96, 40, 0.1);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 280ms ease,
+    border-color 260ms ease,
+    box-shadow 280ms ease;
+}
+
+/* Whisper-Thin Top Glass Refraction */
+.stat-glass-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(ellipse 72% 34% at 20% 0%, rgba(255, 255, 255, 0.26) 0%, transparent 70%);
+}
+
+/* Gentle Liquid Light Drift on Hover */
+.stat-glass-card::after {
+  content: '';
+  position: absolute;
+  top: -15%;
+  left: -80%;
+  width: 50%;
+  height: 130%;
+  pointer-events: none;
+  transform: skewX(-22deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 100%
+  );
+  transition: left 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stat-glass-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+.stat-glass-card .font-display {
+  color: var(--accent-yellow);
+  font-size: clamp(2rem, 3.2vw, 2.7rem);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 14px rgba(3, 12, 33, 0.32);
+}
+
+.stat-glass-card p {
+  color: #f2f0e4;
+  font-weight: 500;
+}
+
+@media (hover: hover) {
+  .stat-glass-card:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(12, 96, 40, 0.12) 52%,
+      rgba(172, 190, 231, 0.08) 100%
+    );
+    border-color: rgba(12, 96, 40, 0.28);
+    box-shadow:
+      0 16px 36px -10px rgba(3, 12, 33, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.52);
+  }
+  .stat-glass-card:hover::after {
+    left: 138%;
+  }
+}
+
+.news-vignette {
+  background: linear-gradient(to top, rgba(23, 49, 109, 0.86) 0%, rgba(43, 73, 144, 0.22) 55%, transparent 100%);
+}
+
+.timeline-gold {
+  border-left: 2px solid rgba(214, 173, 104, 0.6);
+}
+
+.border-gold-soft {
+  border-color: rgba(214, 173, 104, 0.28);
+}
+
+.divide-gold-soft > :not(:first-child) {
+  border-top: 1px solid rgba(214, 173, 104, 0.24);
+}
+
+.speaker-avatar-ring {
+  border: 1.5px solid rgba(214, 173, 104, 0.68);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--soft-gold);
+}
+

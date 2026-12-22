@@ -108,6 +108,10 @@ echo render_page_start('about', tr($ov['concept']));
 <div class="page-section-gap">
   <?= render_section_head(tr(['ผังการจัดนิทรรศการ ณ หอประชุมราชภัฏรังสฤษฏ์', 'Exhibition Layout — Rajabhat Rangsarit Auditorium']), 'Floor Plan') ?>
 
+  <?php if (!empty($info['hall']['dates'])): ?>
+    <p class="text-royal-ink mb-5 inline-flex items-center gap-2 text-sm font-bold"><?= render_icon('cal', 16) ?><span><?= e(tr($info['hall']['dates'])) ?></span></p>
+  <?php endif; ?>
+
   <div class="stats-grid">
     <?php foreach ($info['hall']['capacity'] as $c): ?>
       <div class="<?= PANEL_CLASS ?> p-5">

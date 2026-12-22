@@ -14,12 +14,6 @@ const HERO_BANNERS = [
         'altEN'     => 'Rajabhat Expo 2027 — 13–16 February 2027 in Nakhon Ratchasima',
     ],
     [
-        'src'       => 'assets/media/banners/hero-banner-2.jpg',
-        'mobileSrc' => '',
-        'altTH'     => 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — เชื่อมโยง 3 พื้นที่จัดงาน NRRU เซ็นทรัล โคราช และลานอนุสาวรีย์ท้าวสุรนารี',
-        'altEN'     => 'Rajabhat Expo 2027 — Connecting NRRU, Central Korat, and Thao Suranari Monument',
-    ],
-    [
         'src'       => 'assets/media/banners/hero-banner-3.jpg',
         'mobileSrc' => '',
         'altTH'     => 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — นิทรรศการ นโยบาย ตลาดสร้างสรรค์ และศิลปวัฒนธรรมท้องถิ่น',
@@ -127,7 +121,7 @@ function cat_label(string $th): string
 function day_label(int $day): string
 {
     if ($day <= 0) {
-        return t('ตลอดทั้ง 3 วัน', 'All three days');
+        return t('ตลอดงาน', 'Throughout the Expo');
     }
-    return t("{$day} สิงหาคม 2569", "{$day} August 2026");
+    return t("{$day} กุมภาพันธ์ 2570", "{$day} February 2027");
 }
