@@ -11,12 +11,16 @@ require_once __DIR__ . '/lib/security.php';
 require_once __DIR__ . '/lib/tracking.php';
 require_once __DIR__ . '/lib/contact.php';
 require_once __DIR__ . '/lib/richtext.php';
+require_once __DIR__ . '/lib/settings.php';
 require_once __DIR__ . '/data/event_info.php';
 require_once __DIR__ . '/includes/icons.php';
 require_once __DIR__ . '/includes/thai_patterns.php';
 require_once __DIR__ . '/includes/components.php';
 require_once __DIR__ . '/lib/queries.php';
 require_once __DIR__ . '/includes/page_layout.php';
+
+// ชื่องาน/วันงานจาก "ตั้งค่าเว็บไซต์" (ถ้าใช้ DB ไม่ได้ ใช้ SITE_DEFAULTS)
+define('SITE', array_replace(SITE_DEFAULTS, site_info()));
 
 $page = query_str('page');
 

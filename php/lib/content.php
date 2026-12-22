@@ -105,6 +105,57 @@ function db_content_arrays(): array
         }
     }
     $out['videos'] = $videos;
+
+    // ไฮไลต์หน้าแรก / ประเภทการลงทะเบียน / ประเด็นวิจัย (content_items, schema v5)
+    // แยก try ไว้: ถ้าตารางนี้มีปัญหา เนื้อหาส่วนอื่นยังมาจาก DB และส่วนนี้ใช้ JSON เดิม
+    try {
+        $groups = ['highlight' => 'highlights', 'registration' => 'registration', 'theme' => 'themes'];
+        $lists = array_fill_keys(array_values($groups), []);
+        $en = ['highlights' => [], 'registration' => []];
+        foreach (db_all('SELECT * FROM content_items WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
+            $key = $groups[$r['type']] ?? null;
+            if ($key === null) {
+                continue;
+            }
+            $item = ['title' => content_pick($r, 'title', $lg), 'desc' => content_pick($r, 'description', $lg)];
+            if ($key === 'registration') {
+                $item['url'] = (string) $r['url'];
+            }
+            $lists[$key][] = $item;
+            if ($key === 'highlights') {
+                // ชื่อภาษาอังกฤษว่างได้ (ไม่แสดงบรรทัดรอง) · คำอธิบายใช้ภาษาไทยแทน
+                $en[$key][] = [trim((string) $r['title_en']), content_pick($r, 'description', 'en')];
+            } elseif ($key === 'registration') {
+                $en[$key][] = [content_pick($r, 'title', 'en'), content_pick($r, 'description', 'en')];
+            }
+        }
+        $out += $lists;
+        $out['_en'] = $en;
+    } catch (Throwable $e) {
+        error_log('[expo] content_items: ' . $e->getMessage());
+    }
+
+    // สถิติ (stat_items / stat_groups, schema v6) — รูปแบบเดียวกับ stats / statGroups ใน JSON เดิม
+    try {
+        $stats = [];
+        foreach (db_all('SELECT * FROM stat_items WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
+            $stats[] = ['value' => (string) $r['value'], 'label' => content_pick($r, 'label', $lg)];
+        }
+        $groups = [];
+        foreach (db_all('SELECT * FROM stat_groups WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
+            $rows = [];
+            foreach (content_decode_list($r['items']) as $row) {
+                if (is_array($row) && isset($row[0], $row[1])) {
+                    $rows[] = [(string) $row[0], (string) (int) $row[1]];
+                }
+            }
+            $groups[] = ['title' => content_pick($r, 'title', $lg), 'rows' => $rows];
+        }
+        $out['stats'] = $stats;
+        $out['statGroups'] = $groups;
+    } catch (Throwable $e) {
+        error_log('[expo] stats: ' . $e->getMessage());
+    }
     return $out;
 }
 
@@ -125,6 +176,29 @@ function youtube_id(string $url): string
  * สไลด์แบนเนอร์หน้าแรก: จากแอดมิน (เฉพาะที่แสดง) — ถ้าไม่มี/ใช้ DB ไม่ได้ ใช้ HERO_BANNERS เดิม
  * @return array<int, array{src: string, mobileSrc: string, altTH: string, altEN: string}>
  */
+/**
+ * ชื่อหมวดหมู่ข่าวแต่ละภาษาที่แอดมินตั้งไว้ (schema v7) — [ชื่อไทย => ['en' => ..., 'zh' => ...]]
+ * DB ใช้ไม่ได้ → [] (cat_label() จะใช้ CAT_EN_MAP แทน)
+ */
+function db_category_names(): array
+{
+    static $map = null;
+    if ($map !== null) {
+        return $map;
+    }
+    $map = [];
+    if (db_content_ready()) {
+        try {
+            foreach (db_all('SELECT name, name_en, name_zh FROM news_categories') as $r) {
+                $map[(string) $r['name']] = ['en' => trim((string) $r['name_en']), 'zh' => trim((string) $r['name_zh'])];
+            }
+        } catch (Throwable $e) {
+            error_log('[expo] category names: ' . $e->getMessage());
+        }
+    }
+    return $map;
+}
+
 function site_banners(): array
 {
     if (db_content_ready()) {
@@ -135,9 +209,11 @@ function site_banners(): array
                 if (trim((string) $r['image']) === '') {
                     continue;
                 }
+                $mobile = trim((string) ($r['image_mobile'] ?? ''));
                 $slides[] = [
                     'src'       => resolve_media((string) $r['image']),
-                    'mobileSrc' => '',
+                    'mobileSrc' => $mobile !== '' ? resolve_media($mobile) : '',
+                    'url'       => trim((string) ($r['link_url'] ?? '')),   // ลิงก์เมื่อคลิกสไลด์ ('' = ไม่มีลิงก์)
                     'altTH'     => content_pick($r, 'title', $lg),
                     'altEN'     => trim((string) $r['title_en']) !== '' ? (string) $r['title_en'] : (string) $r['title'],
                 ];

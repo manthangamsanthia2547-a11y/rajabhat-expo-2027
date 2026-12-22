@@ -1,4 +1,5 @@
-/* สคริปต์เสริมของแอดมิน: ดูตัวอย่างรูปก่อนอัปโหลด + ปุ่มคัดลอกลิงก์ (ไม่ใช้ inline script ตาม CSP) */
+/* สคริปต์เสริมของแอดมิน (ไฟล์แยก ไม่ใช้ inline script ตาม CSP script-src 'self'):
+   ดูตัวอย่างรูปก่อนอัปโหลด, คัดลอกลิงก์, กล่องยืนยันการลบ, สถานะกำลังบันทึก */
 (function () {
   'use strict';
 
@@ -25,7 +26,7 @@
     var done = function () {
       var old = btn.innerHTML;
       btn.classList.add('copied');
-      btn.textContent = 'คัดลอกแล้ว ✓';
+      btn.textContent = 'คัดลอกลิงก์แล้ว';
       setTimeout(function () { btn.classList.remove('copied'); btn.innerHTML = old; }, 1600);
     };
     if (navigator.clipboard && window.isSecureContext) {
@@ -34,6 +35,66 @@
       fallback(url, done);
     }
   });
+
+  // ---------- กล่องยืนยันการลบ ----------
+  // ลิงก์ลบมี href ไปหน้ายืนยัน (ใช้ได้แม้ไม่มี JS) และ data-del = URL ของคำสั่งลบ (POST + CSRF ในฟอร์มของกล่อง)
+  var dlg = document.getElementById('del-dlg');
+  var lastTrigger = null;
+  if (dlg && typeof dlg.showModal === 'function') {
+    document.addEventListener('click', function (ev) {
+      var link = ev.target.closest ? ev.target.closest('a[data-del]') : null;
+      if (!link) { return; }
+      var url = new URL(link.getAttribute('data-del'), window.location.href);
+      if (url.origin !== window.location.origin || url.searchParams.get('a') !== 'delete_do') { return; }
+      ev.preventDefault();
+      lastTrigger = link;
+      document.getElementById('del-form').setAttribute('action', url.pathname + url.search);
+      document.getElementById('del-label').textContent = link.getAttribute('data-label') || 'รายการนี้';
+      resetBusy(dlg);
+      dlg.showModal();
+      var cancel = dlg.querySelector('.dlg-act [data-close]');
+      if (cancel) { cancel.focus(); }   // โฟกัสที่ "ยกเลิก" กันกดลบโดยไม่ตั้งใจ
+    });
+    dlg.addEventListener('click', function (ev) {
+      if (ev.target.closest && ev.target.closest('[data-close]')) { dlg.close(); return; }
+      if (ev.target === dlg) { dlg.close(); }   // คลิกพื้นหลังนอกกล่อง
+    });
+    dlg.addEventListener('close', function () {
+      if (lastTrigger) { lastTrigger.focus(); lastTrigger = null; }
+    });
+  }
+
+  // ---------- สถานะกำลังบันทึก: กันกดซ้ำและบอกผู้ใช้ว่ากำลังทำงาน ----------
+  document.addEventListener('submit', function (ev) {
+    var form = ev.target;
+    if (ev.defaultPrevented || !form.querySelector) { return; }
+    if (form.getAttribute('data-sending') === '1') { ev.preventDefault(); return; }
+    var btn = form.querySelector('button[type=submit][data-busy]');
+    if (!btn) { return; }
+    form.setAttribute('data-sending', '1');
+    form.setAttribute('aria-busy', 'true');
+    btn.setAttribute('data-label', btn.innerHTML);
+    var spin = document.createElement('span');
+    spin.className = 'spin';
+    spin.setAttribute('aria-hidden', 'true');
+    btn.textContent = '';
+    btn.appendChild(spin);
+    btn.appendChild(document.createTextNode(btn.getAttribute('data-busy')));
+    window.setTimeout(function () { btn.disabled = true; }, 0);   // ปิดหลังส่งแล้ว เพื่อไม่ให้ยกเลิกการส่ง
+  });
+
+  // กลับมาหน้านี้ด้วยปุ่มย้อนกลับของเบราว์เซอร์ → คืนปุ่มให้ใช้ได้
+  window.addEventListener('pageshow', function () { resetBusy(document); });
+
+  function resetBusy(root) {
+    var forms = root.querySelectorAll('form[data-sending]');
+    for (var i = 0; i < forms.length; i++) {
+      forms[i].removeAttribute('data-sending');
+      forms[i].removeAttribute('aria-busy');
+      var b = forms[i].querySelector('button[data-label]');
+      if (b) { b.innerHTML = b.getAttribute('data-label'); b.removeAttribute('data-label'); b.disabled = false; }
+    }
+  }
 
   function fallback(text, done) {
     var ta = document.createElement('textarea');
