@@ -4584,13 +4584,29 @@ select.reg-input { cursor: pointer; }
   }
 }
 
+/* Footer & Stats Band particle network: must stay absolute behind content */
+.stats-band-tech .tech-network,
+.footer-tech .tech-network {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.stats-band-tech .tech-network.is-ready { opacity: 1; }
+.footer-tech .tech-network.is-ready { opacity: 0.85; }
+.footer-tech > div { position: relative; z-index: 1; }
+
 /* ==========================================================================
    Mascot "น้องราชภัฏ" — Floating character on the right edge (Royal Blue & Gold)
    ========================================================================== */
 .site-mascot {
   position: fixed;
   left: auto;
-  right: clamp(8px, 1.4vw, 22px);
+  right: clamp(8px, 1.4vw, 20px);
   bottom: 0;
   z-index: 45;
   display: flex;
@@ -4608,7 +4624,7 @@ select.reg-input { cursor: pointer; }
   pointer-events: auto;
   position: relative;
   display: block;
-  width: clamp(118px, 9vw, 160px);
+  width: clamp(96px, 7.5vw, 128px);
   padding: 0;
   border: 0;
   background: none;
@@ -4705,16 +4721,16 @@ select.reg-input { cursor: pointer; }
 
 @media (min-width: 768px) {
   body.has-mascot .back-to-top {
-    right: calc(clamp(8px, 1.4vw, 22px) + clamp(118px, 9vw, 160px) + 0.75rem);
+    right: calc(clamp(8px, 1.4vw, 20px) + clamp(96px, 7.5vw, 128px) + 0.75rem);
   }
 }
 
 @media (max-width: 767px) {
   .site-mascot { display: flex; right: 6px; }
   .site-mascot[hidden] { display: none; }
-  .mascot-figure { width: 84px; margin-bottom: 4px; }
+  .mascot-figure { width: 72px; margin-bottom: 4px; }
   .mascot-bubble { max-width: 170px; font-size: 0.78rem; padding: 0.6rem 1.7rem 0.65rem 0.8rem; }
-  body.has-mascot .back-to-top { right: calc(6px + 84px + 0.5rem); bottom: 1rem; }
+  body.has-mascot .back-to-top { right: calc(6px + 72px + 0.5rem); bottom: 1rem; }
 }
 
 .mascot-hello {
