@@ -112,6 +112,11 @@ if ($isPost) {
                 db_query("UPDATE {$ent['table']} SET $set WHERE $where", $params);
                 flash_set('ok', 'บันทึกการแก้ไขแล้ว');
             } else {
+                $vals['sort_order'] = next_sort_order($ent);
+                if ($ent['table'] === 'news') {
+                    $mm = [1 => 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+                    $vals['date_label'] = (int) date('j') . ' ' . $mm[(int) date('n')] . ' ' . ((int) date('Y') + 543) . ' ' . date('H:i') . ' น.';
+                }
                 if (!empty($ent['manual_id'])) {
                     $vals = ['id' => (int) db_value('SELECT COALESCE(MAX(id), 0) + 1 FROM ' . $ent['table'])] + $vals;
                 }
@@ -355,9 +360,8 @@ if ($action === 'edit') {
         $h = '<div class="frow"><label for="f_' . e($col) . '">' . e($name) . ($required ? ' <b class="req">*</b>' : '') . '</label><div>';
         if ($type === 'switch') {
             $on = is_array($old) ? (($old[$col] ?? '') === '1') : ($id === 0 ? true : ((int) ($row[$col] ?? 1) === 1));
-            return '<label class="switch"><input type="checkbox" name="' . e($col) . '" value="1"' . ($on ? ' checked' : '') . '>'
-                . '<span class="track"></span><span class="sw-on"><b>แสดงบนเว็บไซต์</b><small>ผู้เข้าชมเห็นรายการนี้</small></span>'
-                . '<span class="sw-off"><b>ซ่อนไว้</b><small>ไม่แสดงบนเว็บไซต์ (เป็นฉบับร่าง)</small></span></label>';
+            return '<div class="frow"><label for="f_' . e($col) . '">' . e($label) . '</label><div><select id="f_' . e($col) . '" name="' . e($col) . '" class="pubsel">'
+                . '<option value="1"' . ($on ? ' selected' : '') . '>แสดง</option><option value="0"' . ($on ? '' : ' selected') . '>ไม่แสดง</option></select></div></div>';
         }
         if ($type === 'rich') {
             $h .= ui_rich_editor($col, $val, $req);
@@ -395,32 +399,21 @@ if ($action === 'edit') {
         }
     }
 
-    $main = $tabs;
+    $info = '';
     $more = '';
-    $side = '';
-    $pub = '';
     foreach ($ent['fields'] as $f) {
         [$col, , $type] = $f;
         if (isset($i18nCols[$col])) {
             continue;
         }
-        if ($type === 'switch') {
-            $pub .= $render($f, false);
-            continue;
-        }
         if (in_array($type, ['rich', 'textarea', 'links', 'lines'], true)) {
             $more .= $render($f, false);
         } else {
-            $side .= $render($f, false);
+            $info .= $render($f, false);
         }
     }
-    if ($more !== '') {
-        $main .= '<div class="extra"><h3>ข้อมูลเพิ่มเติม</h3>' . $more . '</div>';
-    }
-    echo '<div class="form-grid"><div class="form-main">' . $main . '</div><aside class="form-side">'
-        . ($pub !== '' ? '<div class="side-card pub"><h3>' . ui_icon('eye', 16) . 'การเผยแพร่</h3>' . $pub . '</div>' : '')
-        . ($side !== '' ? '<div class="side-card"><h3>' . ui_icon('edit', 16) . 'ข้อมูลประกอบ</h3>' . $side . '</div>' : '')
-        . '</aside></div>';
+    echo '<div class="form-main">' . $tabs
+        . '<section class="info-sec"><h3>' . ui_icon('edit', 18) . 'ข้อมูลประกอบและการเผยแพร่</h3><div class="info-grid">' . $info . '</div>' . $more . '</section></div>';
     echo '<div class="actions"><button class="btn soft" type="reset">' . ui_icon('refresh', 17) . 'ล้างข้อมูล</button>'
         . '<span class="grow"></span><a class="btn ghost" href="' . e(a_url(['a' => 'list', 'e' => $key])) . '">ยกเลิก</a>'
         . '<button class="btn navy" type="submit">' . ui_icon('save', 17) . 'บันทึกข้อมูล</button></div></form></section>';

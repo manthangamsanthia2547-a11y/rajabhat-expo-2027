@@ -24,14 +24,12 @@ const ADMIN_ENTITIES = [
             ['title',       'หัวข้อข่าว',                 'text',     500, true],
             ['description', 'คำอธิบายสั้น',               'textarea', 1000, false],
             ['category',    'หมวดหมู่',                   'text',     100, false],
-            ['date_label',  'วันที่ (ข้อความที่แสดง)',     'text',     80,  false],
             ['views',       'ยอดเข้าชม',                  'number',   0,   false],
             ['image',       'รูปหน้าปก (path หรือ URL)',   'image',    500, false],
             ['body',        'เนื้อหาข่าว',                 'rich',     60000, false],
             ['url',         'ลิงก์ข่าวต้นทาง',             'url',      500, false],
             ['links',       'ลิงก์แนบ (บรรทัดละ 1 ลิงก์ รูปแบบ ชื่อ|URL)', 'links', 2000, false],
             ['images',      'รูปเพิ่มเติม (บรรทัดละ 1 URL)', 'lines',   2000, false],
-            ['sort_order',  'ลำดับ (เลขน้อยแสดงก่อน เว้นว่างเพื่อให้ระบบจัดให้)', 'number', 0, false],
         ],
     ],
     'speakers' => [
@@ -53,7 +51,6 @@ const ADMIN_ENTITIES = [
             ['topic',        'หัวข้อบรรยาย',     'textarea', 1000, false],
             ['bio',          'ประวัติ',           'textarea', 5000, false],
             ['image',        'รูป (path หรือ URL)', 'image',  500, false],
-            ['sort_order',   'ลำดับ (เลขน้อยแสดงก่อน เว้นว่างเพื่อให้ระบบจัดให้)', 'number', 0, false],
         ],
     ],
     'documents' => [
@@ -74,7 +71,6 @@ const ADMIN_ENTITIES = [
             ['meta',        'ข้อมูลไฟล์ (เช่น PDF · 3 MB)', 'text',   255, false],
             ['url',         'ลิงก์ดาวน์โหลด',             'url',      500, true],
             ['category',    'หมวดหมู่',                   'text',     100, false],
-            ['sort_order',  'ลำดับ (เลขน้อยแสดงก่อน เว้นว่างเพื่อให้ระบบจัดให้)', 'number', 0, false],
         ],
     ],
     'schedule'   => ['label' => 'กำหนดการ',    'icon' => 'calendar', 'singular' => 'กิจกรรม', 'sub' => 'จัดการกำหนดการกิจกรรมตลอดการจัดงาน',  'type' => 'schedule',   'table' => 'events'],
@@ -105,7 +101,6 @@ function admin_entity(string $key): ?array
                 ['venue',       'สถานที่ / รายละเอียด',       'textarea', 2000, false],
                 ['host',        'ผู้ดำเนินรายการ',            'text',     255, false],
                 ['description', 'คำอธิบาย',                   'textarea', 3000, false],
-                ['sort_order',  'ลำดับ (เลขน้อยแสดงก่อน เว้นว่างเพื่อให้ระบบจัดให้)', 'number', 0, false],
             ],
         ];
     }
