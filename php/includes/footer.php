@@ -52,14 +52,14 @@ declare(strict_types=1);
   <div id="site-mascot" class="site-mascot" hidden>
     <div class="mascot-bubble" role="status">
       <button type="button" class="mascot-close" aria-label="<?= e(t('ปิดข้อความ', 'Close message')) ?>">×</button>
-      <strong><?= e(t('สวัสดีค่ะ 👋', 'Hello! 👋')) ?></strong>
+      <strong><?= e(t('สวัสดีครับ 👋', 'Hello! 👋')) ?></strong>
       <span><?= e(t('ยินดีต้อนรับสู่ Rajabhat Expo 2027', 'Welcome to Rajabhat Expo 2027')) ?></span>
       <a href="<?= e(page_url('register')) ?>" class="mascot-cta"><?= e(t('ลงทะเบียนเลย →', 'Register now →')) ?></a>
     </div>
     <button type="button" class="mascot-figure" aria-label="<?= e(t('ทักทายน้อง', 'Say hi')) ?>">
-      <img src="<?= e(asset_url('assets/media/brand/mascot.webp')) ?>" alt="" width="424" height="640" loading="lazy" decoding="async">
+      <img src="<?= e(asset_url('assets/media/brand/mascot.webp')) ?>" alt="" width="399" height="640" loading="lazy" decoding="async">
       <span class="mascot-shadow" aria-hidden="true"></span>
-      <span class="mascot-hello" aria-hidden="true">สวัสดีค่ะ 👋</span>
+      <span class="mascot-hello" aria-hidden="true">สวัสดีครับ 👋</span>
     </button>
   </div>
   <script defer src="<?= e(asset_url('assets/js/interactions.js')) ?>"></script>
