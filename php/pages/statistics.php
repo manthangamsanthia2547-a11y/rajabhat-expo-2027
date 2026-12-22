@@ -7,7 +7,7 @@ $statGroups = $data['statGroups'] ?? [];
 $statEN = ['Total registrations', 'Research presentations', 'Attendees', 'Approved submissions'];
 $groupEN = ['Research by theme', 'Attendees by type', 'Presentation format', 'Attendance by date'];
 
-echo render_page_start('statistics', t('ข้อมูลสถิติที่เผยแพร่บนเว็บไซต์ทางการ regionalresearchexpo14.nrru.ac.th', 'Published official statistics snapshot.'));
+echo render_page_start('statistics');
 ?>
 <div class="stats-grid">
   <?php foreach ($stats as $i => $x): ?>

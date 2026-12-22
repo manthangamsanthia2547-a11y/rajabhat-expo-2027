@@ -36,7 +36,6 @@ declare(strict_types=1);
       </div>
       <div>
         <h2 class="text-gold-champagne mb-3 font-bold"><?= e(t('ติดต่อเรา', 'Contact Us')) ?></h2>
-        <a class="footer-link flex min-h-9 items-center break-all text-sm" href="<?= e(OFFICIAL_BASE) ?>" target="_blank" rel="noopener">regionalresearchexpo14.nrru.ac.th</a>
         <a class="footer-link inline-flex min-h-9 items-center text-sm" href="https://www.facebook.com/profile.php?id=61591842899776" target="_blank" rel="noopener">Facebook · Regional Research Expo</a>
         <p class="text-pearl-soft mt-1 text-sm">LINE: @Regionalexpo14</p>
         <p class="mt-1 flex flex-wrap gap-3 text-sm">
