@@ -196,6 +196,40 @@ function field_from_post(array $f, array $post, array $cur = []): array
                 return [null, "กรุณาเลือก{$label}จากรายการ"];
             }
             return [(int) $s, null];
+        case 'statvalue':
+            // ตัวเลขสถิติ: ข้อความสั้นที่มีตัวเลข เช่น 3,407 หรือ 100+ หรือ 1.2 ล้าน
+            $v = clean_text($raw, $max);
+            if ($v === '') {
+                return [null, "กรุณากรอก$label"];
+            }
+            if (!preg_match('/\d/', $v)) {
+                return [null, "$label ต้องมีตัวเลขอย่างน้อย 1 หลัก เช่น 3,407 หรือ 100+"];
+            }
+            return [$v, null];
+        case 'statrows':
+            // บรรทัดละ 1 รายการ: ชื่อ | จำนวน (จำนวนเต็มไม่ติดลบ ใส่จุลภาคได้)
+            $rows = [];
+            $lineNo = 0;
+            foreach (explode("\n", clean_text($raw, $max, true)) as $line) {
+                $lineNo++;
+                $line = trim($line);
+                if ($line === '') {
+                    continue;
+                }
+                $parts = array_map('trim', explode('|', $line));
+                $num = str_replace([',', ' '], '', (string) ($parts[1] ?? ''));
+                if (count($parts) !== 2 || $parts[0] === '' || !preg_match('/^\d{1,9}$/', $num)) {
+                    return [null, "$label บรรทัดที่ $lineNo ไม่ถูกต้อง (" . mb_strimwidth($line, 0, 40, '…', 'UTF-8') . ") ต้องเป็น ชื่อ | จำนวน เช่น นักศึกษา | 1,250"];
+                }
+                $rows[] = [mb_substr($parts[0], 0, 200), (int) $num];
+            }
+            if ($rows === [] && $required) {
+                return [null, "กรุณากรอก$label อย่างน้อย 1 บรรทัด"];
+            }
+            if (count($rows) > 50) {
+                return [null, "$label มีได้ไม่เกิน 50 บรรทัด"];
+            }
+            return [json_encode($rows, JSON_UNESCAPED_UNICODE), null];
         case 'upload_image':
         case 'upload_file':
             $cur = clean_text($post[$col] ?? '', $max);
@@ -306,6 +340,15 @@ function field_to_form(array $f, mixed $dbValue): string
         $lines = [];
         foreach (json_decode($v, true) ?: [] as $l) {
             $lines[] = trim(($l['label'] ?? '') . '|' . ($l['url'] ?? ''), '|');
+        }
+        return implode("\n", $lines);
+    }
+    if ($type === 'statrows') {
+        $lines = [];
+        foreach (json_decode($v, true) ?: [] as $r) {
+            if (is_array($r) && isset($r[0], $r[1])) {
+                $lines[] = $r[0] . ' | ' . number_format((int) $r[1]);
+            }
         }
         return implode("\n", $lines);
     }

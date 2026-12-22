@@ -336,7 +336,7 @@ if ($action === 'list') {
         . '<button class="btn navy" type="submit">' . ui_icon('search', 17) . 'ค้นหา</button></form>'
         . '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">#</th>';
     foreach ($ent['columns'] as $c) {
-        echo '<th' . (in_array($c[2], ['thumb', 'yt', 'views', 'date', 'day', 'status', 'open'], true) ? ' class="c"' : '') . '>' . e($c[1]) . '</th>';
+        echo '<th' . (in_array($c[2], ['thumb', 'yt', 'views', 'date', 'day', 'status', 'open', 'rows'], true) ? ' class="c"' : '') . '>' . e($c[1]) . '</th>';
     }
     echo '<th class="c">จัดการ</th></tr></thead><tbody>';
     foreach ($rows as $i => $r) {
@@ -363,6 +363,9 @@ if ($action === 'list') {
                     break;
                 case 'date':
                     echo '<td class="c"><span class="date">' . ui_icon('cal-s', 15) . e(thai_date_short($v)) . '</span></td>';
+                    break;
+                case 'rows':
+                    echo '<td class="c"><span class="pill">' . count(json_decode($v, true) ?: []) . ' รายการ</span></td>';
                     break;
                 case 'open':
                     echo '<td class="c">' . (trim($v) !== '' ? '<span class="pill ok">เปิดรับสมัคร</span>' : '<span class="pill off">ปิดรับสมัคร</span>') . '</td>';
@@ -513,9 +516,11 @@ if ($action === 'edit') {
         }
         if ($type === 'rich') {
             $h .= ui_rich_editor($col, $val, $req);
-        } elseif ($type === 'textarea' || $type === 'links' || $type === 'lines') {
-            $lines = $type === 'textarea' ? ($max > 2000 ? 12 : 4) : 4;
-            $h .= '<textarea id="f_' . e($col) . '" name="' . e($col) . '" rows="' . $lines . '" maxlength="' . (int) $max . '"' . ($req ? ' required' : '') . '>' . e($val) . '</textarea>';
+        } elseif ($type === 'textarea' || $type === 'links' || $type === 'lines' || $type === 'statrows') {
+            $lines = $type === 'statrows' ? 10 : ($type === 'textarea' ? ($max > 2000 ? 12 : 4) : 4);
+            $ph = $type === 'statrows' ? ' placeholder="นักเรียน / นักศึกษา | 1,250&#10;ครู / อาจารย์ | 320"' : '';
+            $h .= '<textarea id="f_' . e($col) . '" name="' . e($col) . '" rows="' . $lines . '" maxlength="' . (int) $max . '"' . $ph . ($req ? ' required' : '') . '>' . e($val) . '</textarea>'
+                . ($type === 'statrows' ? '<small class="hint">บรรทัดละ 1 รายการ รูปแบบ <b>ชื่อ | จำนวน</b> · จำนวนเป็นจำนวนเต็ม ใส่จุลภาคได้ · หน้าเว็บคำนวณร้อยละและความยาวแท่งให้อัตโนมัติ</small>' : '');
         } elseif ($type === 'number') {
             $h .= '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" inputmode="numeric" pattern="-?[0-9]*">';
         } else {
@@ -554,7 +559,7 @@ if ($action === 'edit') {
         if (isset($i18nCols[$col])) {
             continue;
         }
-        if (in_array($type, ['rich', 'textarea', 'links', 'lines', 'upload_images'], true)) {
+        if (in_array($type, ['rich', 'textarea', 'links', 'lines', 'upload_images', 'statrows'], true)) {
             $more .= $render($f, false);
         } else {
             $info .= $render($f, false);

@@ -77,7 +77,7 @@ function db_value(string $sql, array $params = [])
     return $v === false ? null : $v;
 }
 
-const DB_SCHEMA_VERSION = '5';
+const DB_SCHEMA_VERSION = '6';
 
 /**
  * คอลัมน์ที่เพิ่มหลังสร้างตารางครั้งแรก: สถานะเผยแพร่ + เนื้อหา 3 ภาษา (ไทยเป็นค่าหลัก, en/zh เว้นว่างได้)
@@ -105,7 +105,7 @@ function db_extra_columns(): array
     ];
 }
 
-/** ตารางที่เพิ่มหลังเวอร์ชันแรก: หมวดหมู่ข่าว, แบนเนอร์, วิดีโอ YouTube, ตั้งค่าเว็บไซต์ (v4), ไฮไลต์/ประเภทลงทะเบียน/ประเด็นวิจัย (v5), คลังไฟล์ */
+/** ตารางที่เพิ่มหลังเวอร์ชันแรก: หมวดหมู่ข่าว, แบนเนอร์, วิดีโอ YouTube, ตั้งค่าเว็บไซต์ (v4), ไฮไลต์/ประเภทลงทะเบียน/ประเด็นวิจัย (v5), สถิติ (v6), คลังไฟล์ */
 function db_extra_tables(): array
 {
     $tail = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
@@ -154,6 +154,26 @@ function db_extra_tables(): array
             sort_order INT NOT NULL DEFAULT 0,
             updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             KEY idx_type_sort (type, sort_order)) $tail",
+        'stat_items' => "CREATE TABLE IF NOT EXISTS stat_items (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            label VARCHAR(200) NOT NULL,
+            label_en VARCHAR(200) NOT NULL DEFAULT '',
+            label_zh VARCHAR(200) NOT NULL DEFAULT '',
+            value VARCHAR(40) NOT NULL DEFAULT '',
+            published TINYINT(1) NOT NULL DEFAULT 1,
+            sort_order INT NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            KEY idx_sort (sort_order)) $tail",
+        'stat_groups' => "CREATE TABLE IF NOT EXISTS stat_groups (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(200) NOT NULL,
+            title_en VARCHAR(200) NOT NULL DEFAULT '',
+            title_zh VARCHAR(200) NOT NULL DEFAULT '',
+            items TEXT NULL,
+            published TINYINT(1) NOT NULL DEFAULT 1,
+            sort_order INT NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            KEY idx_sort (sort_order)) $tail",
         'files' => "CREATE TABLE IF NOT EXISTS files (
             id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
             name VARCHAR(255) NOT NULL DEFAULT '',
@@ -213,6 +233,27 @@ function db_seed_content_items(): void
     }
 }
 
+/** v6: สถิติจาก expo_data.json (ถ้ามี) — ทำเฉพาะเมื่อตารางยังว่าง */
+function db_seed_stats(): void
+{
+    $raw = @file_get_contents(__DIR__ . '/../data/expo_data.json');
+    $json = is_string($raw) ? (json_decode($raw, true) ?: []) : [];
+    if ((int) db_value('SELECT COUNT(*) FROM stat_items') === 0) {
+        foreach (array_values($json['stats'] ?? []) as $i => $x) {
+            db_query('INSERT INTO stat_items (label, value, sort_order) VALUES (?, ?, ?)', [mb_substr((string) ($x['label'] ?? ''), 0, 200), mb_substr((string) ($x['value'] ?? ''), 0, 40), $i]);
+        }
+    }
+    if ((int) db_value('SELECT COUNT(*) FROM stat_groups') === 0) {
+        foreach (array_values($json['statGroups'] ?? []) as $i => $g) {
+            $rows = [];
+            foreach ($g['rows'] ?? [] as $r) {
+                $rows[] = [mb_substr((string) ($r[0] ?? ''), 0, 200), (int) preg_replace('/\D/', '', (string) ($r[1] ?? '0'))];
+            }
+            db_query('INSERT INTO stat_groups (title, items, sort_order) VALUES (?, ?, ?)', [mb_substr((string) ($g['title'] ?? ''), 0, 200), json_encode($rows, JSON_UNESCAPED_UNICODE), $i]);
+        }
+    }
+}
+
 /** เพิ่มคอลัมน์/ตารางที่ยังไม่มี (ปลอดภัยถ้าเรียกซ้ำ) แล้วบันทึกเวอร์ชันใน site_meta */
 function db_ensure_schema(): void
 {
@@ -229,6 +270,7 @@ function db_ensure_schema(): void
     }
     db_seed_extra();
     db_seed_content_items();
+    db_seed_stats();
     db_query("REPLACE INTO site_meta (k, v) VALUES ('schema_ver', ?)", [DB_SCHEMA_VERSION]);
 }
 

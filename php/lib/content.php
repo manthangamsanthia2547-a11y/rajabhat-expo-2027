@@ -134,6 +134,28 @@ function db_content_arrays(): array
     } catch (Throwable $e) {
         error_log('[expo] content_items: ' . $e->getMessage());
     }
+
+    // สถิติ (stat_items / stat_groups, schema v6) — รูปแบบเดียวกับ stats / statGroups ใน JSON เดิม
+    try {
+        $stats = [];
+        foreach (db_all('SELECT * FROM stat_items WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
+            $stats[] = ['value' => (string) $r['value'], 'label' => content_pick($r, 'label', $lg)];
+        }
+        $groups = [];
+        foreach (db_all('SELECT * FROM stat_groups WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
+            $rows = [];
+            foreach (content_decode_list($r['items']) as $row) {
+                if (is_array($row) && isset($row[0], $row[1])) {
+                    $rows[] = [(string) $row[0], (string) (int) $row[1]];
+                }
+            }
+            $groups[] = ['title' => content_pick($r, 'title', $lg), 'rows' => $rows];
+        }
+        $out['stats'] = $stats;
+        $out['statGroups'] = $groups;
+    } catch (Throwable $e) {
+        error_log('[expo] stats: ' . $e->getMessage());
+    }
     return $out;
 }
 
