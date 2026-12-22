@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+/** @var string $page  มาจาก index.php */
+/** @var string $lang  มาจาก config/site.php */
+/** @var bool   $isEn  มาจาก config/site.php */
+
 $navItem = find_nav_item($page);
 $pageTitle = ($navItem ? t($navItem[1], $navItem[2]) : 'Design System') . ' | Rajabhat Expo 2027';
 
