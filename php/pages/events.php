@@ -63,18 +63,19 @@ foreach ($dayOptions as $dOpt) {
     $rows = array_values(array_filter($filtered, fn ($x) => (int) ($x['day'] ?? 0) === $groupDay));
     if (empty($rows)) continue;
     ?>
-    <?php if ($page === 'exhibition'): ?>
-      <section class="event-day-group">
-        <h2 class="text-imperial event-day-heading text-xl font-extrabold">
-          <span class="event-day-icon"><?= render_icon('cal', 18) ?></span>
-          <span><?= e(day_label($groupDay)) ?></span>
-          <span class="event-day-badge"><?= count($rows) ?> <?= e(t('รายการ', 'items')) ?></span>
-          <span class="event-day-rule" aria-hidden="true"></span>
-        </h2>
-        <div class="exhibition-grid">
-          <?php foreach ($rows as $item): ?>
-            <?php $rawCat = (string) ($item['cat'] ?? 'ทั่วไป'); ?>
-            <article class="<?= PANEL_CLASS ?> card-soft-hover event-card-exhibition overflow-hidden">
+    <section class="event-day-group">
+      <h2 class="text-imperial event-day-heading text-xl font-extrabold">
+        <span class="event-day-icon"><?= render_icon('cal', 18) ?></span>
+        <span><?= e(day_label($groupDay)) ?></span>
+        <span class="event-day-badge"><?= count($rows) ?> <?= e(t('รายการ', 'items')) ?></span>
+        <span class="event-day-rule" aria-hidden="true"></span>
+      </h2>
+      <div class="<?= $page === 'exhibition' ? 'exhibition-grid' : 'timeline-track timeline-list sm:pl-8' ?>">
+        <?php foreach ($rows as $item): ?>
+          <?php $rawCat = (string) ($item['cat'] ?? 'ทั่วไป'); ?>
+          <div class="<?= $page === 'exhibition' ? '' : 'timeline-item' ?>">
+            <?php if ($page !== 'exhibition'): ?><span class="timeline-dot" aria-hidden="true"></span><?php endif; ?>
+            <article class="<?= PANEL_CLASS ?> card-soft-hover overflow-hidden <?= $page === 'exhibition' ? 'event-card-exhibition' : 'event-card-timeline' ?>">
               <div class="event-card-time">
                 <span class="event-time-pill">
                   <span class="event-time-dot" aria-hidden="true"></span>
@@ -82,7 +83,9 @@ foreach ($dayOptions as $dOpt) {
                 </span>
               </div>
               <div class="event-card-body">
-                <span class="event-cat-badge" data-cat="<?= e($rawCat) ?>"><?= e(cat_label($rawCat)) ?></span>
+                <span class="event-cat-badge" data-cat="<?= e($rawCat) ?>">
+                  <?= e(cat_label($rawCat)) ?>
+                </span>
                 <h3 class="text-royal-ink event-card-title text-lg font-bold"><?= e($item['title'] ?? '') ?></h3>
                 <?php if (!empty($item['venue']) || !empty($item['host'])): ?>
                   <div class="event-meta-list">
@@ -102,53 +105,10 @@ foreach ($dayOptions as $dOpt) {
                 <?php endif; ?>
               </div>
             </article>
-          <?php endforeach; ?>
-        </div>
-      </section>
-    <?php else: ?>
-      <section class="agenda-day-card">
-        <header class="agenda-day-bar">
-          <div class="agenda-day-bar-left">
-            <span class="event-day-icon"><?= render_icon('cal', 17) ?></span>
-            <h2 class="agenda-day-title"><?= e(day_label($groupDay)) ?></h2>
           </div>
-          <span class="agenda-day-count"><?= count($rows) ?> <?= e(t('กิจกรรม', 'events')) ?></span>
-        </header>
-        <div class="agenda-list">
-          <?php foreach ($rows as $item): ?>
-            <?php $rawCat = (string) ($item['cat'] ?? 'ทั่วไป'); ?>
-            <article class="agenda-row">
-              <div class="agenda-time">
-                <span class="agenda-time-dot" aria-hidden="true"></span>
-                <span><?= e($item['time'] ?? '') ?></span>
-              </div>
-              <div class="agenda-main">
-                <h3 class="agenda-title"><?= e($item['title'] ?? '') ?></h3>
-                <?php if (!empty($item['venue']) || !empty($item['host'])): ?>
-                  <div class="agenda-meta">
-                    <?php if (!empty($item['venue'])): ?>
-                      <span class="agenda-meta-item"><?= render_icon('pin', 14) ?><span><?= e($item['venue']) ?></span></span>
-                    <?php endif; ?>
-                    <?php if (!empty($item['host'])): ?>
-                      <span class="agenda-meta-item"><?= render_icon('mic', 14) ?><span><?= e($item['host']) ?></span></span>
-                    <?php endif; ?>
-                  </div>
-                <?php endif; ?>
-                <?php if (!empty($item['desc'])): ?>
-                  <details class="agenda-details">
-                    <summary><?= e(t('รายละเอียดเพิ่มเติม', 'More details')) ?></summary>
-                    <p class="agenda-details-text"><?= e($item['desc']) ?></p>
-                  </details>
-                <?php endif; ?>
-              </div>
-              <div class="agenda-cat-col">
-                <span class="event-cat-badge" data-cat="<?= e($rawCat) ?>"><?= e(cat_label($rawCat)) ?></span>
-              </div>
-            </article>
-          <?php endforeach; ?>
-        </div>
-      </section>
-    <?php endif; ?>
+        <?php endforeach; ?>
+      </div>
+    </section>
   <?php endforeach; ?>
 <?php endif; ?>
 

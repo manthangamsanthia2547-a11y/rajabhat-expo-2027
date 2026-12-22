@@ -2234,68 +2234,73 @@ body {
 
 @media (hover: hover) {
   .card-soft-hover:hover {
-    transform: translateY(-3px);
-    border-color: rgba(19, 43, 99, 0.28);
+    transform: translateY(-5px);
+    border-color: rgba(83, 117, 197, 0.6);
     box-shadow:
-      0 14px 28px -14px rgba(15, 23, 42, 0.18),
-      0 4px 10px -4px rgba(15, 23, 42, 0.08);
+      0 22px 44px -18px rgba(19, 43, 99, 0.32),
+      0 6px 16px -6px rgba(47, 81, 159, 0.2),
+      0 0 0 4px rgba(172, 190, 231, 0.16);
   }
   .card-soft-hover:hover::before {
-    width: 56%;
+    width: 72%;
   }
   .card-soft-hover:hover .text-royal-ink {
     color: #132b63;
   }
   .card-soft-hover:hover .highlight-medallion {
-    border-color: #d6ad68;
+    border-color: #d2dcf2;
     box-shadow:
-      inset 0 0 0 2px rgba(245, 223, 174, 0.32),
-      0 10px 20px -8px rgba(15, 23, 42, 0.35);
+      inset 0 0 0 2px rgba(172, 190, 231, 0.45),
+      0 14px 28px -8px rgba(19, 43, 99, 0.55),
+      0 0 0 6px rgba(172, 190, 231, 0.28);
   }
   /* "View more" arrows nudge forward */
   .card-soft-hover:hover a:not(.media-zoom-frame) svg {
-    transform: translateX(3px);
+    transform: translateX(4px);
   }
 }
 
-/* --- 2. Images: clean subtle zoom on hover (no bright/glowing veil) --- */
+/* --- 2. Images: soft purple veil on hover (news, speakers) --- */
 @media (hover: hover) {
   .media-zoom-frame::after {
-    display: none;
+    background: linear-gradient(160deg, rgba(7, 23, 61, 0.08) 0%, rgba(47, 81, 159, 0.14) 55%, rgba(172, 190, 231, 0.22) 100%);
   }
   .card-soft-hover:hover .media-zoom-frame img,
   .media-zoom-frame:hover img {
-    transform: scale(1.03);
-    filter: none;
+    transform: scale(1.06);
+    filter: saturate(1.06);
   }
   .news-card:hover .media-zoom-frame::after {
-    opacity: 0;
+    opacity: 0.85;
   }
 }
 
 /* --- 3. News card details --- */
 .news-date-pill {
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 260ms ease, box-shadow 260ms ease;
 }
 
 .news-card-footer {
-  transition: border-color 220ms ease;
+  transition: border-color 260ms ease;
 }
 
 @media (hover: hover) {
   .news-card:hover .news-date-pill {
-    transform: translateY(-1px);
-    background: rgba(19, 43, 99, 0.94);
-    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.3);
+    transform: translateY(-2px);
+    background: rgba(19, 43, 99, 0.95);
+    border-color: rgba(172, 190, 231, 0.6);
+    box-shadow: 0 8px 18px -4px rgba(7, 23, 61, 0.45);
   }
   .news-card:hover .news-card-footer {
-    border-top-color: rgba(19, 43, 99, 0.16);
+    border-top-color: rgba(83, 117, 197, 0.4);
   }
   .news-card:hover .news-arrow-circle,
   .news-arrow-circle:hover {
-    background: linear-gradient(135deg, #2f519f 0%, #132b63 100%);
-    transform: translateX(3px);
-    box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.28);
+    background: linear-gradient(135deg, #5375c5 0%, #2f519f 50%, #132b63 100%);
+    transform: translateX(4px) rotate(-8deg);
+    box-shadow:
+      0 8px 18px -4px rgba(19, 43, 99, 0.5),
+      0 0 0 4px rgba(172, 190, 231, 0.3);
   }
 }
 
@@ -4775,372 +4780,3 @@ select.reg-input { cursor: pointer; }
   .mascot-figure img, .mascot-shadow { animation: none; }
 }
 @media print { .site-mascot { display: none; } }
-
-/* ==========================================================================
-   Clean Solid-Color Card Hover (Zero Fading Light Streaks, Zero Glow Rings)
-   ========================================================================== */
-.card-soft-hover::before {
-  display: none !important;
-}
-
-.highlight-card,
-.reg-grid > .card-soft-hover {
-  transition:
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 240ms ease,
-    border-color 240ms ease,
-    box-shadow 240ms ease;
-}
-
-@media (hover: hover) {
-  /* Crisp White Card + Clean Solid Royal Blue Border on Hover (Zero Glow, Zero Light Streak) */
-  .highlight-card:hover,
-  .reg-grid > .card-soft-hover:hover {
-    transform: translateY(-3px);
-    background: #ffffff !important;
-    border-color: #2f519f !important;
-    box-shadow: 0 12px 24px -14px rgba(15, 23, 42, 0.14) !important;
-  }
-
-  .highlight-card:hover .highlight-medallion,
-  .reg-grid > .card-soft-hover:hover .highlight-medallion {
-    transform: translateY(-2px);
-    border-color: #d6ad68 !important;
-    box-shadow: 0 6px 14px -6px rgba(11, 47, 131, 0.28) !important;
-  }
-
-  .highlight-card:hover h3,
-  .highlight-card:hover .text-royal-ink,
-  .reg-grid > .card-soft-hover:hover h3,
-  .reg-grid > .card-soft-hover:hover .text-royal-ink {
-    color: #0b2f83 !important;
-  }
-}
-
-/* ==========================================================================
-   Clean Scannable Agenda Table (Schedule & Conference Pages)
-   ========================================================================== */
-.agenda-day-card {
-  margin-bottom: 1.75rem;
-  border-radius: 20px;
-  overflow: hidden;
-  background: #ffffff;
-  border: 1px solid #dce5f2;
-  box-shadow: 0 10px 26px -14px rgba(11, 47, 131, 0.12);
-}
-
-.agenda-day-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.9rem 1.35rem;
-  background: linear-gradient(90deg, #eef4fc 0%, #f8fafd 100%);
-  border-bottom: 1px solid #dce5f2;
-}
-
-.agenda-day-bar-left {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-}
-
-.agenda-day-title {
-  margin: 0;
-  font-size: 1.08rem;
-  font-weight: 800;
-  color: #0b2f83;
-}
-
-.agenda-day-count {
-  padding: 0.24rem 0.7rem;
-  border-radius: 9999px;
-  background: #ffffff;
-  border: 1px solid #d5e1ef;
-  color: #13347a;
-  font-size: 0.78rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.agenda-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.agenda-row {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.5rem;
-  padding: 1rem 1.35rem;
-  border-bottom: 1px solid #edf2f8;
-  transition: background-color 180ms ease;
-}
-
-.agenda-row:last-child {
-  border-bottom: 0;
-}
-
-@media (hover: hover) {
-  .agenda-row:hover {
-    background: #f7faff;
-  }
-}
-
-@media (min-width: 768px) {
-  .agenda-row {
-    grid-template-columns: 150px 1fr auto;
-    align-items: start;
-    gap: 1.25rem;
-    padding: 0.95rem 1.45rem;
-  }
-}
-
-.agenda-time {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.88rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: #0b2f83;
-  white-space: nowrap;
-  padding-top: 0.12rem;
-}
-
-.agenda-time-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: #d6ad68;
-  flex-shrink: 0;
-}
-
-.agenda-main {
-  min-width: 0;
-}
-
-.agenda-title {
-  margin: 0;
-  font-size: 0.98rem;
-  font-weight: 700;
-  line-height: 1.45;
-  color: #142b50;
-}
-
-.agenda-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.1rem;
-  margin-top: 0.35rem;
-}
-
-.agenda-meta-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.83rem;
-  color: #556581;
-  line-height: 1.4;
-}
-
-.agenda-meta-item svg {
-  color: #2f519f;
-  flex-shrink: 0;
-}
-
-.agenda-details {
-  margin-top: 0.4rem;
-}
-
-.agenda-details > summary {
-  display: inline-flex;
-  align-items: center;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #1555a6;
-  cursor: pointer;
-  user-select: none;
-}
-
-.agenda-details > summary:hover {
-  text-decoration: underline;
-}
-
-.agenda-details-text {
-  margin: 0.45rem 0 0;
-  padding: 0.6rem 0.85rem;
-  border-radius: 10px;
-  background: #f5f8fd;
-  border-left: 3px solid #d6ad68;
-  font-size: 0.84rem;
-  line-height: 1.65;
-  color: #475569;
-  white-space: pre-line;
-}
-
-.agenda-cat-col {
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
-}
-
-@media (min-width: 768px) {
-  .agenda-cat-col {
-    justify-content: flex-end;
-    padding-top: 0.05rem;
-  }
-}
-
-/* ==========================================================================
-   Clean & Simple Readability Mode (No Distracting Glows, Waves, or Heavy FX)
-   ========================================================================== */
-
-/* 1. Turn off distracting decorative FX, particles, light sweeps, and silk waves */
-.tech-network,
-.highlights-silk-waves,
-.hero-ambient-orb,
-.btn-gold::before,
-.btn-primary::before,
-.stat-glass-card::before,
-.stat-glass-card::after,
-.filter-form-card::before,
-.card-soft-hover::before,
-.media-zoom-frame::after,
-.bg-royal-band::after {
-  display: none !important;
-  animation: none !important;
-}
-
-.thai-corner {
-  display: none !important;
-}
-
-/* 2. Calm, crisp solid surfaces (easy on the eyes, zero busy gradients) */
-.highlights-section,
-.section-news-soft,
-.section-register-silk,
-.inner-page-surface,
-.thai-lattice-light {
-  background: #f8f9fb !important;
-}
-
-.card-soft,
-.highlight-card,
-.news-card,
-.inner-control-dock,
-.agenda-day-card,
-.service-card {
-  background: #ffffff !important;
-  border: 1px solid #dde3ec !important;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-/* 3. Calm, predictable hover states (no jumping, no spinning, no glowing rings) */
-.card-soft-hover:hover,
-.highlight-card:hover,
-.news-card:hover,
-.reg-grid > .card-soft-hover:hover,
-.stat-glass-card:hover,
-.filter-form-card:hover {
-  transform: none !important;
-  border-color: #9fb3d4 !important;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
-}
-
-.card-soft-hover:hover .highlight-medallion,
-.highlight-card:hover .highlight-medallion,
-.reg-grid > .card-soft-hover:hover .highlight-medallion,
-.card-soft-hover:hover a svg,
-.btn-soft:hover,
-.btn-soft:hover svg,
-.news-card:hover .news-date-pill,
-.news-card:hover .news-arrow-circle,
-.news-arrow-circle:hover {
-  transform: none !important;
-  box-shadow: none !important;
-}
-
-.card-soft-hover:hover .media-zoom-frame img,
-.media-zoom-frame:hover img {
-  transform: none !important;
-  filter: none !important;
-}
-
-.search-field-wrap:focus-within .search-field-icon,
-.filter-form-card.is-searching .search-field-icon {
-  animation: none !important;
-}
-
-/* 4. Show content immediately without scroll fade-in delays */
-.reveal-item {
-  opacity: 1 !important;
-  transform: none !important;
-  transition: none !important;
-}
-
-/* 5. Clean solid Stat Cards (clear readability, no glass glare) */
-.stat-glass-card {
-  background: rgba(255, 255, 255, 0.12) !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-/* 6. Clean neutral dock shadow (no double border on nested search form) */
-.inner-control-dock {
-  margin-top: -2rem;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
-}
-
-.inner-control-dock .filter-form-card,
-.inner-control-dock .filter-form-card:hover {
-  border: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  padding: 0 !important;
-}
-
-/* 7. Tone down glaring brightness on inner page cover banners */
-@media (min-width: 768px) {
-  .page-header-banner.page-header-schedule,
-  .page-header-banner.page-header-exhibition,
-  .page-header-banner.page-header-conference,
-  .page-header-banner.page-header-speakers,
-  .page-header-banner.page-header-documents,
-  .page-header-banner.page-header-certificates,
-  .page-header-banner.page-header-news,
-  .page-header-banner.page-header-about,
-  .page-header-banner.page-header-login,
-  .page-header-banner.page-header-register,
-  .page-header-banner.page-header-statistics {
-    background-image:
-      linear-gradient(90deg,
-        rgba(11, 31, 74, 0.9) 0%,
-        rgba(17, 43, 99, 0.72) 34%,
-        rgba(17, 43, 99, 0.44) 68%,
-        rgba(11, 31, 74, 0.34) 100%),
-      var(--page-cover) !important;
-  }
-}
-
-@media (max-width: 767px) {
-  .page-header-banner.page-header-schedule,
-  .page-header-banner.page-header-exhibition,
-  .page-header-banner.page-header-conference,
-  .page-header-banner.page-header-speakers,
-  .page-header-banner.page-header-documents,
-  .page-header-banner.page-header-certificates,
-  .page-header-banner.page-header-news,
-  .page-header-banner.page-header-about,
-  .page-header-banner.page-header-login,
-  .page-header-banner.page-header-register,
-  .page-header-banner.page-header-statistics {
-    background-image:
-      linear-gradient(180deg, rgba(11, 31, 74, 0.84) 0%, rgba(17, 43, 99, 0.74) 100%),
-      var(--page-cover) !important;
-  }
-}
