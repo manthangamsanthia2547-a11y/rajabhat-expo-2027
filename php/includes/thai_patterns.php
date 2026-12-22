@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 function render_kanok_corner_svg(string $posClass, string $tone = 'gold'): string
 {
-    $primary   = $tone === 'purple' ? '#684477' : '#d6ad68';
+    $primary   = $tone === 'purple' ? '#2b4990' : '#d6ad68';
     $secondary = $tone === 'purple' ? '#d6ad68' : '#f0dca9';
-    $accent    = '#9274a3';
+    $accent    = '#5a78bd';
 
     return '<svg aria-hidden="true" class="thai-corner ' . e($posClass) . '" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">'
         // Flowing digital silk ribbon arc
@@ -86,7 +86,7 @@ function render_prajamyam_divider(): string
         . '<span class="thai-divider-line"></span>'
         . '<svg width="42" height="36" viewBox="0 0 42 36" fill="none" class="shrink-0">'
         . '<path d="M21 2L26 13.5L39 18L26 22.5L21 34L16 22.5L3 18L16 13.5Z" stroke="#d6ad68" stroke-width="1.35" fill="#fffaf0"/>'
-        . '<path d="M21 8L24.2 15L32 18L24.2 21L21 28L17.8 21L10 18L17.8 15Z" stroke="#684477" stroke-opacity="0.45" stroke-width="0.95"/>'
+        . '<path d="M21 8L24.2 15L32 18L24.2 21L21 28L17.8 21L10 18L17.8 15Z" stroke="#2b4990" stroke-opacity="0.45" stroke-width="0.95"/>'
         . '<circle cx="21" cy="18" r="2.8" fill="#d6ad68"/>'
         . '</svg>'
         . '<span class="thai-divider-line"></span>'
@@ -107,15 +107,15 @@ function render_silk_wave_bg(): string
     return '<svg aria-hidden="true" class="highlights-silk-waves" viewBox="0 0 1440 820" preserveAspectRatio="none" fill="none">'
         . '<defs>'
         . '<linearGradient id="silkCurveGold" x1="0" y1="0" x2="1" y2="0">'
-        . '<stop offset="0%" stop-color="#9274a3" stop-opacity="0"/>'
-        . '<stop offset="32%" stop-color="#c7acd0" stop-opacity="0.45"/>'
-        . '<stop offset="68%" stop-color="#d6ad68" stop-opacity="0.34"/>'
-        . '<stop offset="100%" stop-color="#f0dca9" stop-opacity="0"/>'
+        . '<stop offset="0%" stop-color="#5375c5" stop-opacity="0"/>'
+        . '<stop offset="32%" stop-color="#acbee7" stop-opacity="0.45"/>'
+        . '<stop offset="68%" stop-color="#0c6028" stop-opacity="0.22"/>'
+        . '<stop offset="100%" stop-color="#f1c732" stop-opacity="0"/>'
         . '</linearGradient>'
         . '<linearGradient id="silkRibbonSoft" x1="0" y1="0" x2="1" y2="1">'
-        . '<stop offset="0%" stop-color="#e4d7e9" stop-opacity="0.46"/>'
-        . '<stop offset="52%" stop-color="#faf7f5" stop-opacity="0"/>'
-        . '<stop offset="100%" stop-color="#c7acd0" stop-opacity="0.28"/>'
+        . '<stop offset="0%" stop-color="#acbee7" stop-opacity="0.22"/>'
+        . '<stop offset="52%" stop-color="#f2f0e4" stop-opacity="0"/>'
+        . '<stop offset="100%" stop-color="#0c6028" stop-opacity="0.12"/>'
         . '</linearGradient>'
         . '</defs>'
         . '<path d="M-40 120C240 20 520 190 860 110C1140 44 1320 95 1480 40V0H-40V120Z" fill="url(#silkRibbonSoft)"/>'

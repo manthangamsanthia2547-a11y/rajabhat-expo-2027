@@ -35,7 +35,7 @@ foreach (array_slice(NAV_ITEMS, 0, 11) as [$id, $th, $eng]) {
     </a>
     <div class="mx-auto flex max-w-[1520px] items-center justify-center">
       <div class="nav-pill-shell border-gradient-gold flex items-center gap-2.5 rounded-full px-5 py-2">
-        <a aria-label="<?= e(t('หน้าแรก', 'Home')) ?>" href="<?= e(page_url('')) ?>" class="inline-flex shrink-0 items-center gap-2.5 rounded-full py-1 pr-3 pl-1.5 text-base font-bold text-[#43204f] transition-colors duration-200 hover:text-[#684477] xl:pr-4">
+        <a aria-label="<?= e(t('หน้าแรก', 'Home')) ?>" href="<?= e(page_url('')) ?>" class="inline-flex shrink-0 items-center gap-2.5 rounded-full py-1 pr-3 pl-1.5 text-base font-bold text-[#061b4d] transition-colors duration-200 hover:text-[#0b2f83] xl:pr-4">
           <?= render_img(MEDIA['logoRajabhatU'], t('มหาวิทยาลัยราชภัฏ', 'Rajabhat University'), 'header-logo-seal', true) ?>
           <span class="header-logo-divider" aria-hidden="true"></span>
           <?= render_img(MEDIA['logoExpo'], 'Rajabhat Expo 2027 · ราชภัฏเพื่อแผ่นดิน', 'header-logo-expo', true) ?>

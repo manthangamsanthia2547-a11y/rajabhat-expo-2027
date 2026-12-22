@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 $palette = [
-    ['Royal Violet', '#684477'],
-    ['Lavender', '#9274a3'],
+    ['Royal Violet', '#2b4990'],
+    ['Lavender', '#5a78bd'],
     ['Light Lavender', '#ebedf0'],
     ['Champagne Gold', '#D6AD68'],
     ['Soft Gold', '#F5DFAE'],
