@@ -166,7 +166,7 @@ function render_news_card(array $item): string
         . '<span class="news-date-pill">' . render_icon('cal', 13) . '<span>' . e($dateShort) . '</span></span>'
         . '</a>'
         . '<div class="flex flex-1 flex-col p-5">'
-        . '<h3 class="text-royal-ink text-[17px] leading-snug font-bold"><a class="transition-colors duration-200 hover:text-[#2b4990]" href="' . e($url) . '">' . e($title) . '</a></h3>'
+        . '<h3 class="text-royal-ink text-[17px] leading-snug font-bold"><a class="transition-colors duration-200 hover:text-[#684477]" href="' . e($url) . '">' . e($title) . '</a></h3>'
         . '<p class="highlight-desc mt-2 line-clamp-2 text-[13.5px]">' . e($desc) . '</p>'
         . '<div class="news-card-footer mt-auto flex items-center justify-between gap-2 pt-3.5">'
         . '<span class="news-cat-label inline-flex items-center gap-1.5 text-xs font-semibold">' . render_icon($catIcon, 15) . '<span>' . e($cat) . '</span></span>'
@@ -221,7 +221,8 @@ function render_stats_band(): string
             . '</div>';
     }
 
-    return '<section class="bg-royal-band thai-lattice-royal relative overflow-hidden py-13 text-white">'
+    return '<section class="bg-royal-band thai-lattice-royal stats-band-tech relative overflow-hidden py-13 text-white">'
+        . '<canvas class="tech-network" aria-hidden="true"></canvas>'
         . render_kanok_corners('gold', true)
         . render_weave('top-0 right-0 w-[400px] text-gold-champagne opacity-20')
         . '<div class="' . WRAP_CLASS . ' relative z-10">'
