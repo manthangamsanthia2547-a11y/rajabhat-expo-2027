@@ -26,6 +26,20 @@ $days = [
     t('16 กุมภาพันธ์ 2570', '16 February 2027'),
     t('ตลอดทั้ง 4 วัน', 'All 4 days'),
 ];
+
+// messages for assets/js/register-form.js (validation + confirm dialog)
+$regFormAttrs = ' data-reg-validate'
+    . ' data-msg-required="' . e(t('กรุณากรอก{field}', 'Please enter {field}')) . '"'
+    . ' data-msg-select="' . e(t('กรุณาเลือก{field}', 'Please choose {field}')) . '"'
+    . ' data-msg-email="' . e(t('รูปแบบอีเมลไม่ถูกต้อง เช่น name@example.com', 'Invalid email, e.g. name@example.com')) . '"'
+    . ' data-msg-phone="' . e(t('เบอร์โทรศัพท์ไม่ถูกต้อง กรอกตัวเลข 9–10 หลัก', 'Invalid phone number — use 9–10 digits')) . '"'
+    . ' data-msg-members="' . e(t('กรุณาเพิ่มรายชื่อสมาชิกอย่างน้อย 1 คน', 'Please add at least one member')) . '"'
+    . ' data-msg-summary="' . e(t('กรอกข้อมูลยังไม่ครบหรือไม่ถูกต้อง {n} ช่อง กรุณาตรวจสอบช่องที่มีกรอบสีแดง', '{n} field(s) are missing or invalid — please check the fields marked in red')) . '"'
+    . ' data-confirm-title="' . e(t('ตรวจสอบข้อมูลก่อนยืนยัน', 'Check your details')) . '"'
+    . ' data-confirm-desc="' . e(t('ข้อมูลที่กรอกครบถ้วนและถูกต้องหรือไม่?', 'Are all of these details complete and correct?')) . '"'
+    . ' data-confirm-edit="' . e(t('แก้ไขข้อมูล', 'Edit')) . '"'
+    . ' data-confirm-ok="' . e(t('ถูกต้อง ยืนยันการลงทะเบียน', 'Yes, confirm registration')) . '"'
+    . ' data-members-label="' . e(t('รายชื่อสมาชิก', 'Members')) . '"';
 ?>
 <section class="page-header-banner page-header-register bg-royal-band thai-lattice-royal relative overflow-hidden text-white">
   <?= render_kanok_corners('gold', true) ?>
@@ -58,7 +72,7 @@ $days = [
     </div>
   </header>
 
-  <form action="<?= e(page_url('register-success')) ?>" method="post" class="reg-form">
+  <form action="<?= e(page_url('register-success')) ?>" method="post" class="reg-form"<?= $regFormAttrs ?>>
     <label class="service-field">
       <span class="service-field-label"><?= e(t('คำนำหน้า', 'Title')) ?></span>
       <select name="title" class="<?= FIELD_CLASS ?> reg-input">
@@ -115,3 +129,4 @@ $days = [
 
   </div>
 </div>
+<script defer src="<?= e(asset_url('assets/js/register-form.js')) ?>"></script>

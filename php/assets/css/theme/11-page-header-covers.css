@@ -137,7 +137,7 @@
 .page-header-banner.page-header-about        { --page-cover: url('../../media/covers/cover-about.jpg'); }
 .page-header-banner.page-header-login        { --page-cover: url('../../media/covers/cover-login.jpg'); }
 .page-header-banner.page-header-register     { --page-cover: url('../../media/covers/cover-register.jpg'); }
-.page-header-banner.page-header-statistics   { --page-cover: url('../../media/covers/cover-statistics.jpg'); }
+.page-header-banner.page-header-statistics   { --page-cover: url('../../media/covers/cover-statistics-chart.jpg'); }
 
 .page-header-banner.page-header-speakers::after,
 .page-header-banner.page-header-documents::after,

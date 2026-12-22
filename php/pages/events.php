@@ -12,8 +12,8 @@ $allCats = unique_cats($all);
 $filtered = filter_events($all, $activeDay, $cat, $q);
 
 $descMap = [
-    'schedule'   => t('กำหนดการกิจกรรมตลอดการจัดงาน · 20–22 สิงหาคม 2569', 'Explore the full three-day programme'),
-    'conference' => t('เวทีเสวนาวิชาการโดยผู้ทรงคุณวุฒิระดับประเทศ · 15 หัวข้อ', '15 conference and seminar sessions'),
+    'schedule'   => t('กำหนดการกิจกรรมตลอดการจัดงาน · 13–16 กุมภาพันธ์ 2570', 'The full programme · 13–16 February 2027'),
+    'conference' => t('เวทีเสวนาวิชาการโดยผู้ทรงคุณวุฒิระดับประเทศ', 'Conference and seminar sessions'),
     'exhibition' => t('นิทรรศการผลงานวิจัยและนวัตกรรมจากทั่วภาคอีสาน', 'Research and innovation from across Isan'),
 ];
 
@@ -29,7 +29,7 @@ foreach ($dayOptions as $dOpt) {
 <div class="inner-control-dock">
   <div class="dock-header-row">
     <div class="dock-tabs-group" aria-label="<?= e(t('เลือกวันจัดงาน', 'Select event day')) ?>">
-      <?php foreach ($dayOptions as $d): ?>
+      <?php foreach (empty($all) ? [] : $dayOptions as $d): ?>
         <a
           href="<?= e(page_url($page, ['day' => $d, 'q' => $q, 'cat' => $cat])) ?>"
           aria-current="<?= $activeDay === $d ? 'true' : 'false' ?>"
@@ -56,9 +56,14 @@ foreach ($dayOptions as $dOpt) {
 </div>
 
 <?php if (empty($filtered)): ?>
-  <?= render_empty_state() ?>
+  <?= render_empty_state(empty($all)) ?>
 <?php else: ?>
-  <?php foreach ([0, 20, 21, 22] as $groupDay): ?>
+  <?php
+  // dated days first, then the "all three days" group last
+  $groupDays = array_values(array_filter($dayOptions, fn ($d) => $d > 0));
+  $groupDays[] = 0;
+  ?>
+  <?php foreach ($groupDays as $groupDay): ?>
     <?php
     $rows = array_values(array_filter($filtered, fn ($x) => (int) ($x['day'] ?? 0) === $groupDay));
     if (empty($rows)) continue;

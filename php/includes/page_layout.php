@@ -36,13 +36,3 @@ function render_page_end(): string
     return '</div></div>';
 }
 
-function render_survey_band(): string
-{
-    return '<section class="border-gold-soft border-t bg-white">'
-        . '<div class="' . WRAP_CLASS . ' flex flex-wrap items-center justify-between gap-4 py-7">'
-        . '<h2 class="text-royal-ink font-bold">' . e(t('แบบประเมินความพึงพอใจ', 'Event feedback')) . '</h2>'
-        . '<div class="flex flex-wrap gap-3">'
-        . render_btn('https://forms.gle/x13E26yLbhkfuBie6', t('สำหรับผู้เข้าร่วมงาน', 'Attendee survey'), 'outline', 'external')
-        . render_btn('https://forms.gle/iYKw59agJfjeEc7o6', t('สำหรับผู้ร่วมจัดนิทรรศการ', 'Exhibitor survey'), 'outline', 'external')
-        . '</div></div></section>';
-}

@@ -6,7 +6,7 @@ declare(strict_types=1);
     <canvas class="tech-network" aria-hidden="true"></canvas>
     <?= render_footer_wave_border() ?>
     <?= render_kanok_bottom('gold') ?>
-    <div class="<?= WRAP_CLASS ?> relative grid gap-7 py-12 sm:grid-cols-2 lg:grid-cols-[1.05fr_0.9fr_1.15fr_auto]">
+    <div class="<?= WRAP_CLASS ?> relative grid gap-7 py-12 sm:grid-cols-2 lg:grid-cols-3">
       <div>
         <div class="flex shrink-0 items-center gap-2.5">
           <span class="font-display text-gold-champagne text-[32px] leading-none tracking-[-.05em] italic">2027</span>
@@ -36,16 +36,8 @@ declare(strict_types=1);
       </div>
       <div>
         <h2 class="text-gold-champagne mb-3 font-bold"><?= e(t('ติดต่อเรา', 'Contact Us')) ?></h2>
-        <a class="footer-link inline-flex min-h-9 items-center text-sm" href="https://www.facebook.com/profile.php?id=61591842899776" target="_blank" rel="noopener">Facebook · Regional Research Expo</a>
-        <p class="text-pearl-soft mt-1 text-sm">LINE: @Regionalexpo14</p>
-        <p class="mt-1 flex flex-wrap gap-3 text-sm">
-          <a class="footer-link inline-flex min-h-9 items-center" href="tel:0918035884">0918035884</a>
-          <a class="footer-link inline-flex min-h-9 items-center" href="tel:090261974">090261974</a>
-        </p>
-      </div>
-      <div>
-        <?= render_img('assets/media/source/line-qr.webp', 'LINE QR Code @Regionalexpo14', 'size-[102px] rounded-[16px] bg-white p-1.5 object-contain shadow-[0_8px_22px_-6px_rgba(0,0,0,0.3)]') ?>
-        <p class="text-pearl-soft mt-2 text-sm"><?= e(t('สแกนเพิ่มเพื่อน LINE', 'Scan for LINE')) ?></p>
+        <p class="text-pearl-soft text-sm"><?= e(t('มีคำถามเกี่ยวกับงาน ส่งข้อความถึงทีมงานได้ที่หน้าติดต่อเรา', 'Questions about the expo? Send the team a message.')) ?></p>
+        <a class="footer-link mt-1 inline-flex min-h-9 items-center text-sm" href="<?= e(page_url('contact')) ?>"><?= e(t('ติดต่อทีมงาน', 'Contact the team')) ?></a>
       </div>
     </div>
     <div class="<?= WRAP_CLASS ?> footer-bottom-bar relative flex flex-wrap items-center justify-between gap-x-4 py-3.5 text-sm">

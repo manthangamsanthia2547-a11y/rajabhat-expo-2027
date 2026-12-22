@@ -91,6 +91,7 @@
 }
 
 .event-details-body {
+  white-space: pre-line;
   margin-top: 0.5rem;
   padding-top: 0.65rem;
   border-top: 1px solid rgba(214, 173, 104, 0.24);

@@ -1,0 +1,106 @@
+/* ==========================================================
+   Certificates: in-site search result message (cert-result)
+   ========================================================== */
+.cert-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin-top: 1.1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 16px;
+  background: #fdf1f1;
+  border: 1px solid rgba(200, 40, 40, 0.28);
+}
+/* icon: solid red chip = warning */
+.cert-result-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 9999px;
+  background: #c62828;
+  color: #fff;
+}
+.cert-result-title {
+  color: #9b1c1c;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: break-word;
+}
+.cert-result-name { color: #c62828; }
+.cert-result-desc {
+  margin-top: 0.3rem;
+  color: #6b4a4a;
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+
+/* status note: neutral grey = general info */
+.cert-status-note {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1.1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: #f5f6f8;
+}
+.cert-status-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 12px;
+  background: #fff;
+  color: #6b7280;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+}
+.cert-status-note p { display: flex; flex-direction: column; gap: 0.1rem; line-height: 1.5; }
+.cert-status-note strong { color: #374151; font-size: 0.9rem; font-weight: 700; }
+.cert-status-note p span { color: #6b7280; font-size: 0.82rem; }
+
+/* Documents: file not yet published on the new site */
+.doc-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 9999px;
+  border: 1px dashed rgba(166, 112, 26, 0.45);
+  background: #fffaf0;
+  color: #8a6420;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Coming-soon state for pages whose content is not published yet */
+.coming-soon-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+.coming-soon-title { color: #0b2a6f; font-size: 1.15rem; font-weight: 800; }
+.coming-soon-desc { max-width: 34rem; color: #5d6678; font-size: 0.9rem; line-height: 1.7; }
+.stx-kpis > .coming-soon-state { grid-column: 1 / -1; }
+
+/* in-place search (assets/js/cert-search.js) */
+.service-cert-form button.is-loading { opacity: 0.7; cursor: wait; }
+[data-cert-result].is-loading { opacity: 0.5; transition: opacity 0.15s; }
+.cert-result-in { animation: cert-result-in 0.25s ease-out; }
+@keyframes cert-result-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* sign-in failed message sits above the login form */
+.cert-result[role="alert"] { margin: 0.25rem 0 1.25rem; }
+/* login result lives inside the form, right above the sign-in button */
+[data-login-result]:not(:has(.cert-result)) { display: none; }
+[data-login-result] .cert-result[role="alert"] { margin: 0; }
+.service-login-submit.is-loading { opacity: 0.75; cursor: wait; }

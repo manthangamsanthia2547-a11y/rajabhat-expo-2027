@@ -36,7 +36,7 @@ if ($spId !== null && isset($speakers[$spId])) {
 
 $filtered = filter_speakers($speakers, $q);
 
-echo render_page_start('speakers', t('ผู้ทรงคุณวุฒิและวิทยากรในงานมหกรรมวิจัย · 17 ท่าน', 'Official speaker directory · 17 distinguished speakers.'));
+echo render_page_start('speakers', t('ผู้ทรงคุณวุฒิและวิทยากรในงาน Rajabhat Expo 2027', 'Speakers at Rajabhat Expo 2027.'));
 ?>
 <div class="inner-control-dock">
   <div class="dock-header-row">
@@ -54,7 +54,7 @@ echo render_page_start('speakers', t('ผู้ทรงคุณวุฒิแ
 </div>
 
 <?php if (empty($filtered)): ?>
-  <?= render_empty_state() ?>
+  <?= render_empty_state(empty($speakers)) ?>
 <?php else: ?>
   <div class="speakers-grid">
     <?php foreach ($filtered as $idx => $sp): ?>
