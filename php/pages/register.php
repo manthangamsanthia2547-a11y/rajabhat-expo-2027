@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 
-$info  = event_info();
-$facts = $info['facts'] ?? [];
 $steps = [
     ['people', t('เลือกประเภทการลงทะเบียน', 'Choose a registration type'), t('ดูรายละเอียดแต่ละประเภท แล้วเลือกประเภทที่ตรงกับคุณ', 'Review the types and pick the one that fits you.')],
     ['file',   t('กรอกแบบฟอร์มลงทะเบียน', 'Fill in the form'), t('กรอกข้อมูลในแบบฟอร์ม แล้วกดยืนยันการลงทะเบียน', 'Complete the form and confirm your registration.')],
@@ -14,21 +12,6 @@ echo render_page_start(
     t('เลือกประเภทการเข้าร่วมงาน แล้วกดไปยังแบบฟอร์มลงทะเบียน', 'Choose how you want to take part, then open the registration form.')
 );
 ?>
-<?php if (!empty($facts)): ?>
-  <div class="reg-facts">
-    <?php $factIcons = ['cal', 'pin', 'grad', 'flask']; ?>
-    <?php foreach ($facts as $fi => $f): ?>
-      <div class="reg-fact">
-        <span class="reg-fact-icon" aria-hidden="true"><?= render_icon($factIcons[$fi] ?? 'star', 22) ?></span>
-        <span class="reg-fact-text">
-          <span class="reg-fact-value"><?= e(tr($f['value'])) ?></span>
-          <span class="reg-fact-label"><?= e(tr($f['label'])) ?></span>
-        </span>
-      </div>
-    <?php endforeach; ?>
-  </div>
-<?php endif; ?>
-
 <div class="reg-section-head">
   <p class="kicker-gold"><?= e(t('ประเภทการลงทะเบียน', 'Registration types')) ?></p>
   <h2 class="reg-section-title"><?= e(t('รูปแบบการเข้าร่วมงาน', 'Ways to take part')) ?></h2>
