@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 /**
  * นิยามเนื้อหาที่แอดมินจัดการได้ — ชื่อตาราง/คอลัมน์ทั้งหมดมาจากไฟล์นี้เท่านั้น (ไม่รับจากผู้ใช้)
- * type ของฟิลด์: text | textarea | number | url | image | links | lines
+ * type ของฟิลด์ (ดู field_from_post ใน app.php): text | textarea | number | url | link (https หรือหน้าในเว็บ)
+ *   | rich | category (เลือกจากหมวดหมู่ข่าว) | category_free (พิมพ์หรือเลือกจากค่าที่มีอยู่) | eventday
+ *   | upload_image | upload_file | youtube | statvalue | statrows | switch
  */
 
 const ADMIN_ENTITIES = [
@@ -34,14 +36,15 @@ const ADMIN_ENTITIES = [
         'label'        => 'หมวดหมู่ข่าว',
         'icon'         => 'tag',
         'singular'     => 'หมวดหมู่',
-        'sub'          => 'จัดการหมวดหมู่ที่ใช้จัดกลุ่มข่าว (เลือกได้ในหน้าเพิ่มข่าว)',
-        'search'       => 'name',
+        'sub'          => 'จัดการหมวดหมู่ที่ใช้จัดกลุ่มข่าว (เลือกได้ในหน้าเพิ่มข่าว) · ชื่อภาษาอังกฤษ/จีนใช้แสดงบนเว็บไซต์ภาษานั้น',
+        'search'       => ['name', 'name_en', 'name_zh'],
         'table'        => 'news_categories',
         'new_order'    => 'bottom',
         'order_by'     => 'sort_order ASC, id ASC',
         'no_published' => true,
-        'columns'      => [['name', 'ชื่อหมวดหมู่', 'text'], ['updated_at', 'อัปเดต', 'date']],
+        'columns'      => [['name', 'ชื่อหมวดหมู่', 'text'], ['name_en', 'English', 'text'], ['name_zh', '中文', 'text'], ['updated_at', 'อัปเดต', 'date']],
         'preview'      => [null, null],
+        'i18n'         => ['name'],
         'fields'       => [
             ['name', 'ชื่อหมวดหมู่', 'text', 100, true],
         ],
@@ -50,17 +53,19 @@ const ADMIN_ENTITIES = [
         'label'     => 'แบนเนอร์',
         'icon'      => 'image',
         'singular'  => 'แบนเนอร์',
-        'sub'       => 'ภาพสไลด์หน้าแรกของเว็บไซต์ (ขนาดแนะนำ 1920×700 px)',
-        'search'    => 'title',
+        'sub'       => 'ภาพสไลด์หน้าแรกของเว็บไซต์ (ภาพจอคอมแนะนำ 1920×700 px · ภาพมือถือแนะนำ 1080×1350 px)',
+        'search'    => ['title', 'link_url'],
         'table'     => 'banners',
         'new_order' => 'bottom',
         'order_by'  => 'sort_order ASC, id ASC',
-        'columns'   => [['image', 'ภาพ', 'thumb'], ['title', 'คำอธิบายภาพ', 'text'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
+        'columns'   => [['image', 'ภาพ', 'thumb'], ['title', 'คำอธิบายภาพ', 'text'], ['link_url', 'ลิงก์', 'text'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
         'preview'   => [null, null],
         'i18n'      => ['title'],
         'fields'    => [
-            ['title', 'คำอธิบายภาพ (alt)', 'text', 500, true],
-            ['image', 'ภาพแบนเนอร์',        'upload_image', 500, true],
+            ['title',        'คำอธิบายภาพ (alt)',             'text',         500, true],
+            ['image',        'ภาพแบนเนอร์ (จอคอมพิวเตอร์)',     'upload_image', 500, true],
+            ['image_mobile', 'ภาพสำหรับมือถือ (ไม่บังคับ)',      'upload_image', 500, false],
+            ['link_url',     'ลิงก์เมื่อคลิกแบนเนอร์ (ไม่บังคับ)', 'link',         500, false],
         ],
     ],
     'highlights' => [
@@ -136,9 +141,9 @@ const ADMIN_ENTITIES = [
         'fields'    => [
             ['title',       'ชื่อเอกสาร',                'text',     600, true],
             ['description', 'คำอธิบาย',                  'textarea', 1000, false],
-            ['meta',        'ข้อมูลไฟล์ (เช่น PDF · 3 MB)', 'text',   255, false],
+            ['meta',        'ข้อมูลไฟล์ (เว้นว่าง = ระบบใส่ชนิดและขนาดไฟล์ให้)', 'text', 255, false],
             ['url',         'ไฟล์เอกสาร',                 'upload_file', 500, true],
-            ['category',    'หมวดหมู่',                   'text',     100, false],
+            ['category',    'หมวดหมู่',                   'category_free', 100, false],
         ],
     ],
     'schedule'   => ['label' => 'กำหนดการ',    'icon' => 'calendar', 'singular' => 'กิจกรรม', 'sub' => 'จัดการกำหนดการกิจกรรมตลอดการจัดงาน',  'type' => 'schedule',   'table' => 'events'],
@@ -234,7 +239,7 @@ function admin_entity(string $key): ?array
                 ['day',         'วันที่จัดงาน',              'eventday', 0, false],
                 ['time_text',   'เวลา (เช่น 09.00 – 10.00)', 'text',     60,  false],
                 ['title',       'ชื่อกิจกรรม',               'text',     600, true],
-                ['category',    'หมวดหมู่',                   'text',     100, false],
+                ['category',    'หมวดหมู่',                   'category_free', 100, false],
                 ['venue',       'สถานที่ / รายละเอียด',       'textarea', 2000, false],
                 ['host',        'ผู้ดำเนินรายการ',            'text',     255, false],
                 ['description', 'คำอธิบาย',                   'textarea', 3000, false],

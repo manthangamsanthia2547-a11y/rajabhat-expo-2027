@@ -176,6 +176,29 @@ function youtube_id(string $url): string
  * สไลด์แบนเนอร์หน้าแรก: จากแอดมิน (เฉพาะที่แสดง) — ถ้าไม่มี/ใช้ DB ไม่ได้ ใช้ HERO_BANNERS เดิม
  * @return array<int, array{src: string, mobileSrc: string, altTH: string, altEN: string}>
  */
+/**
+ * ชื่อหมวดหมู่ข่าวแต่ละภาษาที่แอดมินตั้งไว้ (schema v7) — [ชื่อไทย => ['en' => ..., 'zh' => ...]]
+ * DB ใช้ไม่ได้ → [] (cat_label() จะใช้ CAT_EN_MAP แทน)
+ */
+function db_category_names(): array
+{
+    static $map = null;
+    if ($map !== null) {
+        return $map;
+    }
+    $map = [];
+    if (db_content_ready()) {
+        try {
+            foreach (db_all('SELECT name, name_en, name_zh FROM news_categories') as $r) {
+                $map[(string) $r['name']] = ['en' => trim((string) $r['name_en']), 'zh' => trim((string) $r['name_zh'])];
+            }
+        } catch (Throwable $e) {
+            error_log('[expo] category names: ' . $e->getMessage());
+        }
+    }
+    return $map;
+}
+
 function site_banners(): array
 {
     if (db_content_ready()) {
@@ -186,9 +209,11 @@ function site_banners(): array
                 if (trim((string) $r['image']) === '') {
                     continue;
                 }
+                $mobile = trim((string) ($r['image_mobile'] ?? ''));
                 $slides[] = [
                     'src'       => resolve_media((string) $r['image']),
-                    'mobileSrc' => '',
+                    'mobileSrc' => $mobile !== '' ? resolve_media($mobile) : '',
+                    'url'       => trim((string) ($r['link_url'] ?? '')),   // ลิงก์เมื่อคลิกสไลด์ ('' = ไม่มีลิงก์)
                     'altTH'     => content_pick($r, 'title', $lg),
                     'altEN'     => trim((string) $r['title_en']) !== '' ? (string) $r['title_en'] : (string) $r['title'],
                 ];

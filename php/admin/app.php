@@ -313,6 +313,13 @@ function field_from_post(array $f, array $post, array $cur = []): array
                 $out[] = $line;
             }
             return [json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), null];
+        case 'link':
+            // https://... หรือหน้าภายในเว็บ เช่น index.php?page=news&id=3 (ไม่รับ javascript: / data:)
+            $v = clean_text($raw, $max);
+            if (!safe_url_ok($v, true) || str_starts_with($v, '//')) {
+                return [null, "$label ไม่ถูกต้อง (ใช้ลิงก์ที่ขึ้นต้นด้วย https:// หรือหน้าในเว็บ เช่น index.php?page=news)"];
+            }
+            break;
         case 'url':
         case 'image':
             $v = clean_text($raw, $max);
@@ -356,6 +363,60 @@ function field_to_form(array $f, mixed $dbValue): string
         return implode("\n", json_decode($v, true) ?: []);
     }
     return $v;
+}
+
+/**
+ * สถานะของหน้ารายการ (ค้นหา/ตัวกรอง/หน้า) จาก GET หรือ POST — ใช้กลับไปหน้าเดิมหลังสลับสถานะ/จัดลำดับ
+ * @return array{q: string, st: string, cat: string, p: int}
+ */
+function admin_list_state(array $src): array
+{
+    $st = is_string($src['st'] ?? null) ? $src['st'] : '';
+    return [
+        'q'   => clean_text($src['q'] ?? '', 100),
+        'st'  => in_array($st, ['0', '1'], true) ? $st : '',
+        'cat' => clean_text($src['cat'] ?? '', 100),
+        'p'   => max(1, (int) ($src['p'] ?? 1)),
+    ];
+}
+
+/** พารามิเตอร์ URL ของหน้ารายการ (ตัดค่าว่างออก แต่เก็บ st=0 ไว้) */
+function admin_list_return(string $key, array $src): array
+{
+    $s = admin_list_state($src);
+    $s['p'] = $s['p'] > 1 ? (string) $s['p'] : '';
+    return array_filter(['a' => 'list', 'e' => $key] + $s, static fn ($v) => $v !== '');
+}
+
+/** hidden input ของสถานะหน้ารายการ สำหรับฟอร์ม POST ในตาราง */
+function admin_list_hidden(array $state): string
+{
+    $h = '';
+    foreach (['q', 'st', 'cat', 'p'] as $k) {
+        if ((string) $state[$k] !== '') {
+            $h .= '<input type="hidden" name="' . $k . '" value="' . e((string) $state[$k]) . '">';
+        }
+    }
+    return $h;
+}
+
+/** "PDF · 1.2 MB" ของไฟล์ที่อัปโหลดไว้ใน uploads/ — ไฟล์ภายนอกหรือหาไม่เจอคืน '' */
+function document_file_meta(string $path): string
+{
+    if (!preg_match('#^uploads/[A-Za-z0-9/_.-]+$#', $path) || str_contains($path, '..')) {
+        return '';
+    }
+    $full = dirname(__DIR__) . '/' . $path;
+    if (!is_file($full)) {
+        return '';
+    }
+    return strtoupper(pathinfo($path, PATHINFO_EXTENSION)) . ' · ' . format_bytes((int) filesize($full));
+}
+
+/** ข้อความที่ document_file_meta() สร้าง (ใช้ตัดสินว่าแทนที่ได้เมื่อเปลี่ยนไฟล์) */
+function document_meta_is_auto(string $meta): bool
+{
+    return $meta === '' || (bool) preg_match('/^[A-Z0-9]{2,5} · [\d.,]+ (KB|MB)$/', $meta);
 }
 
 function next_sort_order(array $ent): int

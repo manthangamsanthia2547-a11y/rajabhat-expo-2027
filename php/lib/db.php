@@ -77,7 +77,7 @@ function db_value(string $sql, array $params = [])
     return $v === false ? null : $v;
 }
 
-const DB_SCHEMA_VERSION = '6';
+const DB_SCHEMA_VERSION = '7';
 
 /**
  * คอลัมน์ที่เพิ่มหลังสร้างตารางครั้งแรก: สถานะเผยแพร่ + เนื้อหา 3 ภาษา (ไทยเป็นค่าหลัก, en/zh เว้นว่างได้)
@@ -102,6 +102,9 @@ function db_extra_columns(): array
         'speakers'  => $pub + $tr(['name' => $v, 'position' => $v, 'organization' => $v, 'topic' => $t, 'bio' => $t]),
         'documents' => $pub + $tr(['title' => $v, 'description' => $t]),
         'events'    => $pub + $tr(['title' => $v, 'venue' => $t, 'host' => $v, 'description' => $t]),
+        // v7: ลิงก์และภาพมือถือของแบนเนอร์, ชื่อหมวดหมู่ข่าวภาษาอังกฤษ/จีน
+        'banners'   => ['link_url' => $v, 'image_mobile' => $v],
+        'news_categories' => $tr(['name' => 'VARCHAR(100) NOT NULL DEFAULT \'\'']),
     ];
 }
 
@@ -234,6 +237,15 @@ function db_seed_content_items(): void
 }
 
 /** v6: สถิติจาก expo_data.json (ถ้ามี) — ทำเฉพาะเมื่อตารางยังว่าง */
+/** v7: ชื่อหมวดหมู่ภาษาอังกฤษจาก CAT_EN_MAP เดิม (เติมเฉพาะช่องที่ยังว่าง ไม่ทับค่าที่แอดมินแก้แล้ว) */
+function db_seed_category_names(): void
+{
+    require_once dirname(__DIR__) . '/data/expo_data.php';
+    foreach (CAT_EN_MAP as $th => $en) {
+        db_query("UPDATE news_categories SET name_en = ? WHERE name = ? AND name_en = ''", [$en, $th]);
+    }
+}
+
 function db_seed_stats(): void
 {
     $raw = @file_get_contents(__DIR__ . '/../data/expo_data.json');
@@ -271,6 +283,7 @@ function db_ensure_schema(): void
     db_seed_extra();
     db_seed_content_items();
     db_seed_stats();
+    db_seed_category_names();
     db_query("REPLACE INTO site_meta (k, v) VALUES ('schema_ver', ?)", [DB_SCHEMA_VERSION]);
 }
 

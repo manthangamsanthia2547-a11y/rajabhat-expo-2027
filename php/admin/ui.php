@@ -28,6 +28,8 @@ function ui_icon(string $name, int $size = 20): string
         'save'     => '<path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M10 13l11-10"/>',
         'refresh'  => '<path d="M20 11a8 8 0 00-14-4.5L4 9M4 4v5h5M4 13a8 8 0 0014 4.5L20 15M20 20v-5h-5"/>',
         'chart'    => '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+        'arrow-up'   => '<path d="M12 19V5M5 12l7-7 7 7"/>',
+        'arrow-down' => '<path d="M12 5v14M19 12l-7 7-7-7"/>',
         'cal-s'    => '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
         'chevron'  => '<path d="M9 6l6 6-6 6"/>',
         'back'     => '<path d="M15 6l-6 6 6 6"/>',
@@ -220,6 +222,13 @@ function thai_date_short(string $mysqlDate): string
     }
     $m = [1 => 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     return (int) date('j', $ts) . ' ' . $m[(int) date('n', $ts)] . ' ' . ((int) date('Y', $ts) + 543);
+}
+
+/** "22 ธ.ค. 2569 14:05 น." */
+function thai_datetime_short(string $mysqlDate): string
+{
+    $ts = strtotime($mysqlDate);
+    return $ts ? thai_date_short($mysqlDate) . ' ' . date('H:i', $ts) . ' น.' : '';
 }
 
 /** path รูป (จาก expo_data เป็น /media/... หรือ URL) → src ที่ใช้ได้จากโฟลเดอร์ admin/ */

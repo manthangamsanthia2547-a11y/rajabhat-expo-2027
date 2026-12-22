@@ -110,6 +110,17 @@ if ($isPost) {
                     : 0;
             }
         }
+        // เอกสาร: ช่อง "ข้อมูลไฟล์" ว่าง หรือเปลี่ยนไฟล์แล้วค่าเดิมเป็นค่าที่ระบบใส่ → ใส่ชนิด/ขนาดไฟล์ให้อัตโนมัติ
+        if ($ent['table'] === 'documents') {
+            $oldMeta = (string) ($cur['meta'] ?? '');
+            $fileChanged = (string) $vals['url'] !== (string) ($cur['url'] ?? '');
+            if ((string) $vals['meta'] === '' || ($fileChanged && $vals['meta'] === $oldMeta && document_meta_is_auto($oldMeta))) {
+                $auto = document_file_meta((string) $vals['url']);
+                if ($auto !== '') {
+                    $vals['meta'] = $auto;
+                }
+            }
+        }
         try {
             $oldCat = ($id > 0 && $ent['table'] === 'news_categories') ? (string) db_value('SELECT name FROM news_categories WHERE id = ?', [$id]) : null;
             if ($id > 0) {
@@ -154,13 +165,51 @@ if ($isPost) {
         if ($ent === null) {
             a_redirect();
         }
+        if (!empty($ent['no_published'])) {
+            a_redirect(['a' => 'list', 'e' => $key]);
+        }
         $id = (int) ($_GET['id'] ?? 0);
         db_query(
             "UPDATE {$ent['table']} SET published = 1 - published WHERE id = ?" . (isset($ent['type']) ? ' AND type = ?' : ''),
             array_merge([$id], isset($ent['type']) ? [$ent['type']] : [])
         );
-        $p = (int) ($_POST['p'] ?? 1);
-        a_redirect(array_filter(['a' => 'list', 'e' => $key, 'q' => clean_text($_POST['q'] ?? '', 100), 'p' => $p > 1 ? $p : null]));
+        a_redirect(admin_list_return($key, $_POST));
+    }
+
+    if ($action === 'move') {
+        // เลื่อนขึ้น/ลง 1 ตำแหน่ง: เรียงเลข sort_order ใหม่ 0..n-1 ตามลำดับที่แสดงอยู่ แล้วสลับกับแถวข้างเคียง
+        $key = is_string($_GET['e'] ?? null) ? $_GET['e'] : '';
+        $ent = admin_entity($key) ?? a_redirect();
+        $id = (int) ($_GET['id'] ?? 0);
+        $step = ($_POST['dir'] ?? '') === 'up' ? -1 : 1;
+        $scope = isset($ent['type']) ? ' WHERE type = ?' : '';
+        $scopeParams = isset($ent['type']) ? [$ent['type']] : [];
+        $pdo = db();
+        try {
+            $pdo->beginTransaction();
+            $list = db_all("SELECT id, sort_order FROM {$ent['table']}$scope ORDER BY {$ent['order_by']} FOR UPDATE", $scopeParams);
+            $ids = array_map('intval', array_column($list, 'id'));
+            $pos = array_search($id, $ids, true);
+            if ($pos !== false && isset($ids[$pos + $step])) {
+                [$ids[$pos], $ids[$pos + $step]] = [$ids[$pos + $step], $ids[$pos]];
+                $old = array_column($list, 'sort_order', 'id');
+                $upd = $pdo->prepare("UPDATE {$ent['table']} SET sort_order = ?, updated_at = updated_at WHERE id = ?");
+                foreach ($ids as $i => $rid) {
+                    if ((int) $old[$rid] !== $i) {
+                        $upd->execute([$i, $rid]);   // updated_at = updated_at: การจัดลำดับไม่นับเป็นการแก้ไขเนื้อหา
+                    }
+                }
+                flash_set('ok', 'เลื่อนลำดับแล้ว');
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('[expo-admin] move: ' . $e->getMessage());
+            flash_set('error', 'จัดลำดับไม่สำเร็จ กรุณาลองใหม่');
+        }
+        a_redirect(admin_list_return($key, $_POST));
     }
 
     if ($action === 'rte_upload') {
@@ -301,8 +350,17 @@ if ($isPost) {
 if ($action === 'list') {
     $key = is_string($_GET['e'] ?? null) ? $_GET['e'] : '';
     $ent = admin_entity($key) ?? a_redirect();
-    $q = clean_text($_GET['q'] ?? '', 100);
-    $page = max(1, (int) ($_GET['p'] ?? 1));
+    $state = admin_list_state($_GET);
+    $q = $state['q'];
+    $page = $state['p'];
+    $hasPub = empty($ent['no_published']);
+    $hasCat = in_array('category', array_column($ent['fields'], 0), true);
+    if (!$hasPub) {
+        $state['st'] = '';
+    }
+    if (!$hasCat) {
+        $state['cat'] = '';
+    }
 
     $where = [];
     $params = [];
@@ -310,6 +368,19 @@ if ($action === 'list') {
         $where[] = 'type = ?';
         $params[] = $ent['type'];
     }
+    // ค่าหมวดหมู่ที่มีอยู่จริงในตารางนี้ (สำหรับตัวกรอง) — ดึงก่อนเพิ่มเงื่อนไขค้นหา
+    $catOptions = $hasCat
+        ? array_column(db_all("SELECT DISTINCT category FROM {$ent['table']}" . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . " ORDER BY category", $params), 'category')
+        : [];
+    if ($state['st'] !== '') {
+        $where[] = 'published = ?';
+        $params[] = (int) $state['st'];
+    }
+    if ($state['cat'] !== '') {
+        $where[] = 'category = ?';
+        $params[] = $state['cat'];
+    }
+    $filtering = $q !== '' || $state['st'] !== '' || $state['cat'] !== '';
     if ($q !== '') {
         // ค้นหาได้หลายคอลัมน์ (ชื่อคอลัมน์มาจาก entities.php เท่านั้น)
         $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
@@ -322,23 +393,43 @@ if ($action === 'list') {
     $pages = max(1, (int) ceil($total / ADMIN_PER_PAGE));
     $page = min($page, $pages);
     $offset = ($page - 1) * ADMIN_PER_PAGE;
+    $state['p'] = $page;
     $cols = implode(', ', array_merge(['id'], array_column($ent['columns'], 0)));
     $rows = db_all(
         "SELECT $cols FROM {$ent['table']}$whereSql ORDER BY {$ent['order_by']} LIMIT " . ADMIN_PER_PAGE . " OFFSET $offset",
         $params
     );
+    $canMove = !$filtering && $total > 1;
 
     admin_layout_start($ent['label'], $user, $key);
     echo '<section class="panel">'
         . ui_band($ent['icon'], $ent['label'], $ent['sub'], '<a class="btn gold" href="' . e(a_url(['a' => 'edit', 'e' => $key])) . '">' . ui_icon('plus', 18) . 'เพิ่มข้อมูล</a>')
         . '<form method="get" class="search"><input type="hidden" name="a" value="list"><input type="hidden" name="e" value="' . e($key) . '">'
-        . '<label for="q">ค้นหาข้อมูล :</label><input id="q" name="q" value="' . e($q) . '" placeholder="ค้นหาโดยชื่อเรื่อง..." maxlength="100">'
-        . '<button class="btn navy" type="submit">' . ui_icon('search', 17) . 'ค้นหา</button></form>'
+        . '<label for="q">ค้นหาข้อมูล :</label><input id="q" name="q" value="' . e($q) . '" placeholder="พิมพ์คำที่ต้องการค้นหา" maxlength="100">';
+    if ($hasPub) {
+        echo '<label class="sr-only" for="st">สถานะ</label><select id="st" name="st" class="fsel">';
+        foreach (['' => 'ทุกสถานะ', '1' => 'แสดง', '0' => 'ซ่อน'] as $v => $t) {
+            echo '<option value="' . $v . '"' . ($state['st'] === (string) $v ? ' selected' : '') . '>' . $t . '</option>';
+        }
+        echo '</select>';
+    }
+    if ($hasCat) {
+        echo '<label class="sr-only" for="cat">หมวดหมู่</label><select id="cat" name="cat" class="fsel"><option value="">ทุกหมวดหมู่</option>';
+        foreach ($catOptions as $c) {
+            $c = (string) $c;
+            echo '<option value="' . e($c) . '"' . ($state['cat'] === $c ? ' selected' : '') . '>' . e($c !== '' ? $c : '(ไม่ระบุหมวดหมู่)') . '</option>';
+        }
+        echo '</select>';
+    }
+    echo '<button class="btn navy" type="submit">' . ui_icon('search', 17) . 'ค้นหา</button>'
+        . ($filtering ? '<a class="btn ghost" href="' . e(a_url(['a' => 'list', 'e' => $key])) . '">ล้างตัวกรอง</a>' : '')
+        . '</form>'
         . '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">#</th>';
     foreach ($ent['columns'] as $c) {
         echo '<th' . (in_array($c[2], ['thumb', 'yt', 'views', 'date', 'day', 'status', 'open', 'rows'], true) ? ' class="c"' : '') . '>' . e($c[1]) . '</th>';
     }
-    echo '<th class="c">จัดการ</th></tr></thead><tbody>';
+    echo ($canMove ? '<th class="c">ลำดับ</th>' : '') . '<th class="c">จัดการ</th></tr></thead><tbody>';
+    $hidden = admin_list_hidden($state);
     foreach ($rows as $i => $r) {
         echo '<tr><td class="c">' . ($offset + $i + 1) . '</td>';
         foreach ($ent['columns'] as [$col, , $kind]) {
@@ -357,8 +448,7 @@ if ($action === 'list') {
                     break;
                 case 'status':
                     $on = ((int) $v === 1);
-                    echo '<td class="c"><form method="post" class="inl" action="' . e(a_url(['a' => 'toggle', 'e' => $key, 'id' => $r['id']])) . '">' . csrf_field()
-                        . '<input type="hidden" name="q" value="' . e($q) . '"><input type="hidden" name="p" value="' . $page . '">'
+                    echo '<td class="c"><form method="post" class="inl" action="' . e(a_url(['a' => 'toggle', 'e' => $key, 'id' => $r['id']])) . '">' . csrf_field() . $hidden
                         . '<button class="status ' . ($on ? 'on' : 'off') . '" type="submit" title="' . ($on ? 'คลิกเพื่อซ่อน' : 'คลิกเพื่อแสดง') . '"><i></i>' . ($on ? 'แสดง' : 'ซ่อน') . '</button></form></td>';
                     break;
                 case 'date':
@@ -377,16 +467,28 @@ if ($action === 'list') {
                     echo '<td>' . e(mb_strimwidth($v, 0, 80, '…', 'UTF-8')) . '</td>';
             }
         }
+        if ($canMove) {
+            $n = $offset + $i;
+            $mv = '';
+            foreach (['up' => ['arrow-up', 'เลื่อนขึ้น', $n === 0], 'down' => ['arrow-down', 'เลื่อนลง', $n === $total - 1]] as $dir => [$ic, $tip, $off]) {
+                $mv .= '<form method="post" class="inl" action="' . e(a_url(['a' => 'move', 'e' => $key, 'id' => $r['id']])) . '">' . csrf_field() . $hidden
+                    . '<input type="hidden" name="dir" value="' . $dir . '"><button class="mv" type="submit" title="' . $tip . '" aria-label="' . $tip . '"' . ($off ? ' disabled' : '') . '>' . ui_icon($ic, 16) . '</button></form>';
+            }
+            echo '<td class="c mvcell">' . $mv . '</td>';
+        }
         echo '<td class="c act"><a class="mini gold" href="' . e(a_url(['a' => 'edit', 'e' => $key, 'id' => $r['id']])) . '">' . ui_icon('edit', 15) . 'แก้ไข</a> '
             . '<a class="mini red" href="' . e(a_url(['a' => 'confirm', 'e' => $key, 'id' => $r['id']])) . '">' . ui_icon('trash', 15) . 'ลบ</a></td></tr>';
     }
     if ($rows === []) {
-        echo '<tr><td colspan="' . (count($ent['columns']) + 2) . '" class="empty">ไม่พบรายการ</td></tr>';
+        echo '<tr><td colspan="' . (count($ent['columns']) + 2 + ($canMove ? 1 : 0)) . '" class="empty">'
+            . ($filtering ? 'ไม่พบรายการที่ตรงกับการค้นหาหรือตัวกรอง' : 'ยังไม่มีข้อมูล กดปุ่ม "เพิ่มข้อมูล" เพื่อเริ่มต้น') . '</td></tr>';
     }
     $from = $total ? $offset + 1 : 0;
     $to = $offset + count($rows);
-    echo '</tbody></table></div><div class="tfoot"><span>แสดง ' . $from . ' - ' . $to . ' จากทั้งหมด ' . number_format($total) . ' รายการ</span>'
-        . ui_pagination($page, $pages, array_filter(['a' => 'list', 'e' => $key, 'q' => $q])) . '</div></section>';
+    $base = admin_list_return($key, ['p' => 1] + $state);
+    echo '</tbody></table></div><div class="tfoot"><span>แสดง ' . $from . ' - ' . $to . ' จากทั้งหมด ' . number_format($total) . ' รายการ'
+        . ($filtering && $total > 1 ? ' · ล้างตัวกรองเพื่อจัดลำดับ' : '') . '</span>'
+        . ui_pagination($page, $pages, $base) . '</div></section>';
     admin_layout_end();
     exit;
 }
@@ -439,7 +541,7 @@ if ($action === 'edit') {
         }
         return $v;
     };
-    $render = function (array $f, bool $inTab) use ($valOf, $old, $row, $id): string {
+    $render = function (array $f) use ($valOf, $old, $row, $id, $ent): string {
         [$col, $label, $type, $max, $required] = $f;
         $val = $valOf($f);
         $req = (bool) $required;
@@ -493,6 +595,24 @@ if ($action === 'edit') {
             }
             return $h . '</select><small class="hint"><a href="' . e(a_url(['a' => 'list', 'e' => 'categories'])) . '">จัดการหมวดหมู่ →</a></small></div></div>';
         }
+        if ($type === 'category_free') {
+            // พิมพ์หมวดใหม่ได้ หรือเลือกจากหมวดที่มีอยู่แล้วในตารางเดียวกัน (กันสะกดต่างกัน)
+            $existing = array_column(db_all(
+                "SELECT DISTINCT {$col} AS v FROM {$ent['table']} WHERE {$col} <> ''" . (isset($ent['type']) ? ' AND type = ?' : '') . " ORDER BY v",
+                isset($ent['type']) ? [$ent['type']] : []
+            ), 'v');
+            $h .= '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" maxlength="' . (int) $max . '" list="dl_' . e($col) . '" autocomplete="off"' . ($req ? ' required' : '') . '>'
+                . '<datalist id="dl_' . e($col) . '">';
+            foreach ($existing as $c) {
+                $h .= '<option value="' . e((string) $c) . '"></option>';
+            }
+            return $h . '</datalist><small class="hint">เลือกจากหมวดที่มีอยู่ (' . count($existing) . ' หมวด) หรือพิมพ์ชื่อหมวดใหม่</small></div></div>';
+        }
+        if ($type === 'link') {
+            $h .= '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" maxlength="' . (int) $max . '" placeholder="https://... หรือ index.php?page=news&amp;id=1"' . ($req ? ' required' : '') . '>'
+                . '<small class="hint">เว้นว่างได้ · ใส่ลิงก์เว็บภายนอก (https://) หรือหน้าในเว็บนี้</small>';
+            return $h . '</div></div>';
+        }
         if ($type === 'eventday') {
             $days = event_day_list();
             $opts = ['0' => 'ตลอดงาน (ทุกวัน)'];
@@ -545,7 +665,7 @@ if ($action === 'edit') {
             foreach ($i18n as $base) {
                 $f = $fieldMap[$lg === 'th' ? $base : $base . '_' . $lg] ?? null;
                 if ($f !== null) {
-                    $html .= $render($f, true);
+                    $html .= $render($f);
                 }
             }
             $tabs .= '<section class="lang-sec ' . $cls . ' ls-' . $lg . '"><header><b>' . $badge . '</b><h3>' . $full . '</h3><span>' . e($hint) . '</span></header>' . $html . '</section>';
@@ -560,13 +680,13 @@ if ($action === 'edit') {
             continue;
         }
         if (in_array($type, ['rich', 'textarea', 'links', 'lines', 'upload_images', 'statrows'], true)) {
-            $more .= $render($f, false);
+            $more .= $render($f);
         } else {
-            $info .= $render($f, false);
+            $info .= $render($f);
         }
     }
     echo '<div class="form-main">' . $tabs
-        . '<section class="info-sec"><h3>' . ui_icon('edit', 18) . 'ข้อมูลประกอบและการเผยแพร่</h3><div class="info-grid">' . $info . '</div>' . $more . '</section></div>';
+        . ($info . $more !== '' ? '<section class="info-sec"><h3>' . ui_icon('edit', 18) . 'ข้อมูลประกอบและการเผยแพร่</h3><div class="info-grid">' . $info . '</div>' . $more . '</section>' : '') . '</div>';
     echo '<div class="actions"><button class="btn soft" type="reset">' . ui_icon('refresh', 17) . 'ล้างข้อมูล</button>'
         . '<span class="grow"></span><a class="btn ghost" href="' . e(a_url(['a' => 'list', 'e' => $key])) . '">ยกเลิก</a>'
         . '<button class="btn navy" type="submit">' . ui_icon('save', 17) . 'บันทึกข้อมูล</button></div></form></section>';
@@ -710,19 +830,26 @@ if ($action === 'users') {
 }
 
 if ($action === 'messages') {
-    $rows = db_all('SELECT id, name, email, subject, is_read, created_at FROM contact_messages ORDER BY id DESC LIMIT 300');
+    $per = 20;
+    $total = (int) db_value('SELECT COUNT(*) FROM contact_messages');
+    $unreadN = (int) db_value('SELECT COUNT(*) FROM contact_messages WHERE is_read = 0');
+    $pages = max(1, (int) ceil($total / $per));
+    $page = min(max(1, (int) ($_GET['p'] ?? 1)), $pages);
+    $offset = ($page - 1) * $per;
+    $rows = db_all('SELECT id, name, email, subject, is_read, created_at FROM contact_messages ORDER BY id DESC LIMIT ' . $per . ' OFFSET ' . $offset);
     admin_layout_start('ข้อความติดต่อ', $user, 'messages');
-    echo '<section class="panel">' . ui_band('mail', 'ข้อความติดต่อ', 'ข้อความจากแบบฟอร์มติดต่อบนเว็บไซต์ (' . count($rows) . ' ข้อความ)')
+    echo '<section class="panel">' . ui_band('mail', 'ข้อความติดต่อ', 'ข้อความจากแบบฟอร์มติดต่อบนเว็บไซต์ · ทั้งหมด ' . number_format($total) . ' ข้อความ · ยังไม่อ่าน ' . number_format($unreadN))
         . '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">วันที่</th><th>ชื่อ</th><th>อีเมล</th><th>หัวข้อ</th><th class="c">จัดการ</th></tr></thead><tbody>';
     foreach ($rows as $r) {
-        echo '<tr class="' . ($r['is_read'] ? '' : 'unread') . '"><td class="c">' . e((string) $r['created_at']) . '</td><td>' . e($r['name']) . '</td><td>' . e($r['email'])
+        echo '<tr class="' . ($r['is_read'] ? '' : 'unread') . '"><td class="c nowrap">' . e(thai_datetime_short((string) $r['created_at'])) . '</td><td>' . e($r['name']) . '</td><td>' . e($r['email'])
             . '</td><td>' . e(mb_strimwidth($r['subject'] ?: '(ไม่มีหัวข้อ)', 0, 60, '…', 'UTF-8')) . '</td><td class="c act"><a class="mini gold" href="'
             . e(a_url(['a' => 'message', 'id' => $r['id']])) . '">' . ui_icon('eye', 15) . 'เปิดอ่าน</a></td></tr>';
     }
     if ($rows === []) {
         echo '<tr><td colspan="5" class="empty">ยังไม่มีข้อความ</td></tr>';
     }
-    echo '</tbody></table></div></section>';
+    echo '</tbody></table></div><div class="tfoot"><span>แสดง ' . ($total ? $offset + 1 : 0) . ' - ' . ($offset + count($rows)) . ' จากทั้งหมด ' . number_format($total) . ' ข้อความ</span>'
+        . ui_pagination($page, $pages, ['a' => 'messages']) . '</div></section>';
     admin_layout_end();
     exit;
 }
@@ -736,7 +863,7 @@ if ($action === 'message') {
     admin_layout_start('ข้อความ #' . $id, $user, 'messages');
     echo '<section class="panel">' . ui_band('mail', $m['subject'] ?: '(ไม่มีหัวข้อ)', 'ข้อความ #' . $id)
         . '<div class="form"><p class="meta">จาก ' . e($m['name']) . ' &lt;' . e($m['email']) . '&gt;'
-        . ($m['phone'] !== '' ? ' · โทร ' . e($m['phone']) : '') . ' · ' . e((string) $m['created_at']) . '</p>'
+        . ($m['phone'] !== '' ? ' · โทร ' . e($m['phone']) : '') . ' · ' . e(thai_datetime_short((string) $m['created_at'])) . '</p>'
         . '<div class="msg">' . nl2br(e($m['message'])) . '</div>'
         . '<div class="actions"><a class="btn ghost" href="' . e(a_url(['a' => 'messages'])) . '">' . ui_icon('back', 17) . 'กลับ</a><span class="grow"></span>'
         . '<a class="btn red-btn" href="' . e(a_url(['a' => 'confirm', 'e' => 'messages', 'id' => $id])) . '">' . ui_icon('trash', 17) . 'ลบ</a></div></div></section>';

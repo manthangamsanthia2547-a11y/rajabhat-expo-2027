@@ -143,9 +143,23 @@ function official_url(string $path): string
     return OFFICIAL_BASE . '/' . ltrim($path, '/');
 }
 
+/**
+ * ชื่อหมวดหมู่ตามภาษาที่เลือก: ชื่อที่แอดมินตั้งใน "หมวดหมู่ข่าว" ก่อน
+ * ถ้าว่าง → ภาษาอังกฤษใช้ CAT_EN_MAP, ภาษาจีนใช้ภาษาไทย
+ */
 function cat_label(string $th): string
 {
-    return t($th, CAT_EN_MAP[$th] ?? $th);
+    global $lang;
+    $lg = in_array($lang ?? '', ['en', 'zh'], true) ? $lang : 'th';
+    if ($lg === 'th' || $th === '') {
+        return $th;
+    }
+    $names = function_exists('db_category_names') ? db_category_names() : [];
+    $v = $names[$th][$lg] ?? '';
+    if ($v !== '') {
+        return $v;
+    }
+    return $lg === 'en' ? (CAT_EN_MAP[$th] ?? $th) : $th;
 }
 
 function day_label(int $day): string
