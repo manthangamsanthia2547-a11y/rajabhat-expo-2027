@@ -33,6 +33,9 @@ body.plain{background:linear-gradient(135deg,var(--navy),var(--navy2) 55%,var(--
 .sidebar nav a{display:flex;align-items:center;gap:.75rem;padding:.7rem .85rem;border-radius:12px;color:#fff;text-decoration:none;font-weight:600}
 .sidebar nav a:hover{background:rgba(255,255,255,.1)}
 .sidebar nav a.on{background:linear-gradient(90deg,var(--gold),#e8cd92);color:var(--navy)}
+.sidebar .nav-group{display:flex;flex-direction:column;gap:.15rem;margin-top:.55rem;padding-top:.55rem;border-top:1px solid rgba(255,255,255,.1)}
+.sidebar .nav-h{margin:0 0 .15rem;padding:0 .85rem;color:var(--gold);font-size:.76rem;font-weight:700;letter-spacing:.02em}
+.sidebar .nav-group a{padding:.55rem .85rem}
 .badge{margin-left:auto;background:var(--red);color:#fff;border-radius:999px;padding:0 .5rem;font-size:.75rem;line-height:1.4rem;min-width:1.4rem;text-align:center}
 .to-site{margin-top:auto;display:flex;align-items:center;gap:.5rem;color:#cfe0ff;text-decoration:none;font-size:.88rem;padding:.6rem .85rem;border-radius:10px;border:1px solid rgba(255,255,255,.2)}
 .to-site:hover{background:rgba(255,255,255,.08)}
