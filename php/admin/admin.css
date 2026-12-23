@@ -242,6 +242,11 @@ meter::-moz-meter-bar{background:var(--blue);border-radius:8px}
 .rte.rte-full .rte-area,.rte.rte-full .rte-source{flex:1;max-height:none;border-radius:0}
 body.rte-lock{overflow:hidden}
 @media (max-width:900px){.rte-block{min-width:110px}}
+/* แถบเครื่องมืออยู่บรรทัดเดียวบนจอทั่วไป (ปุ่มเต็มจอไม่ตกบรรทัด) */
+@media (min-width:1100px){.rte-bar{gap:.15rem}.rte-btn{width:31px;height:31px}.rte-sep{margin:0 .15rem}.rte-grow{flex:1 1 0;min-width:0}}
+/* ภาษาอังกฤษ/จีนไม่บังคับ: ช่องเนื้อหาเตี้ยลง ฟอร์มสั้นลง (ยังลากขยาย/กดเต็มจอได้) */
+.lang-sec:not(.req) .rte-area,.lang-sec:not(.req) .rte-source{min-height:150px}
+.lang-sec:not(.req) .rte.rte-full .rte-area,.lang-sec:not(.req) .rte.rte-full .rte-source{min-height:0}
 
 /* ---------- ฟอร์มสองคอลัมน์ ---------- */
 .form-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:1.4rem;align-items:start}

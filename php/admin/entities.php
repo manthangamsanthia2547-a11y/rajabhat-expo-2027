@@ -21,15 +21,13 @@ const ADMIN_ENTITIES = [
         'order_by'  => 'sort_order ASC, id DESC',
         'columns'   => [['image', 'ภาพปก', 'thumb'], ['title', 'หัวข้อ', 'text'], ['category', 'หมวดหมู่', 'text'], ['views', 'เข้าชม', 'views'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
         'preview'   => ['news', 'id'],
-        'i18n'      => ['title', 'description', 'body'],
+        // คำอธิบายบนการ์ดข่าวตัดจากเนื้อหาให้อัตโนมัติ (news_excerpt) · ยอดเข้าชมนับจากคนเปิดอ่านจริง (track_news_view)
+        'i18n'      => ['title', 'body'],
         'fields'    => [
             ['title',       'หัวข้อข่าว',                 'text',     500, true],
-            ['description', 'คำอธิบายสั้น',               'textarea', 1000, false],
             ['category',    'หมวดหมู่',                   'category', 100, false],
-            ['views',       'ยอดเข้าชม',                  'number',   0,   false],
             ['image',       'รูปหน้าปก',                  'upload_image', 500, false],
             ['body',        'เนื้อหาข่าว',                 'rich',     60000, false],
-            ['url',         'ลิงก์ข่าวต้นทาง',             'url',      500, false],
         ],
     ],
     'categories' => [

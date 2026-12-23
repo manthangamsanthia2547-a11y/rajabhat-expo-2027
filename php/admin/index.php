@@ -550,9 +550,6 @@ if ($action === 'edit') {
             return (string) ($old[$col] ?? '');
         }
         $v = field_to_form($f, $row[$col] ?? '');
-        if ($f[2] === 'number' && $id === 0 && $col === 'views') {
-            return '0';
-        }
         if ($f[2] === 'eventday' && $id === 0) {
             return '';
         }

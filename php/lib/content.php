@@ -34,6 +34,15 @@ function content_pick(array $r, string $col, string $lang): string
     return (string) ($r[$col] ?? '');
 }
 
+/** ข้อความย่อจากเนื้อหาข่าว (ตัด HTML และช่องว่างซ้ำ) ใช้บนการ์ดข่าวแทนคำอธิบายสั้นที่ต้องกรอกเอง */
+function news_excerpt(string $body, int $len = 160): string
+{
+    $text = preg_replace('/<(br|\/p|\/div|\/li|\/h[1-6])\b[^>]*>/i', ' ', $body) ?? $body;
+    $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $text = trim(preg_replace('/\s+/u', ' ', $text) ?? '');
+    return mb_strlen($text) > $len ? rtrim(mb_substr($text, 0, $len)) . '…' : $text;
+}
+
 /** @return array<string, array> คีย์ที่ DB เป็นเจ้าของ: news, speakers, docs, schedule, exhibition, conference */
 function db_content_arrays(): array
 {
@@ -42,16 +51,17 @@ function db_content_arrays(): array
 
     $news = [];
     foreach (db_all('SELECT * FROM news WHERE published = 1 ORDER BY sort_order ASC, id DESC') as $r) {
+        $body = content_pick($r, 'body', $lg);
         $news[] = [
             'id'     => (string) $r['id'],
             'url'    => $r['url'],
             'title'  => content_pick($r, 'title', $lg),
-            'desc'   => content_pick($r, 'description', $lg),
+            'desc'   => news_excerpt($body),   // ไม่ใช้คอลัมน์ description แล้ว (ข้อมูลเดิมยังเก็บไว้)
             'cat'    => $r['category'],
             'date'   => $r['date_label'],
             'views'  => (string) $r['views'],
             'img'    => $r['image'],
-            'body'   => content_pick($r, 'body', $lg),
+            'body'   => $body,
             'links'  => content_decode_list($r['links']),
             'images' => content_decode_list($r['images']),
         ];
