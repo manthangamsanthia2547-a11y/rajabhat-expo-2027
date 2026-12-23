@@ -34,6 +34,7 @@ const PAGE_COVERS = [
 
 const NAV_ITEMS = [
     ['', 'หน้าแรก', 'Home'],
+    ['about', 'เกี่ยวกับงาน', 'About'],
     ['schedule', 'กำหนดการ', 'Schedule'],
     ['exhibition', 'นิทรรศการ', 'Exhibition'],
     ['conference', 'ประชุมเสวนา', 'Conference'],
@@ -41,7 +42,6 @@ const NAV_ITEMS = [
     ['documents', 'เอกสาร', 'Documents'],
     ['certificates', 'ใบประกาศนียบัตร', 'Certificates'],
     ['news', 'ข่าวสาร', 'News'],
-    ['about', 'เกี่ยวกับงาน', 'About'],
     ['login', 'เข้าสู่ระบบ', 'Login'],
     ['register', 'ลงทะเบียน', 'Register'],
     ['statistics', 'สถิติผู้เข้าร่วมงาน', 'Event Statistics'],
