@@ -298,13 +298,15 @@ function field_from_post(array $f, array $post, array $cur = []): array
                 $list[] = (string) $path;
             }
             return [json_encode(array_slice($list, 0, 30), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), null];
-        case 'youtube':
+        case 'video':
+            // ลิงก์ต้องตรงกับแพลตฟอร์มที่เลือกในช่อง platform
             $v = clean_text($raw, $max);
-            $vid = youtube_id($v);
-            if ($vid === '') {
-                return [null, "$label ไม่ถูกต้อง (วางลิงก์วิดีโอจาก youtube.com หรือ youtu.be)"];
+            $pf = is_string($post['platform'] ?? null) ? $post['platform'] : '';
+            $video = video_parse($pf, $v);
+            if ($video === null) {
+                return [null, $v === '' ? "กรุณาวาง$label" : "$label ไม่ตรงกับ " . (VIDEO_PLATFORMS[$pf][0] ?? 'แพลตฟอร์มที่เลือก') . ' หรือไม่ถูกต้อง'];
             }
-            return ['https://www.youtube.com/watch?v=' . $vid, null];
+            return [$video['url'], null];
         case 'switch':
             return [(is_string($raw) && $raw === '1') ? 1 : 0, null];
         case 'rich':

@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 /**
  * นิยามฟิลด์: key => [ป้ายกำกับ, ชนิด, ความยาวสูงสุด, จำเป็น, หลายภาษา, ค่าเริ่มต้น [th, en], คำแนะนำ]
- * ชนิด: text | textarea | url (https เท่านั้น) | link (https หรือ path ภายในเว็บ) | email | phone | days
+ * ชนิด: text | textarea | url (https เท่านั้น) | link (https หรือ path ภายในเว็บ) | email | phone | date (YYYY-MM-DD)
  */
 const SETTINGS_GROUPS = [
     'event' => [
@@ -17,9 +17,8 @@ const SETTINGS_GROUPS = [
         'icon'   => 'calendar',
         'fields' => [
             'site_title'  => ['ชื่องาน', 'text', 200, true, true, ['ราชภัฏเพื่อแผ่นดิน · Rajabhat Expo 2027', 'Rajabhat Expo 2027'], 'แสดงที่ส่วนท้ายเว็บไซต์'],
-            'event_dates' => ['ช่วงวันจัดงาน', 'text', 100, true, true, ['13–16 กุมภาพันธ์ 2570', '13–16 February 2027'], 'ข้อความที่แสดงบนเว็บไซต์ เช่น 13–16 กุมภาพันธ์ 2570'],
-            'event_month' => ['เดือนและปีของวันงาน', 'text', 60, true, true, ['กุมภาพันธ์ 2570', 'February 2027'], 'ใช้ต่อท้ายวันที่ในหน้ากำหนดการ เช่น "13 กุมภาพันธ์ 2570"'],
-            'event_days'  => ['วันที่จัดงาน (ตัวเลข)', 'days', 60, true, false, ['13, 14, 15, 16', ''], 'ตัวเลขวันที่ 1–31 คั่นด้วยจุลภาค ใช้เป็นตัวเลือกช่อง "วันที่" ของกำหนดการ นิทรรศการ และประชุมเสวนา'],
+            'event_start' => ['วันเริ่มงาน', 'date', 10, true, false, ['2027-02-13', ''], ''],
+            'event_end'   => ['วันสิ้นสุดงาน', 'date', 10, true, false, ['2027-02-16', ''], 'ระบบเขียนข้อความวันงานภาษาไทยและอังกฤษ และตัวเลือกวันของกิจกรรมให้เอง'],
         ],
     ],
     'venue' => [
@@ -55,6 +54,47 @@ const SETTINGS_GROUPS = [
     ],
 ];
 
+/** ค่าที่ระบบสร้างจากวันเริ่ม–สิ้นสุดตอนบันทึก (ค่าเริ่มต้นตรงกับ event_start/event_end) */
+const SETTINGS_DERIVED = [
+    'event_dates'    => '13–16 กุมภาพันธ์ 2570',
+    'event_dates_en' => '13–16 February 2027',
+    'event_month'    => 'กุมภาพันธ์ 2570',
+    'event_month_en' => 'February 2027',
+    'event_days'     => '13, 14, 15, 16',
+];
+
+/**
+ * วันเริ่ม–สิ้นสุด (YYYY-MM-DD) → ข้อความวันงานและรายการวัน
+ * กิจกรรมเก็บเฉพาะเลขวันที่ งานจึงต้องอยู่ในเดือนเดียวกัน
+ * @return array{0: array<string, string>, 1: ?string} [ค่า, ข้อผิดพลาด]
+ */
+function settings_derive_dates(string $start, string $end): array
+{
+    $th = [1 => 'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    $en = [1 => 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    if ($end < $start) {
+        return [[], 'วันสิ้นสุดงานต้องไม่ก่อนวันเริ่มงาน'];
+    }
+    if (substr($start, 0, 7) !== substr($end, 0, 7)) {
+        return [[], 'วันเริ่มและวันสิ้นสุดงานต้องอยู่ในเดือนเดียวกัน'];
+    }
+    [$y, $m, $d1] = array_map('intval', explode('-', $start));
+    $d2 = (int) substr($end, 8, 2);
+    if ($d2 - $d1 >= 15) {
+        return [[], 'จัดงานได้ไม่เกิน 15 วัน'];
+    }
+    $range = $d1 === $d2 ? (string) $d1 : "{$d1}–{$d2}";
+    $monthTh = $th[$m] . ' ' . ($y + 543);
+    $monthEn = $en[$m] . ' ' . $y;
+    return [[
+        'event_dates'    => "$range $monthTh",
+        'event_dates_en' => "$range $monthEn",
+        'event_month'    => $monthTh,
+        'event_month_en' => $monthEn,
+        'event_days'     => implode(', ', range($d1, $d2)),
+    ], null];
+}
+
 /** @return array<string, array> นิยามฟิลด์ทั้งหมดแบบแบน key => def */
 function settings_fields(): array
 {
@@ -68,7 +108,7 @@ function settings_fields(): array
 /** ค่าเริ่มต้นของทุกคีย์ (รวม _en) */
 function settings_defaults(): array
 {
-    $out = [];
+    $out = SETTINGS_DERIVED;
     foreach (settings_fields() as $key => $f) {
         $out[$key] = (string) $f[5][0];
         if ($f[4]) {
@@ -211,12 +251,9 @@ function settings_from_post(array $post): array
                             }
                         }
                         break;
-                    case 'days':
-                        $days = settings_parse_days($v);
-                        if ($days === null) {
-                            $err = "$label ต้องเป็นตัวเลข 1–31 คั่นด้วยจุลภาค (ไม่เกิน 15 วัน)";
-                        } else {
-                            $v = implode(', ', $days);
+                    case 'date':
+                        if (!preg_match('/^(20\d{2})-(\d{2})-(\d{2})$/', $v, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+                            $err = "กรุณาเลือก{$label}จากปฏิทิน";
                         }
                         break;
                 }
@@ -226,6 +263,13 @@ function settings_from_post(array $post): array
             }
             $vals[$k] = $v;
         }
+    }
+    if (!isset($errors['event_start']) && !isset($errors['event_end'])) {
+        [$derived, $err] = settings_derive_dates($vals['event_start'], $vals['event_end']);
+        if ($err !== null) {
+            $errors['event_end'] = $err;
+        }
+        $vals += $derived;
     }
     return [$vals, $errors];
 }

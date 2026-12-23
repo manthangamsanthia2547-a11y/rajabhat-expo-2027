@@ -8,7 +8,6 @@ declare(strict_types=1);
  */
 
 const UPLOAD_DIR = __DIR__ . '/../uploads';
-const UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
 
 /** @return array<string, string[]> นามสกุล => MIME ที่ยอมรับ */
 function upload_allowed(string $kind): array
@@ -60,18 +59,18 @@ function upload_accept_attr(string $kind): string
     return implode(',', array_map(fn ($e) => '.' . $e, array_keys(upload_allowed($kind))));
 }
 
-/** ขนาดสูงสุดที่อัปได้จริง = ค่าน้อยสุดของระบบ, upload_max_filesize และ post_max_size ใน php.ini */
+/** ค่าขนาดใน php.ini เป็นไบต์ (เช่น 500M) — 0 หรือไม่ได้ตั้ง = ไม่จำกัด */
+function ini_bytes(string $key): int
+{
+    $v = trim((string) ini_get($key));
+    $n = (int) $v * match (strtoupper(substr($v, -1))) { 'G' => 1073741824, 'M' => 1048576, 'K' => 1024, default => 1 };
+    return $n > 0 ? $n : PHP_INT_MAX;
+}
+
+/** ระบบไม่กำหนดเพดานเอง ใช้เท่าที่เซิร์ฟเวอร์รับได้ (admin/.user.ini หรือ php.ini) */
 function upload_max_bytes(): int
 {
-    $max = UPLOAD_MAX_BYTES;
-    foreach (['upload_max_filesize', 'post_max_size'] as $k) {
-        $v = trim((string) ini_get($k));
-        $n = (int) $v * match (strtoupper(substr($v, -1))) { 'G' => 1073741824, 'M' => 1048576, 'K' => 1024, default => 1 };
-        if ($n > 0) {
-            $max = min($max, $n);
-        }
-    }
-    return $max;
+    return min(ini_bytes('upload_max_filesize'), ini_bytes('post_max_size'));
 }
 
 function upload_limit_text(): string
@@ -115,7 +114,7 @@ function upload_store(array $file, string $kind = 'image'): array
         return [null, 'ไฟล์ไม่ถูกต้อง'];
     }
     $size = (int) filesize($tmp);
-    if ($size <= 0 || $size > UPLOAD_MAX_BYTES) {
+    if ($size <= 0 || $size > upload_max_bytes()) {
         return [null, 'ไฟล์ต้อง' . upload_limit_text()];
     }
     $ext = strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
@@ -133,7 +132,7 @@ function upload_store(array $file, string $kind = 'image'): array
     }
     if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
         $info = @getimagesize($tmp);
-        if ($info === false || $info[0] < 1 || $info[1] < 1 || $info[0] > 10000 || $info[1] > 10000) {
+        if ($info === false || $info[0] < 1 || $info[1] < 1 || $info[0] > 30000 || $info[1] > 30000) {
             return [null, 'ไฟล์รูปเสียหรือใหญ่เกินไป'];
         }
     }

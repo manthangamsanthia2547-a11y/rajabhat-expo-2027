@@ -417,3 +417,14 @@ button[disabled]{cursor:progress;opacity:.75}
 .pill.tp-schedule{background:#e7eefb;color:#193b78}
 .pill.tp-exhibition{background:#fbf3df;color:#7a5a12}
 .pill.tp-conference{background:#e8f4ef;color:#1d5f45}
+/* ตั้งค่าเว็บไซต์: หมวดที่ไม่บังคับและภาษาอื่นพับไว้ */
+.fold>summary{display:flex;align-items:center;gap:.7rem;padding:1rem 1.2rem;cursor:pointer;color:var(--navy);font-size:1.05rem;list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary span{margin-left:auto;font-size:.85rem;color:#5b6b8a}
+.fold>summary::after{content:"";width:.55rem;height:.55rem;border:solid var(--navy);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:-.25rem .2rem 0 .3rem}
+.fold[open]>summary::after{transform:rotate(-135deg);margin-top:.25rem}
+.fold[open]>summary{border-bottom:2px solid var(--gold)}
+.more-lang{margin-top:.45rem}
+.more-lang>summary{cursor:pointer;color:var(--blue);font-weight:700;font-size:.9rem;width:fit-content}
+.more-lang>.ltrio{margin-top:.5rem}
+.settings input[type=date]{width:auto;min-width:12rem}

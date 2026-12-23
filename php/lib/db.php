@@ -77,7 +77,7 @@ function db_value(string $sql, array $params = [])
     return $v === false ? null : $v;
 }
 
-const DB_SCHEMA_VERSION = '7';
+const DB_SCHEMA_VERSION = '8';
 
 /**
  * คอลัมน์ที่เพิ่มหลังสร้างตารางครั้งแรก: สถานะเผยแพร่ + เนื้อหา 3 ภาษา (ไทยเป็นค่าหลัก, en/zh เว้นว่างได้)
@@ -105,6 +105,8 @@ function db_extra_columns(): array
         // v7: ลิงก์และภาพมือถือของแบนเนอร์, ชื่อหมวดหมู่ข่าวภาษาอังกฤษ/จีน
         'banners'   => ['link_url' => $v, 'image_mobile' => $v],
         'news_categories' => $tr(['name' => 'VARCHAR(100) NOT NULL DEFAULT \'\'']),
+        // v8: วิดีโอหลายแพลตฟอร์ม (ลิงก์เก็บในคอลัมน์ youtube เดิม) + คำอธิบาย
+        'videos'    => ['platform' => 'VARCHAR(20) NOT NULL DEFAULT \'youtube\'', 'description' => $t] + $tr(['description' => $t]),
     ];
 }
 

@@ -18,6 +18,14 @@
     reader.readAsDataURL(file);
   });
 
+  // ตัวอย่างลิงก์วิดีโอตามแพลตฟอร์มที่เลือก
+  document.querySelectorAll('input[data-ph-from]').forEach(function (input) {
+    var sel = document.getElementById(input.getAttribute('data-ph-from'));
+    if (!sel) { return; }
+    var map = JSON.parse(input.getAttribute('data-ph'));
+    sel.addEventListener('change', function () { input.placeholder = map[sel.value] || ''; });
+  });
+
   // คัดลอกลิงก์ไฟล์ในหน้าคลังไฟล์
   document.addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('[data-copy]') : null;
