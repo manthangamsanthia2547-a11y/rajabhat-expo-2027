@@ -168,7 +168,6 @@ const ADMIN_ENTITIES = [
             ['title',       'ชื่อกิจกรรม',             'text',      600, true],
             ['venue',       'สถานที่',                'text',      500, false],
             ['description', 'รายละเอียด',             'textarea',  2000, false],
-            ['category',    'หมวดหมู่ (เว้นว่าง = ตามประเภท)', 'category_free', 100, false],
         ],
     ],
     'themes' => [

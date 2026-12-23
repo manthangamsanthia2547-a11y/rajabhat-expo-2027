@@ -111,13 +111,15 @@ if ($isPost) {
                     : 0;
             }
         }
-        // กิจกรรม: หมวดหมู่ว่าง → ใช้ชื่อตามประเภท · เปลี่ยนประเภท → ย้ายไปท้ายลำดับของประเภทใหม่
+        // กิจกรรม: หมวดหมู่ตั้งตามประเภทอัตโนมัติ (ไม่มีช่องในฟอร์ม) — รายการเดิมที่ไม่เปลี่ยนประเภทคงหมวดเดิมไว้
+        // เปลี่ยนประเภท → หมวดตามประเภทใหม่ และย้ายไปท้ายลำดับของประเภทใหม่
         $tf = $ent['type_field'] ?? null;
         if ($tf !== null) {
-            if (array_key_exists('category', $vals) && (string) $vals['category'] === '') {
+            $typeChanged = $id > 0 && (string) ($cur[$tf] ?? '') !== (string) $vals[$tf];
+            if ($id === 0 || $typeChanged) {
                 $vals['category'] = $ent['type_default_cat'][$vals[$tf]] ?? '';
             }
-            if ($id > 0 && (string) ($cur[$tf] ?? '') !== (string) $vals[$tf]) {
+            if ($typeChanged) {
                 $vals['sort_order'] = next_sort_order($ent, $vals);
             }
         }
@@ -696,10 +698,7 @@ if ($action === 'edit') {
             foreach ($existing as $c) {
                 $h .= '<option value="' . e((string) $c) . '"></option>';
             }
-            $hint = isset($ent['type_default_cat'])
-                ? 'เว้นว่างได้ ระบบใส่ให้ตามประเภท · หรือเลือกจากหมวดที่มีอยู่ (' . count($existing) . ' หมวด)'
-                : 'เลือกจากหมวดที่มีอยู่ (' . count($existing) . ' หมวด) หรือพิมพ์ชื่อหมวดใหม่';
-            return $h . '</datalist><small class="hint">' . e($hint) . '</small></div></div>';
+            return $h . '</datalist><small class="hint">เลือกจากหมวดที่มีอยู่ (' . count($existing) . ' หมวด) หรือพิมพ์ชื่อหมวดใหม่</small></div></div>';
         }
         if ($type === 'link') {
             $h .= '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" maxlength="' . (int) $max . '" placeholder="https://... หรือ index.php?page=news&amp;id=1"' . ($req ? ' required' : '') . '>'
