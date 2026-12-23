@@ -28,6 +28,9 @@ function ui_icon(string $name, int $size = 20): string
         'save'     => '<path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M10 13l11-10"/>',
         'refresh'  => '<path d="M20 11a8 8 0 00-14-4.5L4 9M4 4v5h5M4 13a8 8 0 0014 4.5L20 15M20 20v-5h-5"/>',
         'chart'    => '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+        'x'          => '<path d="M18 6L6 18M6 6l12 12"/>',
+        'arrow-up'   => '<path d="M12 19V5M5 12l7-7 7 7"/>',
+        'arrow-down' => '<path d="M12 5v14M19 12l-7 7-7-7"/>',
         'cal-s'    => '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
         'chevron'  => '<path d="M9 6l6 6-6 6"/>',
         'back'     => '<path d="M15 6l-6 6 6 6"/>',
@@ -54,6 +57,10 @@ function ui_icon(string $name, int $size = 20): string
         'tag'      => '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
         'video'    => '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l5-2.8z"/>',
         'upload'   => '<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
+        'star'     => '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+        'ticket'   => '<path d="M3 8a2 2 0 002-2h14a2 2 0 002 2v2a2 2 0 000 4v2a2 2 0 00-2 2H5a2 2 0 00-2-2v-2a2 2 0 000-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+        'flask'    => '<path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 006 21h12a1.7 1.7 0 001.5-2.5L14 9V3"/><path d="M7.5 15h9"/>',
+        'gear'     => '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.4 4.4l2.1 2.1M17.5 17.5l2.1 2.1M2.5 12h3M18.5 12h3M4.4 19.6l2.1-2.1M17.5 6.5l2.1-2.1"/>',
         'palette'  => '<path d="M6 17l6-13 6 13M8.5 12.5h7"/><path d="M4 21h16" stroke-width="3"/>',
     ];
     return '<svg class="ic" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -93,6 +100,7 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
     foreach (ADMIN_ENTITIES as $k => $def) {
         $items[] = [$k, $def['label'], $def['icon'], a_url(['a' => 'list', 'e' => $k])];
     }
+    $items[] = ['settings', 'ตั้งค่าเว็บไซต์', 'gear', a_url(['a' => 'settings'])];
     $items[] = ['files', 'อัปโหลดไฟล์', 'upload', a_url(['a' => 'files'])];
     $items[] = ['messages', 'ข้อความติดต่อ', 'mail', a_url(['a' => 'messages'])];
     $items[] = ['users', 'จัดการผู้ดูแลระบบ', 'users', a_url(['a' => 'users'])];
@@ -118,7 +126,17 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
 
 function admin_layout_end(): void
 {
-    echo '</main></div></div><script src="editor.js?v=' . (int) @filemtime(__DIR__ . '/editor.js') . '" defer></script><script src="admin.js?v=' . (int) @filemtime(__DIR__ . '/admin.js') . '" defer></script></body></html>';
+    // กล่องยืนยันการลบ (admin.js เปิดเมื่อคลิกลิงก์ที่มี data-del) — ปุ่มปิด X มุมขวาบน, ปุ่มยืนยันซ้าย ยกเลิกขวา
+    echo '</main></div></div>'
+        . '<dialog id="del-dlg" class="dlg" aria-labelledby="del-title" aria-describedby="del-desc">'
+        . '<form method="post" action="" id="del-form">' . csrf_field()
+        . '<button type="button" class="dlg-x" data-close title="ปิด" aria-label="ปิด">' . ui_icon('x', 20) . '</button>'
+        . '<span class="dlg-ic">' . ui_icon('trash', 26) . '</span>'
+        . '<h2 id="del-title">ยืนยันการลบ</h2>'
+        . '<p id="del-desc">ต้องการลบ <b id="del-label"></b> ใช่หรือไม่<br>เมื่อลบแล้วจะไม่สามารถกู้คืนได้</p>'
+        . '<div class="dlg-act"><button type="submit" class="btn red-btn" data-busy="กำลังลบ…">' . ui_icon('trash', 17) . 'ลบข้อมูล</button>'
+        . '<button type="button" class="btn ghost" data-close>ยกเลิก</button></div></form></dialog>'
+        . '<script src="editor.js?v=' . (int) @filemtime(__DIR__ . '/editor.js') . '" defer></script><script src="admin.js?v=' . (int) @filemtime(__DIR__ . '/admin.js') . '" defer></script></body></html>';
 }
 
 /** แถบหัวการ์ดสีน้ำเงิน-ทอง พร้อมไอคอนและปุ่มด้านขวา */
@@ -174,11 +192,11 @@ function ui_line_chart(array $points): string
     $y = fn (int $v) => $padT + ($h - $padT - $padB) * (1 - $v / $top);
 
     $svg = '<svg class="chart" viewBox="0 0 ' . $w . ' ' . $h . '" role="img" aria-label="กราฟจำนวนผู้เข้าชมรายวัน" preserveAspectRatio="xMidYMid meet">'
-        . '<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d5bd6" stop-opacity=".28"/><stop offset="1" stop-color="#1d5bd6" stop-opacity="0"/></linearGradient></defs>';
+        . '<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#193b78" stop-opacity=".28"/><stop offset="1" stop-color="#193b78" stop-opacity="0"/></linearGradient></defs>';
     for ($g = 0; $g <= 4; $g++) {
         $val = (int) round($top * $g / 4);
         $yy = round($y($val), 1);
-        $svg .= '<line x1="' . $padL . '" y1="' . $yy . '" x2="' . ($w - $padR) . '" y2="' . $yy . '" stroke="#dfe7f5" stroke-width="1"/>'
+        $svg .= '<line x1="' . $padL . '" y1="' . $yy . '" x2="' . ($w - $padR) . '" y2="' . $yy . '" stroke="#e2e8f0" stroke-width="1"/>'
             . '<text x="' . ($padL - 8) . '" y="' . ($yy + 4) . '" text-anchor="end" font-size="12" fill="#52617f">' . $val . '</text>';
     }
     $line = '';
@@ -187,13 +205,13 @@ function ui_line_chart(array $points): string
     }
     $baseY = round($y(0), 1);
     $svg .= '<polygon points="' . round($x(0), 1) . ',' . $baseY . ' ' . $line . ' ' . round($x($n - 1), 1) . ',' . $baseY . '" fill="url(#area)"/>'
-        . '<polyline points="' . $line . '" fill="none" stroke="#1d5bd6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+        . '<polyline points="' . $line . '" fill="none" stroke="#193b78" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
     $every = max(1, (int) ceil($n / 7));
     foreach ($points as $i => $p) {
         $cx = round($x($i), 1);
         $cy = round($y($p[1]), 1);
         if ($n <= 14) {
-            $svg .= '<circle cx="' . $cx . '" cy="' . $cy . '" r="4.5" fill="#fff" stroke="#1d5bd6" stroke-width="2.5"/>';
+            $svg .= '<circle cx="' . $cx . '" cy="' . $cy . '" r="4.5" fill="#fff" stroke="#193b78" stroke-width="2.5"/>';
         }
         if ($i % $every === 0 || $i === $n - 1) {
             $svg .= '<text x="' . $cx . '" y="' . ($h - 10) . '" text-anchor="middle" font-size="12" fill="#52617f">' . e($p[0]) . '</text>';
@@ -201,8 +219,8 @@ function ui_line_chart(array $points): string
     }
     $lx = round($x($n - 1), 1);
     $ly = round($y($points[$n - 1][1]), 1);
-    $svg .= '<circle cx="' . $lx . '" cy="' . $ly . '" r="6.5" fill="#1d5bd6" stroke="#fff" stroke-width="3"/>'
-        . '<rect x="' . ($lx - 26) . '" y="' . ($ly - 36) . '" width="52" height="24" rx="12" fill="#0b2a6b"/>'
+    $svg .= '<circle cx="' . $lx . '" cy="' . $ly . '" r="6.5" fill="#193b78" stroke="#fff" stroke-width="3"/>'
+        . '<rect x="' . ($lx - 26) . '" y="' . ($ly - 36) . '" width="52" height="24" rx="12" fill="#101f46"/>'
         . '<text x="' . $lx . '" y="' . ($ly - 20) . '" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">' . (int) $points[$n - 1][1] . '</text>';
     return $svg . '</svg>';
 }
@@ -215,6 +233,13 @@ function thai_date_short(string $mysqlDate): string
     }
     $m = [1 => 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     return (int) date('j', $ts) . ' ' . $m[(int) date('n', $ts)] . ' ' . ((int) date('Y', $ts) + 543);
+}
+
+/** "22 ธ.ค. 2569 14:05 น." */
+function thai_datetime_short(string $mysqlDate): string
+{
+    $ts = strtotime($mysqlDate);
+    return $ts ? thai_date_short($mysqlDate) . ' ' . date('H:i', $ts) . ' น.' : '';
 }
 
 /** path รูป (จาก expo_data เป็น /media/... หรือ URL) → src ที่ใช้ได้จากโฟลเดอร์ admin/ */
@@ -235,7 +260,7 @@ function ui_rich_editor(string $name, string $html, bool $required = false): str
 {
     $btn = fn (string $cmd, string $icon, string $title) =>
         '<button type="button" class="rte-btn" data-cmd="' . $cmd . '" title="' . e($title) . '" aria-label="' . e($title) . '">' . ui_icon($icon, 17) . '</button>';
-    $colors = ['navy' => '#0b2a6b', 'blue' => '#1d5bd6', 'sky' => '#2b9cf2', 'gold' => '#e9a21c', 'red' => '#d8453b', 'green' => '#1e8e4e', 'gray' => '#5b6b8a', 'black' => '#16223d'];
+    $colors = ['navy' => '#101f46', 'blue' => '#193b78', 'sky' => '#2b6cb0', 'gold' => '#a8822f', 'red' => '#d8453b', 'green' => '#1e8e4e', 'gray' => '#5b6b8a', 'black' => '#16223d'];
     $sw = '';
     foreach ($colors as $cls => $hex) {
         $sw .= '<button type="button" class="sw sw-' . $cls . '" data-color="' . $hex . '" title="' . $hex . '" aria-label="สี ' . $cls . '"></button>';

@@ -77,7 +77,7 @@ function db_value(string $sql, array $params = [])
     return $v === false ? null : $v;
 }
 
-const DB_SCHEMA_VERSION = '3';
+const DB_SCHEMA_VERSION = '7';
 
 /**
  * คอลัมน์ที่เพิ่มหลังสร้างตารางครั้งแรก: สถานะเผยแพร่ + เนื้อหา 3 ภาษา (ไทยเป็นค่าหลัก, en/zh เว้นว่างได้)
@@ -102,10 +102,13 @@ function db_extra_columns(): array
         'speakers'  => $pub + $tr(['name' => $v, 'position' => $v, 'organization' => $v, 'topic' => $t, 'bio' => $t]),
         'documents' => $pub + $tr(['title' => $v, 'description' => $t]),
         'events'    => $pub + $tr(['title' => $v, 'venue' => $t, 'host' => $v, 'description' => $t]),
+        // v7: ลิงก์และภาพมือถือของแบนเนอร์, ชื่อหมวดหมู่ข่าวภาษาอังกฤษ/จีน
+        'banners'   => ['link_url' => $v, 'image_mobile' => $v],
+        'news_categories' => $tr(['name' => 'VARCHAR(100) NOT NULL DEFAULT \'\'']),
     ];
 }
 
-/** ตารางที่เพิ่มหลังเวอร์ชันแรก: หมวดหมู่ข่าว, แบนเนอร์, วิดีโอ YouTube, คลังไฟล์ */
+/** ตารางที่เพิ่มหลังเวอร์ชันแรก: หมวดหมู่ข่าว, แบนเนอร์, วิดีโอ YouTube, ตั้งค่าเว็บไซต์ (v4), ไฮไลต์/ประเภทลงทะเบียน/ประเด็นวิจัย (v5), สถิติ (v6), คลังไฟล์ */
 function db_extra_tables(): array
 {
     $tail = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
@@ -132,6 +135,44 @@ function db_extra_tables(): array
             title_en VARCHAR(500) NOT NULL DEFAULT '',
             title_zh VARCHAR(500) NOT NULL DEFAULT '',
             youtube VARCHAR(255) NOT NULL DEFAULT '',
+            published TINYINT(1) NOT NULL DEFAULT 1,
+            sort_order INT NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            KEY idx_sort (sort_order)) $tail",
+        'site_settings' => "CREATE TABLE IF NOT EXISTS site_settings (
+            k VARCHAR(80) NOT NULL PRIMARY KEY,
+            v TEXT NOT NULL,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) $tail",
+        'content_items' => "CREATE TABLE IF NOT EXISTS content_items (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            type VARCHAR(30) NOT NULL,
+            title VARCHAR(300) NOT NULL,
+            title_en VARCHAR(300) NOT NULL DEFAULT '',
+            title_zh VARCHAR(300) NOT NULL DEFAULT '',
+            description TEXT NULL,
+            description_en TEXT NULL,
+            description_zh TEXT NULL,
+            url VARCHAR(500) NOT NULL DEFAULT '',
+            published TINYINT(1) NOT NULL DEFAULT 1,
+            sort_order INT NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            KEY idx_type_sort (type, sort_order)) $tail",
+        'stat_items' => "CREATE TABLE IF NOT EXISTS stat_items (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            label VARCHAR(200) NOT NULL,
+            label_en VARCHAR(200) NOT NULL DEFAULT '',
+            label_zh VARCHAR(200) NOT NULL DEFAULT '',
+            value VARCHAR(40) NOT NULL DEFAULT '',
+            published TINYINT(1) NOT NULL DEFAULT 1,
+            sort_order INT NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            KEY idx_sort (sort_order)) $tail",
+        'stat_groups' => "CREATE TABLE IF NOT EXISTS stat_groups (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(200) NOT NULL,
+            title_en VARCHAR(200) NOT NULL DEFAULT '',
+            title_zh VARCHAR(200) NOT NULL DEFAULT '',
+            items TEXT NULL,
             published TINYINT(1) NOT NULL DEFAULT 1,
             sort_order INT NOT NULL DEFAULT 0,
             updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -166,6 +207,64 @@ function db_seed_extra(): void
     }
 }
 
+/**
+ * v5: ไฮไลต์หน้าแรก, ประเภทการลงทะเบียน, ประเด็นวิจัย — ย้ายจาก expo_data.json + ข้อความอังกฤษเดิมในโค้ด
+ * ทำเฉพาะกลุ่มที่ยังไม่มีข้อมูล (ไม่เขียนทับสิ่งที่แอดมินแก้ไว้)
+ */
+function db_seed_content_items(): void
+{
+    require_once __DIR__ . '/../data/expo_data.php';   // ค่าตั้งต้นภาษาอังกฤษ (*_DEFAULT)
+    $raw = @file_get_contents(__DIR__ . '/../data/expo_data.json');
+    $json = is_string($raw) ? (json_decode($raw, true) ?: []) : [];
+    $groups = [
+        'highlight'    => [$json['highlights'] ?? [], HI_EN_TITLES_DEFAULT, HI_EN_DESCS_DEFAULT],
+        'registration' => [$json['registration'] ?? [], REG_EN_TITLES_DEFAULT, REG_EN_DESCS_DEFAULT],
+        'theme'        => [$json['themes'] ?? [], [], []],
+    ];
+    foreach ($groups as $type => [$items, $enT, $enD]) {
+        if ((int) db_value('SELECT COUNT(*) FROM content_items WHERE type = ?', [$type]) > 0) {
+            continue;
+        }
+        foreach (array_values($items) as $i => $it) {
+            db_query(
+                'INSERT INTO content_items (type, title, title_en, description, description_en, url, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [$type, mb_substr((string) ($it['title'] ?? ''), 0, 300), mb_substr((string) ($enT[$i] ?? ''), 0, 300),
+                    (string) ($it['desc'] ?? ''), (string) ($enD[$i] ?? ''), mb_substr((string) ($it['url'] ?? ''), 0, 500), $i]
+            );
+        }
+    }
+}
+
+/** v6: สถิติจาก expo_data.json (ถ้ามี) — ทำเฉพาะเมื่อตารางยังว่าง */
+/** v7: ชื่อหมวดหมู่ภาษาอังกฤษจาก CAT_EN_MAP เดิม (เติมเฉพาะช่องที่ยังว่าง ไม่ทับค่าที่แอดมินแก้แล้ว) */
+function db_seed_category_names(): void
+{
+    require_once dirname(__DIR__) . '/data/expo_data.php';
+    foreach (CAT_EN_MAP as $th => $en) {
+        db_query("UPDATE news_categories SET name_en = ? WHERE name = ? AND name_en = ''", [$en, $th]);
+    }
+}
+
+function db_seed_stats(): void
+{
+    $raw = @file_get_contents(__DIR__ . '/../data/expo_data.json');
+    $json = is_string($raw) ? (json_decode($raw, true) ?: []) : [];
+    if ((int) db_value('SELECT COUNT(*) FROM stat_items') === 0) {
+        foreach (array_values($json['stats'] ?? []) as $i => $x) {
+            db_query('INSERT INTO stat_items (label, value, sort_order) VALUES (?, ?, ?)', [mb_substr((string) ($x['label'] ?? ''), 0, 200), mb_substr((string) ($x['value'] ?? ''), 0, 40), $i]);
+        }
+    }
+    if ((int) db_value('SELECT COUNT(*) FROM stat_groups') === 0) {
+        foreach (array_values($json['statGroups'] ?? []) as $i => $g) {
+            $rows = [];
+            foreach ($g['rows'] ?? [] as $r) {
+                $rows[] = [mb_substr((string) ($r[0] ?? ''), 0, 200), (int) preg_replace('/\D/', '', (string) ($r[1] ?? '0'))];
+            }
+            db_query('INSERT INTO stat_groups (title, items, sort_order) VALUES (?, ?, ?)', [mb_substr((string) ($g['title'] ?? ''), 0, 200), json_encode($rows, JSON_UNESCAPED_UNICODE), $i]);
+        }
+    }
+}
+
 /** เพิ่มคอลัมน์/ตารางที่ยังไม่มี (ปลอดภัยถ้าเรียกซ้ำ) แล้วบันทึกเวอร์ชันใน site_meta */
 function db_ensure_schema(): void
 {
@@ -181,6 +280,9 @@ function db_ensure_schema(): void
         }
     }
     db_seed_extra();
+    db_seed_content_items();
+    db_seed_stats();
+    db_seed_category_names();
     db_query("REPLACE INTO site_meta (k, v) VALUES ('schema_ver', ?)", [DB_SCHEMA_VERSION]);
 }
 

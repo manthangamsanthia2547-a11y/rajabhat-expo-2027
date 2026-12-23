@@ -9,6 +9,7 @@ require_once __DIR__ . '/entities.php';
 require_once __DIR__ . '/../lib/richtext.php';
 require_once __DIR__ . '/../lib/upload.php';
 require_once __DIR__ . '/../lib/content.php';   // youtube_id()
+require_once __DIR__ . '/../lib/settings.php';  // ตั้งค่าเว็บไซต์, event_day_list()
 require_once __DIR__ . '/ui.php';
 
 const ADMIN_IDLE_SECONDS   = 1200;  // หมดเวลาถ้าไม่ได้ใช้งาน 20 นาที (ใช้งานต่อเนื่องไม่หลุด)
@@ -166,8 +167,11 @@ function safe_url_ok(string $v, bool $allowRelative): bool
     return $allowRelative && (bool) preg_match('#^/?[A-Za-z0-9_./%-][^\s<>"\':]*$#', $v) && !str_contains($v, '..');
 }
 
-/** @return array{0: mixed, 1: ?string} [ค่าสำหรับ DB, ข้อผิดพลาด] */
-function field_from_post(array $f, array $post): array
+/**
+ * @param array $cur แถวเดิมใน DB (ตอนแก้ไข) ใช้กับฟิลด์ที่ยอมให้คงค่าเดิมไว้ได้
+ * @return array{0: mixed, 1: ?string} [ค่าสำหรับ DB, ข้อผิดพลาด]
+ */
+function field_from_post(array $f, array $post, array $cur = []): array
 {
     [$col, $label, $type, $max, $required] = $f;
     $raw = $post[$col] ?? '';
@@ -181,6 +185,51 @@ function field_from_post(array $f, array $post): array
                 return [null, "$label ต้องเป็นตัวเลข"];
             }
             return [(int) $s, null];
+        case 'eventday':
+            // วันที่ต้องเป็น 0 (ตลอดงาน) หรือวันในตั้งค่า "วันที่จัดงาน" — ค่าเดิมของรายการนี้คงไว้ได้แม้อยู่นอกช่วง
+            $s = is_string($raw) ? trim($raw) : '';
+            $allowed = array_merge([0], event_day_list());
+            if (isset($cur[$col])) {
+                $allowed[] = (int) $cur[$col];
+            }
+            if (!preg_match('/^\d{1,2}$/', $s) || !in_array((int) $s, $allowed, true)) {
+                return [null, "กรุณาเลือก{$label}จากรายการ"];
+            }
+            return [(int) $s, null];
+        case 'statvalue':
+            // ตัวเลขสถิติ: ข้อความสั้นที่มีตัวเลข เช่น 3,407 หรือ 100+ หรือ 1.2 ล้าน
+            $v = clean_text($raw, $max);
+            if ($v === '') {
+                return [null, "กรุณากรอก$label"];
+            }
+            if (!preg_match('/\d/', $v)) {
+                return [null, "$label ต้องมีตัวเลขอย่างน้อย 1 หลัก เช่น 3,407 หรือ 100+"];
+            }
+            return [$v, null];
+        case 'statrows':
+            // บรรทัดละ 1 รายการ: ชื่อ | จำนวน (จำนวนเต็มไม่ติดลบ ใส่จุลภาคได้)
+            $rows = [];
+            $lineNo = 0;
+            foreach (explode("\n", clean_text($raw, $max, true)) as $line) {
+                $lineNo++;
+                $line = trim($line);
+                if ($line === '') {
+                    continue;
+                }
+                $parts = array_map('trim', explode('|', $line));
+                $num = str_replace([',', ' '], '', (string) ($parts[1] ?? ''));
+                if (count($parts) !== 2 || $parts[0] === '' || !preg_match('/^\d{1,9}$/', $num)) {
+                    return [null, "$label บรรทัดที่ $lineNo ไม่ถูกต้อง (" . mb_strimwidth($line, 0, 40, '…', 'UTF-8') . ") ต้องเป็น ชื่อ | จำนวน เช่น นักศึกษา | 1,250"];
+                }
+                $rows[] = [mb_substr($parts[0], 0, 200), (int) $num];
+            }
+            if ($rows === [] && $required) {
+                return [null, "กรุณากรอก$label อย่างน้อย 1 บรรทัด"];
+            }
+            if (count($rows) > 50) {
+                return [null, "$label มีได้ไม่เกิน 50 บรรทัด"];
+            }
+            return [json_encode($rows, JSON_UNESCAPED_UNICODE), null];
         case 'upload_image':
         case 'upload_file':
             $cur = clean_text($post[$col] ?? '', $max);
@@ -264,6 +313,13 @@ function field_from_post(array $f, array $post): array
                 $out[] = $line;
             }
             return [json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), null];
+        case 'link':
+            // https://... หรือหน้าภายในเว็บ เช่น index.php?page=news&id=3 (ไม่รับ javascript: / data:)
+            $v = clean_text($raw, $max);
+            if (!safe_url_ok($v, true) || str_starts_with($v, '//')) {
+                return [null, "$label ไม่ถูกต้อง (ใช้ลิงก์ที่ขึ้นต้นด้วย https:// หรือหน้าในเว็บ เช่น index.php?page=news)"];
+            }
+            break;
         case 'url':
         case 'image':
             $v = clean_text($raw, $max);
@@ -294,10 +350,84 @@ function field_to_form(array $f, mixed $dbValue): string
         }
         return implode("\n", $lines);
     }
+    if ($type === 'statrows') {
+        $lines = [];
+        foreach (json_decode($v, true) ?: [] as $r) {
+            if (is_array($r) && isset($r[0], $r[1])) {
+                $lines[] = $r[0] . ' | ' . number_format((int) $r[1]);
+            }
+        }
+        return implode("\n", $lines);
+    }
     if ($type === 'lines' || $type === 'upload_images') {
         return implode("\n", json_decode($v, true) ?: []);
     }
     return $v;
+}
+
+/**
+ * สถานะของหน้ารายการ (ค้นหา/ตัวกรอง/หน้า) จาก GET หรือ POST — ใช้กลับไปหน้าเดิมหลังสลับสถานะ/จัดลำดับ
+ * @return array{q: string, st: string, cat: string, p: int}
+ */
+function admin_list_state(array $src): array
+{
+    $st = is_string($src['st'] ?? null) ? $src['st'] : '';
+    return [
+        'q'   => clean_text($src['q'] ?? '', 100),
+        'st'  => in_array($st, ['0', '1'], true) ? $st : '',
+        'cat' => clean_text($src['cat'] ?? '', 100),
+        'p'   => max(1, (int) ($src['p'] ?? 1)),
+    ];
+}
+
+/** พารามิเตอร์ URL ของหน้ารายการ (ตัดค่าว่างออก แต่เก็บ st=0 ไว้) */
+function admin_list_return(string $key, array $src): array
+{
+    $s = admin_list_state($src);
+    $s['p'] = $s['p'] > 1 ? (string) $s['p'] : '';
+    return array_filter(['a' => 'list', 'e' => $key] + $s, static fn ($v) => $v !== '');
+}
+
+/** hidden input ของสถานะหน้ารายการ สำหรับฟอร์ม POST ในตาราง */
+function admin_list_hidden(array $state): string
+{
+    $h = '';
+    foreach (['q', 'st', 'cat', 'p'] as $k) {
+        if ((string) $state[$k] !== '') {
+            $h .= '<input type="hidden" name="' . $k . '" value="' . e((string) $state[$k]) . '">';
+        }
+    }
+    return $h;
+}
+
+/**
+ * ลิงก์ลบ: เปิดกล่องยืนยัน (admin.js) ถ้ามี JavaScript ไม่มีก็ไปหน้ายืนยันตามปกติ
+ * การลบจริงยังเป็น POST + CSRF ที่ a=delete_do เท่านั้น
+ */
+function admin_delete_link(string $key, int $id, string $label, string $class, string $text): string
+{
+    return '<a class="' . e($class) . '" href="' . e(a_url(['a' => 'confirm', 'e' => $key, 'id' => $id])) . '"'
+        . ' data-del="' . e(a_url(['a' => 'delete_do', 'e' => $key, 'id' => $id])) . '"'
+        . ' data-label="' . e(mb_strimwidth($label, 0, 120, '…', 'UTF-8')) . '">' . $text . '</a>';
+}
+
+/** "PDF · 1.2 MB" ของไฟล์ที่อัปโหลดไว้ใน uploads/ — ไฟล์ภายนอกหรือหาไม่เจอคืน '' */
+function document_file_meta(string $path): string
+{
+    if (!preg_match('#^uploads/[A-Za-z0-9/_.-]+$#', $path) || str_contains($path, '..')) {
+        return '';
+    }
+    $full = dirname(__DIR__) . '/' . $path;
+    if (!is_file($full)) {
+        return '';
+    }
+    return strtoupper(pathinfo($path, PATHINFO_EXTENSION)) . ' · ' . format_bytes((int) filesize($full));
+}
+
+/** ข้อความที่ document_file_meta() สร้าง (ใช้ตัดสินว่าแทนที่ได้เมื่อเปลี่ยนไฟล์) */
+function document_meta_is_auto(string $meta): bool
+{
+    return $meta === '' || (bool) preg_match('/^[A-Z0-9]{2,5} · [\d.,]+ (KB|MB)$/', $meta);
 }
 
 function next_sort_order(array $ent): int
