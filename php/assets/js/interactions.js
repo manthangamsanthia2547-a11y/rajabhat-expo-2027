@@ -623,3 +623,10 @@
     card.appendChild(shine);
   });
 })();
+
+/* Selects marked data-auto-submit send their form on change
+   (the CSP blocks inline onchange="..."). */
+document.addEventListener('change', function (e) {
+  var el = e.target;
+  if (el.matches && el.matches('select[data-auto-submit]') && el.form) el.form.submit();
+});

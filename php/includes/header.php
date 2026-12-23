@@ -8,7 +8,21 @@ declare(strict_types=1);
 // Security headers สำหรับหน้าเว็บสาธารณะ (ต้องส่งก่อน HTML)
 if (!headers_sent()) {
     header('X-Frame-Options: SAMEORIGIN');
-    header("Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'");
+    // script-src 'self': ห้ามใช้ <script> ในหน้า และ onclick/onchange ให้ใส่ JS ใน assets/js/ แทน
+    header('Content-Security-Policy: ' . implode('; ', [
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' data: https://fonts.gstatic.com",
+        "img-src 'self' data: http: https:",
+        "media-src 'self'",
+        "connect-src 'self'",
+        'frame-src https://www.youtube.com https://www.youtube-nocookie.com https://www.facebook.com https://www.tiktok.com https://player.vimeo.com',
+        "form-action 'self'",
+        "frame-ancestors 'self'",
+        "base-uri 'self'",
+        "object-src 'none'",
+    ]));
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');

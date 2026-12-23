@@ -111,7 +111,7 @@ function render_select_field(array $options, string $selected = ''): string
     }
     return '<label class="block min-w-0 text-sm font-bold text-[#061b4d]">'
         . '<span class="mb-1.5 block">' . e(t('หมวดหมู่', 'Category')) . '</span>'
-        . '<select name="cat" onchange="this.form.submit()" class="' . FIELD_CLASS . ' filter-select sm:min-w-[190px]">' . $opts . '</select>'
+        . '<select name="cat" data-auto-submit class="' . FIELD_CLASS . ' filter-select sm:min-w-[190px]">' . $opts . '</select>'
         . '</label>';
 }
 
