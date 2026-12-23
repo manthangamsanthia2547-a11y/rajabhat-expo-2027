@@ -26,6 +26,32 @@
     sel.addEventListener('change', function () { input.placeholder = map[sel.value] || ''; });
   });
 
+  // เพิ่ม/ลบสถานที่จัดงานในหน้าตั้งค่า (มีผลเมื่อกดบันทึก)
+  var venues = document.querySelector('[data-venues]');
+  var venueAdd = document.querySelector('[data-venue-add]');
+  if (venues && venueAdd) {
+    var venueNext = venues.children.length;
+    var venueSync = function () {
+      var cards = venues.querySelectorAll('[data-venue]');
+      cards.forEach(function (c, i) { c.querySelector('[data-venue-no]').textContent = 'สถานที่ ' + (i + 1); });
+      document.querySelector('[data-venue-count]').textContent = cards.length + ' แห่ง';
+      venueAdd.disabled = cards.length >= Number(venues.getAttribute('data-max'));
+    };
+    venueAdd.addEventListener('click', function () {
+      venues.insertAdjacentHTML('beforeend', document.getElementById('venue-tpl').innerHTML.replace(/__i__/g, String(venueNext++)));
+      venueSync();
+      venues.lastElementChild.querySelector('input').focus();
+    });
+    venues.addEventListener('click', function (ev) {
+      var del = ev.target.closest('[data-venue-del]');
+      if (!del) { return; }
+      del.closest('[data-venue]').remove();
+      venueSync();
+      venueAdd.focus();
+    });
+    venueSync();
+  }
+
   // คัดลอกลิงก์ไฟล์ในหน้าคลังไฟล์
   document.addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('[data-copy]') : null;

@@ -913,6 +913,35 @@ if ($action === 'settings') {
         return $html . ($err !== null ? '<p class="ferr" id="err_' . e($k) . '" role="alert">' . e($err) . '</p>' : '');
     };
 
+    // การ์ดสถานที่ 1 แห่ง · $i เป็นเลข หรือ __i__ ในแม่แบบที่ admin.js ใช้ตอนกด "เพิ่มสถานที่"
+    $venueCard = static function (int|string $i, array $v) use ($errs): string {
+        $field = static function (string $k, string $type, int $max, string $label) use ($i, $v, $errs): string {
+            $id = "venues_{$i}_{$k}";
+            $val = is_string($v[$k] ?? null) ? $v[$k] : '';
+            $err = $errs[$id] ?? null;
+            $attr = ' id="' . e($id) . '" name="venues[' . e((string) $i) . '][' . e($k) . ']" maxlength="' . $max . '" aria-label="' . e($label) . '"'
+                . ($err !== null ? ' class="is-invalid" aria-invalid="true" aria-describedby="err_' . e($id) . '"' : '');
+            return ($type === 'textarea' ? '<textarea rows="2"' . $attr . '>' . e($val) . '</textarea>'
+                    : '<input' . $attr . ' value="' . e($val) . '"' . ($type === 'url' ? ' type="url" placeholder="https://"' : '') . '>')
+                . ($err !== null ? '<p class="ferr" id="err_' . e($id) . '" role="alert">' . e($err) . '</p>' : '');
+        };
+        $h = '<fieldset class="venue" data-venue><div class="venue-h"><b data-venue-no>' . (is_int($i) ? 'สถานที่ ' . ($i + 1) : 'สถานที่') . '</b>'
+            . '<button type="button" class="mini red" data-venue-del>' . ui_icon('trash', 15) . 'ลบ</button></div>';
+        $more = '';
+        foreach (VENUE_FIELDS as $k => [$label, $type, $max, $req, $i18n]) {
+            $h .= '<div class="frow"><label for="venues_' . e((string) $i) . '_' . e($k) . '">' . e($label) . ($req ? ' <b class="req">*</b>' : '') . '</label><div>'
+                . $field($k, $type, $max, $label) . '</div></div>';
+            if ($i18n) {
+                $more .= '<div class="venue-l"><span>' . e($label) . '</span><div class="ltrio">';
+                foreach (['_en' => ['EN', 'English'], '_zh' => ['中', '中文']] as $suf => [$badge, $lname]) {
+                    $more .= '<div class="lt"><span class="lt-b" title="' . e($lname) . '">' . $badge . '</span>' . $field($k . $suf, $type, $max, $label . ' (' . $lname . ')') . '</div>';
+                }
+                $more .= '</div></div>';
+            }
+        }
+        return $h . '<details class="more-lang"><summary>ภาษาอังกฤษ / จีน (ไม่บังคับ)</summary>' . $more . '<small class="hint">เว้นว่าง = แสดงภาษาไทย</small></details></fieldset>';
+    };
+
     admin_layout_start('ตั้งค่าเว็บไซต์', $user, 'settings');
     echo '<form method="post" class="form settings" novalidate action="' . e(a_url(['a' => 'settings_save'])) . '">' . csrf_field();
     foreach (SETTINGS_GROUPS as $gk => $g) {
@@ -921,6 +950,22 @@ if ($action === 'settings') {
         $hasErr = false;
         foreach ($g['fields'] as $k => $_) {
             $hasErr = $hasErr || isset($errs[$k]) || isset($errs[$k . '_en']) || isset($errs[$k . '_zh']);
+        }
+        if ($gk === 'venue') {
+            $venues = is_array($old) ? array_values(array_filter((array) ($old['venues'] ?? []), 'is_array')) : settings_venues();
+            foreach ($errs as $ek => $_) {
+                $hasErr = $hasErr || str_starts_with((string) $ek, 'venues');
+            }
+            echo '<details class="panel fold" id="venue"' . ($hasErr ? ' open' : '') . '><summary>' . ui_icon($g['icon'], 22) . '<b>' . e($g['label']) . '</b><span data-venue-count>' . count($venues) . ' แห่ง</span></summary><div class="pad">'
+                . (isset($errs['venues']) ? '<p class="ferr" role="alert">' . e($errs['venues']) . '</p>' : '')
+                . '<div class="venues" data-venues data-max="' . VENUES_MAX . '">';
+            foreach ($venues as $i => $v) {
+                echo $venueCard($i, $v);
+            }
+            echo '</div><template id="venue-tpl">' . $venueCard('__i__', []) . '</template>'
+                . '<button type="button" class="btn soft" data-venue-add>' . ui_icon('plus', 17) . 'เพิ่มสถานที่</button>'
+                . '<small class="hint">สถานที่ 1 คือสถานที่หลักของงาน · การเพิ่มหรือลบมีผลเมื่อกด "บันทึกการตั้งค่า"</small></div></details>';
+            continue;
         }
         echo $main
             ? '<section class="panel" id="' . e($gk) . '">' . ui_band($g['icon'], $g['label'], 'ชื่องานและวันจัดงานที่แสดงบนหน้าเว็บไซต์') . '<div class="pad">'
