@@ -111,6 +111,16 @@ if ($isPost) {
                     : 0;
             }
         }
+        // กิจกรรม: หมวดหมู่ว่าง → ใช้ชื่อตามประเภท · เปลี่ยนประเภท → ย้ายไปท้ายลำดับของประเภทใหม่
+        $tf = $ent['type_field'] ?? null;
+        if ($tf !== null) {
+            if (array_key_exists('category', $vals) && (string) $vals['category'] === '') {
+                $vals['category'] = $ent['type_default_cat'][$vals[$tf]] ?? '';
+            }
+            if ($id > 0 && (string) ($cur[$tf] ?? '') !== (string) $vals[$tf]) {
+                $vals['sort_order'] = next_sort_order($ent, $vals);
+            }
+        }
         // เอกสาร: ช่อง "ข้อมูลไฟล์" ว่าง หรือเปลี่ยนไฟล์แล้วค่าเดิมเป็นค่าที่ระบบใส่ → ใส่ชนิด/ขนาดไฟล์ให้อัตโนมัติ
         if ($ent['table'] === 'documents') {
             $oldMeta = (string) ($cur['meta'] ?? '');
@@ -134,7 +144,7 @@ if ($isPost) {
                 }
                 flash_set('ok', 'บันทึกการแก้ไขแล้ว');
             } else {
-                $vals['sort_order'] = next_sort_order($ent);
+                $vals['sort_order'] = next_sort_order($ent, $vals);
                 // คอลัมน์ NOT NULL ที่ไม่มีช่องในฟอร์มแล้ว (เช่น banners.title)
                 $vals += $ent['insert_defaults'] ?? [];
                 if ($ent['table'] === 'news') {
@@ -163,7 +173,8 @@ if ($isPost) {
             flash_set('error', $dup ? 'ชื่อนี้มีอยู่แล้ว กรุณาใช้ชื่ออื่น' : 'บันทึกไม่สำเร็จ กรุณาลองใหม่');
             a_redirect(array_filter(['a' => 'edit', 'e' => $key, 'id' => $id ?: null]));
         }
-        a_redirect(['a' => 'list', 'e' => $key]);
+        // กลับไปหน้ารายการของประเภทที่เพิ่งบันทึก จะได้เห็นรายการนั้นทันที
+        a_redirect(array_filter(['a' => 'list', 'e' => $key, 'tp' => $tf !== null ? (string) $vals[$tf] : null]));
     }
 
     if ($action === 'toggle') {
@@ -194,6 +205,14 @@ if ($isPost) {
         $step = ($_POST['dir'] ?? '') === 'up' ? -1 : 1;
         $scope = isset($ent['type']) ? ' WHERE type = ?' : '';
         $scopeParams = isset($ent['type']) ? [$ent['type']] : [];
+        if (isset($ent['type_field'])) {
+            // จัดลำดับภายในประเภทเดียวกับรายการที่เลื่อน
+            $tv = db_value("SELECT {$ent['type_field']} FROM {$ent['table']} WHERE id = ?", [$id]);
+            if ($tv === null) {
+                a_redirect(admin_list_return($key, $_POST));
+            }
+            [$scope, $scopeParams] = [" WHERE {$ent['type_field']} = ?", [(string) $tv]];
+        }
         $pdo = db();
         try {
             $pdo->beginTransaction();
@@ -357,6 +376,16 @@ if ($isPost) {
 
 // ---------- หน้าแสดงผล (GET) ----------
 
+// เมนูเดิม (กำหนดการ / นิทรรศการ / ประชุมเสวนา) รวมเป็น "กิจกรรม" แล้ว: ลิงก์เก่าพาไปหน้าใหม่
+$eParam = is_string($_GET['e'] ?? null) ? $_GET['e'] : '';
+if (isset(ADMIN_ENTITY_ALIASES[$eParam])) {
+    [$toKey, $toType] = ADMIN_ENTITY_ALIASES[$eParam];
+    $id = (int) ($_GET['id'] ?? 0);
+    a_redirect($action === 'edit'
+        ? array_filter(['a' => 'edit', 'e' => $toKey, 'id' => $id ?: null, 'tp' => $id ? null : $toType])
+        : ['a' => 'list', 'e' => $toKey, 'tp' => $toType]);
+}
+
 if ($action === 'list') {
     $key = is_string($_GET['e'] ?? null) ? $_GET['e'] : '';
     $ent = admin_entity($key) ?? a_redirect();
@@ -371,12 +400,23 @@ if ($action === 'list') {
     if (!$hasCat) {
         $state['cat'] = '';
     }
+    $tpOpts = $ent['type_options'] ?? [];
+    if (!isset($tpOpts[$state['tp']])) {
+        $state['tp'] = '';
+    }
 
     $where = [];
     $params = [];
     if (isset($ent['type'])) {
         $where[] = 'type = ?';
         $params[] = $ent['type'];
+    }
+    $tpCounts = $tpOpts !== []
+        ? array_column(db_all("SELECT {$ent['type_field']} AS t, COUNT(*) AS n FROM {$ent['table']} GROUP BY {$ent['type_field']}"), 'n', 't')
+        : [];
+    if ($state['tp'] !== '') {
+        $where[] = $ent['type_field'] . ' = ?';
+        $params[] = $state['tp'];
     }
     // ค่าหมวดหมู่ที่มีอยู่จริงในตารางนี้ (สำหรับตัวกรอง) — ดึงก่อนเพิ่มเงื่อนไขค้นหา
     $catOptions = $hasCat
@@ -409,12 +449,24 @@ if ($action === 'list') {
         "SELECT $cols FROM {$ent['table']}$whereSql ORDER BY {$ent['order_by']} LIMIT " . ADMIN_PER_PAGE . " OFFSET $offset",
         $params
     );
-    $canMove = !$filtering && $total > 1;
+    // ประเภทผสมกันจัดลำดับไม่ได้ ต้องเลือกประเภทก่อน
+    $canMove = !$filtering && $total > 1 && ($tpOpts === [] || $state['tp'] !== '');
 
     admin_layout_start($ent['label'], $user, $key);
     echo '<section class="panel">'
-        . ui_band($ent['icon'], $ent['label'], $ent['sub'], '<a class="btn gold" href="' . e(a_url(['a' => 'edit', 'e' => $key])) . '">' . ui_icon('plus', 18) . 'เพิ่มข้อมูล</a>')
-        . '<form method="get" class="search"><input type="hidden" name="a" value="list"><input type="hidden" name="e" value="' . e($key) . '">'
+        . ui_band($ent['icon'], $ent['label'], $ent['sub'], '<a class="btn gold" href="' . e(a_url(array_filter(['a' => 'edit', 'e' => $key, 'tp' => $state['tp']]))) . '">' . ui_icon('plus', 18) . 'เพิ่มข้อมูล</a>');
+    if ($tpOpts !== []) {
+        echo '<nav class="seg" aria-label="ประเภท">';
+        foreach (['' => 'ทั้งหมด'] + $tpOpts as $tv => $tl) {
+            $tv = (string) $tv;
+            $n = $tv === '' ? array_sum(array_map('intval', $tpCounts)) : (int) ($tpCounts[$tv] ?? 0);
+            echo '<a href="' . e(a_url(array_filter(['a' => 'list', 'e' => $key, 'tp' => $tv]))) . '"' . ($state['tp'] === $tv ? ' aria-current="page"' : '') . '>'
+                . e($tl) . ' <span>' . number_format($n) . '</span></a>';
+        }
+        echo '</nav>';
+    }
+    echo '<form method="get" class="search"><input type="hidden" name="a" value="list"><input type="hidden" name="e" value="' . e($key) . '">'
+        . ($state['tp'] !== '' ? '<input type="hidden" name="tp" value="' . e($state['tp']) . '">' : '')
         . '<label for="q">ค้นหาข้อมูล :</label><input id="q" name="q" value="' . e($q) . '" placeholder="พิมพ์คำที่ต้องการค้นหา" maxlength="100">';
     if ($hasPub) {
         echo '<label class="sr-only" for="st">สถานะ</label><select id="st" name="st" class="pubsel fsel">';
@@ -432,7 +484,7 @@ if ($action === 'list') {
         echo '</select>';
     }
     echo '<button class="btn navy" type="submit">' . ui_icon('search', 17) . 'ค้นหา</button>'
-        . ($filtering ? '<a class="btn ghost" href="' . e(a_url(['a' => 'list', 'e' => $key])) . '">ล้างตัวกรอง</a>' : '')
+        . ($filtering ? '<a class="btn ghost" href="' . e(a_url(array_filter(['a' => 'list', 'e' => $key, 'tp' => $state['tp']]))) . '">ล้างตัวกรอง</a>' : '')
         . '</form>'
         . '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">#</th>';
     foreach ($ent['columns'] as $c) {
@@ -471,7 +523,13 @@ if ($action === 'list') {
                     echo '<td class="c">' . (trim($v) !== '' ? '<span class="pill ok">เปิดรับสมัคร</span>' : '<span class="pill off">ปิดรับสมัคร</span>') . '</td>';
                     break;
                 case 'day':
-                    echo '<td class="c">' . ((int) $v === 0 ? 'ทุกวัน' : 'วันที่ ' . (int) $v) . '</td>';
+                    echo '<td class="c nowrap">' . ((int) $v === 0 ? 'ทุกวัน' : 'วันที่ ' . (int) $v) . '</td>';
+                    break;
+                case 'opt':
+                    echo '<td><span class="pill tp-' . e($v) . '">' . e($tpOpts[$v] ?? $v) . '</span></td>';
+                    break;
+                case 'time':
+                    echo '<td class="nowrap">' . e($v !== '' ? $v : '—') . '</td>';
                     break;
                 default:
                     echo '<td>' . e(mb_strimwidth($v, 0, 80, '…', 'UTF-8')) . '</td>';
@@ -505,7 +563,8 @@ if ($action === 'list') {
     $to = $offset + count($rows);
     $base = admin_list_return($key, ['p' => 1] + $state);
     echo '</tbody></table></div><div class="tfoot"><span>แสดง ' . $from . ' - ' . $to . ' จากทั้งหมด ' . number_format($total) . ' รายการ'
-        . ($filtering && $total > 1 ? ' · ล้างตัวกรองเพื่อจัดลำดับ' : '') . '</span>'
+        . ($filtering && $total > 1 ? ' · ล้างตัวกรองเพื่อจัดลำดับ' : '')
+        . (!$filtering && $total > 1 && $tpOpts !== [] && $state['tp'] === '' ? ' · เลือกประเภทด้านบนเพื่อจัดลำดับ' : '') . '</span>'
         . ui_pagination($page, $pages, $base) . '</div></section>';
     admin_layout_end();
     exit;
@@ -546,16 +605,20 @@ if ($action === 'edit') {
             $i18nCols[$base . $suf] = true;
         }
     }
-    $valOf = function (array $f) use ($old, $row, $id): string {
+    // กิจกรรมใหม่: ประเภทตั้งต้นตามแท็บที่เปิดอยู่ในหน้ารายการ (?tp=)
+    $tpNew = is_string($_GET['tp'] ?? null) && isset($ent['type_options'][$_GET['tp']]) ? $_GET['tp'] : '';
+    $valOf = function (array $f) use ($old, $row, $id, $tpNew): string {
         $col = $f[0];
         if (is_array($old)) {
-            return (string) ($old[$col] ?? '');
+            return is_string($old[$col] ?? null) ? $old[$col] : '';
         }
-        $v = field_to_form($f, $row[$col] ?? '');
         if ($f[2] === 'eventday' && $id === 0) {
             return '';
         }
-        return $v;
+        if ($f[2] === 'select' && $id === 0) {
+            return $tpNew;
+        }
+        return field_to_form($f, $row[$col] ?? '');
     };
     // ช่องที่บันทึกไม่ผ่าน: กรอบแดง + aria-invalid + ข้อความใต้ช่อง
     $render = function (array $f) use (&$renderField, $fieldErrs): string {
@@ -633,7 +696,10 @@ if ($action === 'edit') {
             foreach ($existing as $c) {
                 $h .= '<option value="' . e((string) $c) . '"></option>';
             }
-            return $h . '</datalist><small class="hint">เลือกจากหมวดที่มีอยู่ (' . count($existing) . ' หมวด) หรือพิมพ์ชื่อหมวดใหม่</small></div></div>';
+            $hint = isset($ent['type_default_cat'])
+                ? 'เว้นว่างได้ ระบบใส่ให้ตามประเภท · หรือเลือกจากหมวดที่มีอยู่ (' . count($existing) . ' หมวด)'
+                : 'เลือกจากหมวดที่มีอยู่ (' . count($existing) . ' หมวด) หรือพิมพ์ชื่อหมวดใหม่';
+            return $h . '</datalist><small class="hint">' . e($hint) . '</small></div></div>';
         }
         if ($type === 'link') {
             $h .= '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" maxlength="' . (int) $max . '" placeholder="https://... หรือ index.php?page=news&amp;id=1"' . ($req ? ' required' : '') . '>'
@@ -654,6 +720,29 @@ if ($action === 'edit') {
                 $h .= '<option value="' . e((string) $v) . '"' . ((string) $v === $val ? ' selected' : '') . '>' . e($text) . '</option>';
             }
             return $h . '</select><small class="hint">รายการวันมาจาก <a href="' . e(a_url(['a' => 'settings'])) . '#event">ตั้งค่าเว็บไซต์ › วันที่จัดงาน</a></small></div></div>';
+        }
+        if ($type === 'select') {
+            $h .= '<select id="f_' . e($col) . '" name="' . e($col) . '" class="pubsel"' . ($req ? ' required' : '') . '>'
+                . '<option value=""' . ($val === '' ? ' selected' : '') . '>— เลือก' . e($label) . ' —</option>';
+            foreach ((array) $max as $v => $text) {
+                $h .= '<option value="' . e((string) $v) . '"' . ((string) $v === $val ? ' selected' : '') . '>' . e((string) $text) . '</option>';
+            }
+            return $h . '</select></div></div>';
+        }
+        if ($type === 'timerange') {
+            // เวลาเริ่ม–จบ: ค่าเดิม "09.00 – 10.30" หรือ "18.00" แยกเป็นสองช่อง
+            if (is_array($old)) {
+                $ts = is_string($old[$col . '__s'] ?? null) ? $old[$col . '__s'] : '';
+                $te = is_string($old[$col . '__e'] ?? null) ? $old[$col . '__e'] : '';
+            } else {
+                preg_match_all('/(\d{1,2})[.:](\d{2})/', $val, $m, PREG_SET_ORDER);
+                $hm = array_map(static fn ($x) => sprintf('%02d:%s', (int) $x[1], $x[2]), $m);
+                [$ts, $te] = [$hm[0] ?? '', $hm[1] ?? ''];
+            }
+            $h .= '<div class="trange"><input type="time" id="f_' . e($col) . '" name="' . e($col) . '__s" value="' . e($ts) . '" aria-label="เวลาเริ่ม">'
+                . '<span>ถึง</span><input type="time" name="' . e($col) . '__e" value="' . e($te) . '" aria-label="เวลาจบ"></div>'
+                . '<small class="hint">เว้นว่างได้ · ใส่เฉพาะเวลาเริ่มก็ได้</small>';
+            return $h . '</div></div>';
         }
         if ($type === 'youtube') {
             $yid = youtube_id($val);
@@ -699,11 +788,23 @@ if ($action === 'edit') {
         }
     }
 
+    // ช่องหลักที่ต้องเลือกก่อน (ประเภท วัน เวลา) อยู่บนสุด
+    $topCols = array_flip($ent['top_fields'] ?? []);
+    $top = '';
+    foreach ($ent['fields'] as $f) {
+        if (isset($topCols[$f[0]])) {
+            $top .= $render($f);
+        }
+    }
+    if ($top !== '') {
+        $tabs = '<section class="info-sec top-sec"><h3>' . ui_icon('calendar', 18) . 'ประเภทและเวลา</h3><div class="info-grid g3">' . $top . '</div></section>' . $tabs;
+    }
+
     $info = '';
     $more = '';
     foreach ($ent['fields'] as $f) {
         [$col, , $type] = $f;
-        if (isset($i18nCols[$col])) {
+        if (isset($i18nCols[$col]) || isset($topCols[$col])) {
             continue;
         }
         if (in_array($type, ['rich', 'textarea', 'links', 'lines', 'upload_images', 'statrows'], true)) {
@@ -716,7 +817,7 @@ if ($action === 'edit') {
         . ($info . $more !== '' ? '<section class="info-sec"><h3>' . ui_icon('edit', 18) . 'ข้อมูลประกอบและการเผยแพร่</h3><div class="info-grid">' . $info . '</div>' . $more . '</section>' : '') . '</div>';
     // ปุ่มยืนยันอยู่ซ้าย ปุ่มยกเลิกอยู่ขวา
     echo '<div class="actions"><button class="btn navy" type="submit" data-busy="กำลังบันทึก…">' . ui_icon('save', 17) . 'บันทึกข้อมูล</button>'
-        . '<a class="btn ghost" href="' . e(a_url(['a' => 'list', 'e' => $key])) . '">ยกเลิก</a>'
+        . '<a class="btn ghost" href="' . e(a_url(array_filter(['a' => 'list', 'e' => $key, 'tp' => isset($ent['type_field']) ? (string) ($row[$ent['type_field']] ?? $tpNew) : null]))) . '">ยกเลิก</a>'
         . '<span class="grow"></span><button class="btn soft" type="reset" title="ยกเลิกสิ่งที่แก้ในหน้านี้ กลับเป็นค่าก่อนแก้ไข">' . ui_icon('refresh', 17) . 'คืนค่าเดิม</button></div></form></section>';
     admin_layout_end();
     exit;

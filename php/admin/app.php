@@ -196,6 +196,29 @@ function field_from_post(array $f, array $post, array $cur = []): array
                 return [null, "กรุณาเลือก{$label}จากรายการ"];
             }
             return [(int) $s, null];
+        case 'select':
+            // ตัวเลือกจากรายการใน $f[3] เท่านั้น
+            $s = is_string($raw) ? $raw : '';
+            if (!array_key_exists($s, (array) $max)) {
+                return [null, "กรุณาเลือก$label"];
+            }
+            return [$s, null];
+        case 'timerange':
+            // เวลาเริ่ม–จบจาก <input type="time"> สองช่อง เก็บเป็น "09.00 – 10.30" แบบเดิม
+            $s = is_string($post[$col . '__s'] ?? null) ? trim($post[$col . '__s']) : '';
+            $e = is_string($post[$col . '__e'] ?? null) ? trim($post[$col . '__e']) : '';
+            $re = '/^([01]\d|2[0-3]):([0-5]\d)$/';
+            if (($s !== '' && !preg_match($re, $s)) || ($e !== '' && !preg_match($re, $e))) {
+                return [null, "รูปแบบ$label ไม่ถูกต้อง"];
+            }
+            if ($s === '' && $e !== '') {
+                return [null, "กรุณาเลือกเวลาเริ่ม"];
+            }
+            if ($s !== '' && $e !== '' && $e <= $s) {
+                return [null, "เวลาจบต้องหลังเวลาเริ่ม"];
+            }
+            $fmt = static fn (string $t): string => str_replace(':', '.', $t);
+            return [$s === '' ? '' : ($e === '' ? $fmt($s) : $fmt($s) . ' – ' . $fmt($e)), null];
         case 'statvalue':
             // ตัวเลขสถิติ: ข้อความสั้นที่มีตัวเลข เช่น 3,407 หรือ 100+ หรือ 1.2 ล้าน
             $v = clean_text($raw, $max);
@@ -367,7 +390,7 @@ function field_to_form(array $f, mixed $dbValue): string
 
 /**
  * สถานะของหน้ารายการ (ค้นหา/ตัวกรอง/หน้า) จาก GET หรือ POST — ใช้กลับไปหน้าเดิมหลังสลับสถานะ/จัดลำดับ
- * @return array{q: string, st: string, cat: string, p: int}
+ * @return array{q: string, st: string, cat: string, tp: string, p: int}
  */
 function admin_list_state(array $src): array
 {
@@ -376,6 +399,7 @@ function admin_list_state(array $src): array
         'q'   => clean_text($src['q'] ?? '', 100),
         'st'  => in_array($st, ['0', '1'], true) ? $st : '',
         'cat' => clean_text($src['cat'] ?? '', 100),
+        'tp'  => is_string($src['tp'] ?? null) && preg_match('/^[a-z]{1,20}$/', $src['tp']) ? $src['tp'] : '',
         'p'   => max(1, (int) ($src['p'] ?? 1)),
     ];
 }
@@ -392,7 +416,7 @@ function admin_list_return(string $key, array $src): array
 function admin_list_hidden(array $state): string
 {
     $h = '';
-    foreach (['q', 'st', 'cat', 'p'] as $k) {
+    foreach (['q', 'st', 'cat', 'tp', 'p'] as $k) {
         if ((string) $state[$k] !== '') {
             $h .= '<input type="hidden" name="' . $k . '" value="' . e((string) $state[$k]) . '">';
         }
@@ -430,10 +454,13 @@ function document_meta_is_auto(string $meta): bool
     return $meta === '' || (bool) preg_match('/^[A-Z0-9]{2,5} · [\d.,]+ (KB|MB)$/', $meta);
 }
 
-function next_sort_order(array $ent): int
+/** ลำดับใหม่ (ล่างสุดหรือบนสุด) — events นับเฉพาะประเภทเดียวกันจาก $vals */
+function next_sort_order(array $ent, array $vals = []): int
 {
-    $where = isset($ent['type']) ? ' WHERE type = ?' : '';
-    $params = isset($ent['type']) ? [$ent['type']] : [];
+    [$where, $params] = ['', []];
+    if (isset($ent['type_field'])) {
+        [$where, $params] = [' WHERE ' . $ent['type_field'] . ' = ?', [(string) ($vals[$ent['type_field']] ?? '')]];
+    }
     if (($ent['new_order'] ?? 'bottom') === 'top') {
         return (int) db_value('SELECT COALESCE(MIN(sort_order), 0) - 1 FROM ' . $ent['table'] . $where, $params);
     }

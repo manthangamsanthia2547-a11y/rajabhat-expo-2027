@@ -401,3 +401,19 @@ button[disabled]{cursor:progress;opacity:.75}
 .frow.has-err>label{color:var(--red)}
 .frow.has-err input:not([type=checkbox]),.frow.has-err textarea,.frow.has-err select,.frow.has-err .rte{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,56,46,.14)}
 .search .fsel{padding-top:.55rem;padding-bottom:.55rem}
+/* กิจกรรม: แท็บประเภทในหน้ารายการ, ช่องเวลาเริ่ม–จบ, ป้ายประเภท */
+.seg{display:flex;flex-wrap:wrap;gap:.4rem;padding:1rem 1.2rem 0}
+.seg a{display:inline-flex;align-items:center;gap:.45rem;padding:.5rem .95rem;border:1px solid #c9d3e3;border-radius:999px;color:var(--navy);font-weight:700;text-decoration:none;background:#fff}
+.seg a span{background:#eaeff7;border-radius:999px;padding:0 .5rem;font-size:.8rem;min-width:1.6rem;text-align:center}
+.seg a:hover{border-color:var(--blue)}
+.seg a[aria-current=page]{background:var(--navy);border-color:var(--navy);color:#fff}
+.seg a[aria-current=page] span{background:var(--gold);color:var(--navy)}
+.trange{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.trange input{width:auto;min-width:8.5rem}
+.trange span{font-weight:700;color:#5b6b8a}
+.info-grid.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.top-sec{margin-bottom:1rem}
+.nowrap{white-space:nowrap}
+.pill.tp-schedule{background:#e7eefb;color:#193b78}
+.pill.tp-exhibition{background:#fbf3df;color:#7a5a12}
+.pill.tp-conference{background:#e8f4ef;color:#1d5f45}

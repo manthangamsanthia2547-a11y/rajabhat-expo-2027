@@ -143,8 +143,34 @@ const ADMIN_ENTITIES = [
             ['category',    'หมวดหมู่',                   'category_free', 100, false],
         ],
     ],
-    'schedule'   => ['label' => 'กำหนดการ',    'icon' => 'calendar', 'singular' => 'กิจกรรม', 'sub' => 'จัดการกำหนดการกิจกรรมตลอดการจัดงาน',  'type' => 'schedule',   'table' => 'events'],
-    'exhibition' => ['label' => 'นิทรรศการ',   'icon' => 'building', 'singular' => 'รายการนิทรรศการ', 'sub' => 'จัดการรายการนิทรรศการ', 'type' => 'exhibition', 'table' => 'events'],
+    // กำหนดการ / นิทรรศการ / ประชุมเสวนา รวมเป็นเมนูเดียว เลือกประเภทจาก dropdown (ตาราง events คอลัมน์ type)
+    'events' => [
+        'label'        => 'กิจกรรม',
+        'icon'         => 'calendar',
+        'singular'     => 'กิจกรรม',
+        'sub'          => 'กำหนดการ นิทรรศการ และประชุมเสวนา รวมไว้ที่เดียว · เลือกประเภทด้านล่างเพื่อกรองหรือจัดลำดับ',
+        'table'        => 'events',
+        'type_field'   => 'type',
+        'type_options' => ['schedule' => 'กำหนดการ', 'exhibition' => 'นิทรรศการ', 'conference' => 'ประชุมเสวนา'],
+        // หมวดหมู่ที่ใส่ให้เมื่อเว้นว่าง (ใช้เป็นป้ายและตัวกรองบนหน้าเว็บ)
+        'type_default_cat' => ['schedule' => 'ทั่วไป', 'exhibition' => 'นิทรรศการ', 'conference' => 'ประชุมเสวนา'],
+        'top_fields'   => ['type', 'day', 'time_text'],
+        'new_order'    => 'bottom',
+        'order_by'     => "FIELD(type, 'schedule', 'exhibition', 'conference'), sort_order ASC, id ASC",
+        'search'       => ['title', 'venue'],
+        'columns'      => [['type', 'ประเภท', 'opt'], ['day', 'วัน', 'day'], ['time_text', 'เวลา', 'time'], ['title', 'หัวข้อ', 'text'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
+        'preview'      => [null, null],
+        'i18n'         => ['title', 'venue', 'description'],
+        'fields'       => [
+            ['type',        'ประเภท',                'select',    ['schedule' => 'กำหนดการ', 'exhibition' => 'นิทรรศการ', 'conference' => 'ประชุมเสวนา'], true],
+            ['day',         'วันที่จัดงาน',            'eventday',  0,   false],
+            ['time_text',   'เวลา',                  'timerange', 60,  false],
+            ['title',       'ชื่อกิจกรรม',             'text',      600, true],
+            ['venue',       'สถานที่',                'text',      500, false],
+            ['description', 'รายละเอียด',             'textarea',  2000, false],
+            ['category',    'หมวดหมู่ (เว้นว่าง = ตามประเภท)', 'category_free', 100, false],
+        ],
+    ],
     'themes' => [
         'label'     => 'ประเด็นวิจัย',
         'icon'      => 'flask',
@@ -163,7 +189,6 @@ const ADMIN_ENTITIES = [
             ['description', 'คำอธิบาย', 'textarea', 1000, false],
         ],
     ],
-    'conference' => ['label' => 'ประชุมเสวนา', 'icon' => 'chat',     'singular' => 'หัวข้อเสวนา', 'sub' => 'จัดการหัวข้อประชุมและเสวนา',     'type' => 'conference', 'table' => 'events'],
     'stats' => [
         'label'     => 'ตัวเลขสถิติ',
         'icon'      => 'chart',
@@ -217,33 +242,13 @@ const ADMIN_ENTITIES = [
     ],
 ];
 
-/** ฟิลด์ร่วมของ events (กำหนดการ/นิทรรศการ/ประชุมเสวนา) */
+/** เมนูเดิมที่รวมเป็น "กิจกรรม" แล้ว: ลิงก์เก่า e=schedule ฯลฯ พาไปหน้ารายการที่กรองประเภทนั้น */
+const ADMIN_ENTITY_ALIASES = ['schedule' => ['events', 'schedule'], 'exhibition' => ['events', 'exhibition'], 'conference' => ['events', 'conference']];
+
 function admin_entity(string $key): ?array
 {
     $e = ADMIN_ENTITIES[$key] ?? null;
-    if ($e === null) {
-        return null;
-    }
-    if (($e['table'] ?? '') === 'events') {
-        $e += [
-            'new_order' => 'bottom',
-            'order_by'  => 'sort_order ASC, id ASC',
-            'search'    => 'title',
-            'columns'   => [['day', 'วัน', 'day'], ['time_text', 'เวลา', 'text'], ['title', 'หัวข้อ', 'text'], ['category', 'หมวดหมู่', 'text'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
-            'preview'   => [null, null],
-            'i18n'      => ['title', 'venue', 'host', 'description'],
-            'fields'    => [
-                ['day',         'วันที่จัดงาน',              'eventday', 0, false],
-                ['time_text',   'เวลา (เช่น 09.00 – 10.00)', 'text',     60,  false],
-                ['title',       'ชื่อกิจกรรม',               'text',     600, true],
-                ['category',    'หมวดหมู่',                   'category_free', 100, false],
-                ['venue',       'สถานที่ / รายละเอียด',       'textarea', 2000, false],
-                ['host',        'ผู้ดำเนินรายการ',            'text',     255, false],
-                ['description', 'คำอธิบาย',                   'textarea', 3000, false],
-            ],
-        ];
-    }
-    return admin_expand_i18n($e);
+    return $e === null ? null : admin_expand_i18n($e);
 }
 
 /**
