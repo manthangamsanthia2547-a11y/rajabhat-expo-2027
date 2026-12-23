@@ -139,6 +139,10 @@ if ($isPost) {
                 if ($oldCat !== null && $oldCat !== '' && $oldCat !== $vals['name']) {
                     db_query('UPDATE news SET category = ? WHERE category = ?', [$vals['name'], $oldCat]);
                 }
+                $changed = audit_changed($ent, $cur, $vals);
+                if ($changed !== []) {
+                    audit_log('update', $key, $id, audit_row_label($cur), $cur, implode(', ', $changed));
+                }
                 flash_set('ok', 'บันทึกการแก้ไขแล้ว');
             } else {
                 $vals['sort_order'] = next_sort_order($ent, $vals);
@@ -157,6 +161,7 @@ if ($isPost) {
                 $cols = implode(', ', array_keys($vals));
                 $ph = implode(', ', array_fill(0, count($vals), '?'));
                 db_query("INSERT INTO {$ent['table']} ($cols) VALUES ($ph)", array_values($vals));
+                audit_log('create', $key, (int) ($vals['id'] ?? db()->lastInsertId()), audit_row_label($vals));
                 flash_set('ok', 'เพิ่มรายการใหม่แล้ว');
             }
             unset($_SESSION['form_old']);
@@ -187,8 +192,10 @@ if ($isPost) {
         $scopeSql = 'WHERE id = ?' . (isset($ent['type']) ? ' AND type = ?' : '');
         $scopeParams = array_merge([$id], isset($ent['type']) ? [$ent['type']] : []);
         db_query("UPDATE {$ent['table']} SET published = 1 - published $scopeSql", $scopeParams);
-        $now = db_value("SELECT published FROM {$ent['table']} $scopeSql", $scopeParams);
+        $row = db_row("SELECT * FROM {$ent['table']} $scopeSql", $scopeParams);
+        $now = $row['published'] ?? null;
         if ($now !== null) {
+            audit_log((int) $now === 1 ? 'show' : 'hide', $key, $id, audit_row_label($row));
             flash_set('ok', (int) $now === 1 ? 'แสดงรายการบนเว็บไซต์แล้ว' : 'ซ่อนรายการจากเว็บไซต์แล้ว');
         }
         a_redirect(admin_list_return($key, $_POST));
@@ -228,6 +235,9 @@ if ($isPost) {
                 flash_set('ok', 'เลื่อนลำดับแล้ว');
             }
             $pdo->commit();
+            if ($pos !== false && isset($ids[$pos + $step])) {
+                audit_log('move', $key, $id, audit_row_label(db_row("SELECT * FROM {$ent['table']} WHERE id = ?", [$id]) ?? []));
+            }
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
@@ -241,6 +251,9 @@ if ($isPost) {
     if ($action === 'rte_upload') {
         header('Content-Type: application/json; charset=utf-8');
         [$path, $upErr] = upload_store(upload_normalize($_FILES['image'] ?? null)[0] ?? ['error' => UPLOAD_ERR_NO_FILE], 'image');
+        if ($upErr === null) {
+            audit_log('upload', 'files', null, (string) $path);
+        }
         echo json_encode($upErr === null ? ['ok' => true, 'url' => '../' . $path] : ['ok' => false, 'error' => $upErr], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
     }
@@ -257,6 +270,7 @@ if ($isPost) {
                 $errs[] = mb_substr((string) $file['name'], 0, 60) . ': ' . $upErr;
             } else {
                 $ok++;
+                audit_log('upload', 'files', null, mb_substr((string) $file['name'], 0, 150), null, (string) $path);
             }
         }
         if ($errs !== []) {
@@ -273,16 +287,18 @@ if ($isPost) {
         $key = is_string($_GET['e'] ?? null) ? $_GET['e'] : '';
         $id = (int) ($_GET['id'] ?? 0);
         if ($key === 'files') {
-            $f = db_row('SELECT path FROM files WHERE id = ?', [$id]);
+            $f = db_row('SELECT path, name FROM files WHERE id = ?', [$id]);
             if ($f !== null) {
                 upload_delete($f['path']);
                 db_query('DELETE FROM files WHERE id = ?', [$id]);
+                audit_log('delete', 'files', $id, (string) $f['name'], null, (string) $f['path']);
                 flash_set('ok', 'ลบไฟล์แล้ว (หน้าที่ใช้ไฟล์นี้อยู่จะแสดงรูปไม่ได้)');
             }
             a_redirect(['a' => 'files']);
         }
         if ($key === 'messages') {
             db_query('DELETE FROM contact_messages WHERE id = ?', [$id]);
+            audit_log('delete', 'messages', $id, '#' . $id);
             flash_set('ok', 'ลบข้อความแล้ว');
             a_redirect(['a' => 'messages']);
         }
@@ -297,17 +313,23 @@ if ($isPost) {
                 flash_set('error', 'ต้องเหลือผู้ดูแลระบบอย่างน้อย 1 บัญชี');
             } else {
                 db_query('DELETE FROM admins WHERE id = ?', [$id]);
+                audit_log('delete', 'users', $id, (string) $target['username']);
                 flash_set('ok', 'ลบผู้ดูแลระบบแล้ว');
             }
             a_redirect(['a' => 'users']);
         }
         $ent = admin_entity($key);
         if ($ent !== null && $id > 0) {
+            $old = db_row(
+                "SELECT * FROM {$ent['table']} WHERE id = ?" . (isset($ent['type']) ? ' AND type = ?' : ''),
+                array_merge([$id], isset($ent['type']) ? [$ent['type']] : [])
+            ) ?? a_redirect(['a' => 'list', 'e' => $key]);
             db_query(
                 "DELETE FROM {$ent['table']} WHERE id = ?" . (isset($ent['type']) ? ' AND type = ?' : ''),
                 array_merge([$id], isset($ent['type']) ? [$ent['type']] : [])
             );
-            flash_set('ok', 'ลบรายการแล้ว');
+            audit_log('delete', $key, $id, audit_row_label($old), $old);
+            flash_set('ok', 'ลบรายการแล้ว · กู้คืนได้ที่เมนู "ประวัติการแก้ไข"');
             a_redirect(['a' => 'list', 'e' => $key]);
         }
         a_redirect();
@@ -325,6 +347,7 @@ if ($isPost) {
             flash_set('error', 'ชื่อผู้ใช้นี้มีอยู่แล้ว');
         } else {
             db_query('INSERT INTO admins (username, password_hash) VALUES (?, ?)', [$name, password_hash($pw, PASSWORD_DEFAULT)]);
+            audit_log('create', 'users', (int) db()->lastInsertId(), $name);
             flash_set('ok', "เพิ่มผู้ดูแลระบบ '$name' แล้ว");
         }
         a_redirect(['a' => 'users']);
@@ -344,6 +367,8 @@ if ($isPost) {
             db_query('UPDATE admins SET password_hash = ? WHERE id = ?', [$row['password_hash'], $row['id']]);
             // hash เปลี่ยน ทำให้ session อื่นของบัญชีนี้หลุดทั้งหมด ผูก session นี้ใหม่ให้ใช้ต่อได้
             admin_session_bind($row);
+            admin_device_remember($row);
+            audit_log('password', 'users', (int) $row['id'], (string) $row['username']);
             flash_set('ok', 'เปลี่ยนรหัสผ่านแล้ว อุปกรณ์อื่นที่ login บัญชีนี้ไว้จะต้อง login ใหม่');
         }
         a_redirect(['a' => 'users']);
@@ -358,7 +383,12 @@ if ($isPost) {
             a_redirect(['a' => 'settings']);
         }
         try {
+            $oldSettings = settings_stored();
             settings_save($vals);
+            $newKeys = array_keys(array_diff_assoc($vals, $oldSettings + settings_defaults()));
+            if ($newKeys !== []) {
+                audit_log('update', 'settings', null, '', $oldSettings, implode(', ', array_unique(array_map(static fn ($k) => settings_fields()[preg_replace('/_(en|zh)$/', '', $k)][0] ?? (str_starts_with($k, 'venue') || $k === 'map_url' ? 'สถานที่จัดงาน' : 'วันจัดงาน'), $newKeys))));
+            }
             flash_set('ok', 'บันทึกการตั้งค่าเว็บไซต์แล้ว');
         } catch (Throwable $e) {
             error_log('[expo-admin] settings: ' . $e->getMessage());
@@ -366,6 +396,16 @@ if ($isPost) {
             flash_set('error', 'บันทึกไม่สำเร็จ กรุณาลองใหม่');
         }
         a_redirect(['a' => 'settings']);
+    }
+
+    if ($action === 'log_restore') {
+        try {
+            flash_set(...audit_restore((int) ($_GET['id'] ?? 0)));
+        } catch (Throwable $e) {
+            error_log('[expo-admin] restore: ' . $e->getMessage());
+            flash_set('error', 'ย้อนกลับไม่สำเร็จ กรุณาลองใหม่');
+        }
+        a_redirect(['a' => 'log']);
     }
 
     a_redirect();
@@ -882,7 +922,7 @@ if ($action === 'confirm') {
     }
     admin_layout_start('ยืนยันการลบ', $user, $active);
     echo '<form method="post" class="card narrow" action="' . e(a_url(['a' => 'delete_do', 'e' => $key, 'id' => $id])) . '">'
-        . csrf_field() . '<h1>ลบ ' . e($label) . '?</h1><p>การลบไม่สามารถย้อนกลับได้</p>'
+        . csrf_field() . '<h1>ลบ ' . e($label) . '?</h1><p>' . (isset($special[$key]) ? 'การลบไม่สามารถย้อนกลับได้' : 'กู้คืนได้ภายหลังที่เมนู "ประวัติการแก้ไข"') . '</p>'
         . '<div class="row"><button class="btn red-btn" type="submit">' . ui_icon('trash', 17) . 'ลบข้อมูล</button> '
         . '<a class="btn ghost" href="' . e(a_url($back)) . '">ยกเลิก</a></div></form>';
     admin_layout_end();
@@ -1019,6 +1059,11 @@ if ($action === 'users') {
         . '<div class="frow"><label for="p_new2">ยืนยันรหัสผ่านใหม่</label><div><input id="p_new2" name="password2" type="password" required autocomplete="new-password"></div></div>'
         . '<div class="actions"><button class="btn navy" type="submit" data-busy="กำลังบันทึก…">' . ui_icon('save', 17) . 'เปลี่ยนรหัสผ่าน</button></div></form></section></div>';
     admin_layout_end();
+    exit;
+}
+
+if ($action === 'log') {
+    audit_page($user, (int) ($_GET['p'] ?? 1));
     exit;
 }
 

@@ -11,9 +11,11 @@ require_once __DIR__ . '/../lib/upload.php';
 require_once __DIR__ . '/../lib/content.php';   // youtube_id()
 require_once __DIR__ . '/../lib/settings.php';  // ตั้งค่าเว็บไซต์, event_day_list()
 require_once __DIR__ . '/ui.php';
+require_once __DIR__ . '/audit.php';     // ประวัติการแก้ไข
 
 const ADMIN_IDLE_SECONDS   = 1200;  // หมดเวลาถ้าไม่ได้ใช้งาน 20 นาที (ใช้งานต่อเนื่องไม่หลุด)
-const ADMIN_MAX_ATTEMPTS   = 5;     // ผิดได้กี่ครั้ง
+const ADMIN_MAX_ATTEMPTS   = 5;     // ผิดได้กี่ครั้งต่อ IP
+const ADMIN_MAX_ACCOUNT    = 15;    // ผิดได้กี่ครั้งต่อบัญชี รวมทุก IP (เครื่องที่เคย login สำเร็จไม่ติดข้อนี้)
 const ADMIN_LOCK_MINUTES   = 15;    // ในช่วงกี่นาที
 
 function admin_boot(): void
@@ -120,29 +122,55 @@ function flash_get(): ?array
 
 // ---------- เข้าสู่ระบบ ----------
 
-function login_locked(string $ip): bool
+/** ล็อกเมื่อ IP นี้ผิดเกิน หรือบัญชีนี้ถูกเดารหัสจากหลาย IP รวมกันเกิน */
+function login_locked(string $ip, string $account, bool $knownDevice): bool
 {
     db_query('DELETE FROM login_attempts WHERE attempted_at < (NOW() - INTERVAL 1 DAY)');
-    $n = (int) db_value(
-        'SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND attempted_at > (NOW() - INTERVAL ' . ADMIN_LOCK_MINUTES . ' MINUTE)',
-        [$ip]
-    );
-    return $n >= ADMIN_MAX_ATTEMPTS;
+    $since = ' AND attempted_at > (NOW() - INTERVAL ' . ADMIN_LOCK_MINUTES . ' MINUTE)';
+    if ((int) db_value('SELECT COUNT(*) FROM login_attempts WHERE ip = ?' . $since, [$ip]) >= ADMIN_MAX_ATTEMPTS) {
+        return true;
+    }
+    return !$knownDevice
+        && (int) db_value('SELECT COUNT(*) FROM login_attempts WHERE account = ?' . $since, [$account]) >= ADMIN_MAX_ACCOUNT;
+}
+
+/**
+ * คุกกี้ "เครื่องที่เคย login สำเร็จ": กันคนนอกแกล้งใส่รหัสผิดเพื่อล็อกแอดมินตัวจริง
+ * ใช้แทนรหัสผ่านไม่ได้ และใช้ไม่ได้ทันทีเมื่อเปลี่ยนรหัสผ่าน
+ */
+function admin_device_token(array $row): string
+{
+    return hash_hmac('sha256', 'expo-device|' . $row['id'], $row['password_hash']);
+}
+
+function admin_device_remember(array $row): void
+{
+    setcookie('expo_dev', admin_device_token($row), [
+        'expires'  => time() + 180 * 86400,
+        'path'     => session_get_cookie_params()['path'],
+        'secure'   => is_https(),
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
 }
 
 /** @return string|null ข้อความผิดพลาด หรือ null ถ้าเข้าสู่ระบบสำเร็จ */
 function login_attempt(string $username, string $password): ?string
 {
     $ip = client_ip();
-    if (login_locked($ip)) {
+    $row = db_row('SELECT id, username, password_hash FROM admins WHERE username = ?', [$username]);
+    // ใช้ชื่อจริงจากฐานข้อมูล เพราะ MySQL ถือว่า admin / ADMIN / ádmin เป็นชื่อเดียวกัน (กันเลี่ยงการนับ)
+    $account = hash('sha256', mb_strtolower($row['username'] ?? $username, 'UTF-8'));
+    $dev = $_COOKIE['expo_dev'] ?? null;
+    $knownDevice = $row !== null && is_string($dev) && hash_equals(admin_device_token($row), $dev);
+    if (login_locked($ip, $account, $knownDevice)) {
         return 'ลองผิดหลายครั้งเกินไป กรุณารอ ' . ADMIN_LOCK_MINUTES . ' นาทีแล้วลองใหม่';
     }
-    $row = db_row('SELECT id, username, password_hash FROM admins WHERE username = ?', [$username]);
     // ตรวจรหัสผ่านเสมอ (แม้ไม่พบผู้ใช้) เพื่อให้เวลาตอบสนองใกล้เคียงกัน
     $hash = $row['password_hash'] ?? '$2y$12$WSY2bgDAd2sZFLje7VnRCekkCMSetSkX0b4Z7ANlKYmLFDh/kcrOO';
     $ok = password_verify($password, $hash) && $row !== null;
     if (!$ok) {
-        db_query('INSERT INTO login_attempts (ip) VALUES (?)', [$ip]);
+        db_query('INSERT INTO login_attempts (ip, account) VALUES (?, ?)', [$ip, $account]);
         return 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
     }
     if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
@@ -151,6 +179,9 @@ function login_attempt(string $username, string $password): ?string
     }
     db_query('DELETE FROM login_attempts WHERE ip = ?', [$ip]);
     admin_session_bind($row);
+    admin_device_remember($row);
+    db_query('DELETE FROM admin_log WHERE created_at < (NOW() - INTERVAL ' . AUDIT_KEEP_DAYS . ' DAY)');
+    audit_log('login');
     return null;
 }
 
@@ -441,6 +472,7 @@ function admin_delete_link(string $key, int $id, string $label, string $class, s
 {
     return '<a class="' . e($class) . '" href="' . e(a_url(['a' => 'confirm', 'e' => $key, 'id' => $id])) . '"'
         . ' data-del="' . e(a_url(['a' => 'delete_do', 'e' => $key, 'id' => $id])) . '"'
+        . (isset(ADMIN_ENTITIES[$key]) ? ' data-undo' : '')   // เนื้อหากู้คืนได้จากประวัติการแก้ไข
         . ' data-label="' . e(mb_strimwidth($label, 0, 120, '…', 'UTF-8')) . '">' . $text . '</a>';
 }
 

@@ -84,6 +84,8 @@
       lastTrigger = link;
       document.getElementById('del-form').setAttribute('action', url.pathname + url.search);
       document.getElementById('del-label').textContent = link.getAttribute('data-label') || 'รายการนี้';
+      document.getElementById('del-note').textContent = link.hasAttribute('data-undo')
+        ? 'กู้คืนได้ภายหลังที่เมนู "ประวัติการแก้ไข"' : 'เมื่อลบแล้วจะไม่สามารถกู้คืนได้';
       resetBusy(dlg);
       dlg.showModal();
       var cancel = dlg.querySelector('.dlg-act [data-close]');

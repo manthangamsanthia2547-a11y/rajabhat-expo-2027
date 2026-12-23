@@ -1,0 +1,76 @@
+# Nginx สำหรับเว็บ Rajabhat Expo 2027
+# วิธีใช้
+#   1. แก้ 4 จุดที่มีคำว่า CHANGE_ME (โดเมน, โฟลเดอร์โค้ด, ใบรับรอง SSL, PHP-FPM)
+#   2. CloudPanel: เปิดเว็บไซต์ > Vhost แล้วนำกฎใน "กฎความปลอดภัย" ไปใส่ใน server ที่เรียก PHP
+#   3. ตรวจด้วย  nginx -t  ก่อน reload ทุกครั้ง
+#
+# root ต้องเป็นโฟลเดอร์ php/ เท่านั้น ห้ามชี้ที่โฟลเดอร์นอกสุดของโปรเจกต์ (จะเปิดให้โหลด .git ได้)
+
+server {
+    listen 80;
+    server_name CHANGE_ME.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name CHANGE_ME.example.com;
+    ssl_certificate     /etc/ssl/CHANGE_ME.crt;
+    ssl_certificate_key /etc/ssl/CHANGE_ME.key;
+
+    root  /home/CHANGE_ME/rajabhat-expo-2027/php;
+    index index.php;
+
+    # ---------- กฎความปลอดภัย ----------
+    server_tokens off;
+    client_max_body_size 1m;    # หน้าเว็บทั่วไป (หลังบ้านกำหนดเองด้านล่าง)
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+
+    # ไฟล์ซ่อน (.git, .env, .user.ini) และไฟล์ภายในของระบบ: ตอบ 404
+    location ~ /\.                                                    { return 404; }
+    location ~* ^/(config|lib|data|database|includes|pages)(/|$)      { return 404; }
+    location ~* \.(sql|ini|log|md|bak|old|sh|lock)$                   { return 404; }
+
+    # ไฟล์ที่อัปโหลด: ส่งเป็นไฟล์เท่านั้น ไม่รัน PHP ไม่ว่าชื่ออะไร
+    location ^~ /uploads/ {
+        location ~ /\.                         { return 404; }
+        location ~* \.(php\d?|phtml|phar|html?|svg|js)(/|$) { return 404; }
+        try_files $uri =404;
+    }
+
+    # PHP รันได้แค่ 2 ไฟล์นี้ ไฟล์ .php อื่นทั้งหมดเรียกจากเว็บไม่ได้
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_param HTTP_X_REAL_IP  $remote_addr;    # เขียนทับค่าที่ผู้ใช้ส่งมา กันปลอม IP
+        fastcgi_hide_header X-Powered-By;
+        fastcgi_hide_header X-Content-Type-Options;    # ส่งจาก Nginx แล้ว ไม่ให้ซ้ำ
+        fastcgi_pass 127.0.0.1:9000;                   # CHANGE_ME: พอร์ตหรือ socket ของ PHP-FPM
+    }
+    location = /admin/index.php {
+        client_max_body_size 510m;                     # ให้ตรงกับ admin/.user.ini
+        # จำกัดให้เข้าได้เฉพาะเครือข่ายมหาวิทยาลัย (ถ้าต้องการ):
+        # allow CHANGE_ME_IP/24; deny all;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/admin/index.php;
+        fastcgi_param HTTP_X_REAL_IP  $remote_addr;
+        fastcgi_hide_header X-Powered-By;
+        fastcgi_hide_header X-Content-Type-Options;
+        fastcgi_read_timeout 600s;
+        fastcgi_pass 127.0.0.1:9000;                   # CHANGE_ME: เหมือนด้านบน
+    }
+    location ~* \.php(/|$) { return 404; }
+
+    location = /admin { return 301 /admin/; }
+    location / { try_files $uri $uri/ =404; }
+}
+
+# ถ้าเว็บอยู่หลัง Cloudflare หรือ proxy อื่น ต้องตั้ง set_real_ip_from / real_ip_header ของ proxy นั้นด้วย
+# ไม่เช่นนั้นผู้ใช้ทุกคนจะถูกนับเป็น IP เดียวกัน และการล็อกหน้า login จะล็อกทุกคนพร้อมกัน
+#
+# สิ่งที่ต้องทำบนเซิร์ฟเวอร์นอกจากไฟล์นี้
+#   - php.ini: expose_php = Off, display_errors = Off, cgi.fix_pathinfo = 0
+#   - ฐานข้อมูล: ตั้งรหัสผ่าน root, ใช้บัญชีแยกของเว็บที่มีสิทธิ์เฉพาะฐานนี้, ไม่เปิดพอร์ต 3306 ออกอินเทอร์เน็ต
+#   - สิทธิ์ไฟล์: PHP เขียนได้เฉพาะโฟลเดอร์ uploads/ (โค้ดเป็นแบบอ่านอย่างเดียว กันหน้าเว็บถูกแก้)
+#   - สำรองฐานข้อมูลและ uploads/ ทุกวัน เก็บนอกเซิร์ฟเวอร์ และลองกู้คืนจริงอย่างน้อย 1 ครั้ง

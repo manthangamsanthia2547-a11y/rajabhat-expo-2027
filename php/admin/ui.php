@@ -102,6 +102,7 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
         'files'    => ['อัปโหลดไฟล์', 'upload', a_url(['a' => 'files'])],
         'messages' => ['ข้อความติดต่อ', 'mail', a_url(['a' => 'messages'])],
         'users'    => ['จัดการผู้ดูแลระบบ', 'users', a_url(['a' => 'users'])],
+        'log'      => ['ประวัติการแก้ไข', 'refresh', a_url(['a' => 'log'])],
     ];
     $groups = [
         ''                    => [''],
@@ -110,7 +111,7 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
         'กิจกรรมในงาน'         => ['events', 'speakers', 'themes'],
         'ลงทะเบียนและเอกสาร'   => ['registrations', 'documents'],
         'สถิติ'                => ['stats', 'statgroups'],
-        'ระบบ'                => ['messages', 'files', 'settings', 'users'],
+        'ระบบ'                => ['messages', 'files', 'settings', 'users', 'log'],
     ];
     $placed = array_merge(...array_values($groups));
     $groups['อื่น ๆ'] = array_values(array_diff(array_keys(ADMIN_ENTITIES), $placed));
@@ -161,7 +162,7 @@ function admin_layout_end(): void
         . '<button type="button" class="dlg-x" data-close title="ปิด" aria-label="ปิด">' . ui_icon('x', 20) . '</button>'
         . '<span class="dlg-ic">' . ui_icon('trash', 26) . '</span>'
         . '<h2 id="del-title">ยืนยันการลบ</h2>'
-        . '<p id="del-desc">ต้องการลบ <b id="del-label"></b> ใช่หรือไม่<br>เมื่อลบแล้วจะไม่สามารถกู้คืนได้</p>'
+        . '<p id="del-desc">ต้องการลบ <b id="del-label"></b> ใช่หรือไม่<br><span id="del-note">เมื่อลบแล้วจะไม่สามารถกู้คืนได้</span></p>'
         . '<div class="dlg-act"><button type="submit" class="btn red-btn" data-busy="กำลังลบ…">' . ui_icon('trash', 17) . 'ลบข้อมูล</button>'
         . '<button type="button" class="btn ghost" data-close>ยกเลิก</button></div></form></dialog>'
         . '<script src="editor.js?v=' . (int) @filemtime(__DIR__ . '/editor.js') . '" defer></script><script src="admin.js?v=' . (int) @filemtime(__DIR__ . '/admin.js') . '" defer></script></body></html>';
