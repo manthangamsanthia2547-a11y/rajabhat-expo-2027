@@ -1,56 +1,18 @@
-# figma-make-app
+# Rajabhat Expo 2027
 
-React + Vite + Tailwind CSS project running inside Figma Make.
+PHP + MySQL/MariaDB website in `php/`. There is no build step and no Node.js. Setup steps, folder guide and Git commands are in `README.md`.
 
-This file is supplied as project instructions at the start of each task. Do not reread it before opening source.
-
-## Development Server
-
-A Vite development server is **already running** on `$PORT` (default 8443). You don't need to start it manually.
-
-- Preview URL: The user can access the running app through the preview panel
-- Hot reload: Changes to source files are reflected immediately
-
-## Project Structure
-
-This is the canonical project structure. Start with task-relevant files below. Only follow imports or inspect other files when required, when a documented path is missing, or when the repository contradicts this guide.
-
-- `src/main.tsx` - React entrypoint; imports `src/index.css` and mounts `src/App.tsx` into the `#root` element
-- `src/App.tsx` - Primary application component and the usual starting point for UI work (starts as a minimal stub that can be replaced directly for self-contained prototypes)
-- `src/index.css` - Global CSS entrypoint and Tailwind CSS v4 import
-- `index.html` - Vite HTML shell containing the `#root` element and loading `src/main.tsx`
-- `package.json` - Project dependencies and the Vite build, development, preview, and formatting scripts
-- `vite.config.ts` - Vite configuration with React, Tailwind CSS v4, and Figma Make plugins plus the `@` alias for `src`
-- `.mise.toml` - Toolchain versions for Node.js and pnpm
-
-## Dependencies
-
-- Runtime: React 19 and React DOM 19
-- Styling: Tailwind CSS v4 with the `@tailwindcss/vite` plugin
-- Build tooling: Vite 8, TypeScript 5.7, and `@vitejs/plugin-react`
-- Formatting: oxfmt
-
-## Styling
-
-This project uses **Tailwind CSS v4** through the `@tailwindcss/vite` plugin configured in `vite.config.ts`. `src/index.css` imports Tailwind with `@import 'tailwindcss';`. Use Tailwind utility classes directly in JSX and put global CSS or Tailwind v4 theme customization in `src/index.css`. This scaffold does not need a Tailwind config file or PostCSS config.
-
-`src/main.tsx` imports `src/index.css`, so global font wiring belongs in `src/index.css`. Keep CSS `@import` statements first, then add any `@font-face` rules and font-family defaults there.
-
-Tailwind emits utility classes in `@layer utilities`, and CSS outside any cascade layer overrides every layer regardless of specificity. Put global element styles, such as resets and defaults for `body`, headings, `button`, or `input`, inside `@layer base { ... }` so utility classes on those elements still apply. Tailwind's Preflight already applies `box-sizing: border-box`, removes default margins, and sets `font: inherit` on form controls, so do not repeat those rules.
-
-## Code quality
-
-- Use double quotes for strings containing apostrophes (`"We're here to help"`), or escape them in single-quoted strings. An unescaped apostrophe in a single-quoted string breaks the build.
-- Ensure JSX tags are closed and braces are balanced.
-- Export components as default exports.
+Run locally: `php -S 127.0.0.1:8000 -t php` (public site at `/`, admin at `/admin/`).
 
 ## Team workflow (PHP site in `php/`)
 
-This repo is worked on by two people in parallel. Agents MUST follow this split to avoid merge conflicts.
+This repo is worked on by three people in parallel. Agents MUST follow this split to avoid merge conflicts.
 
 **Ownership**
 - Frontend (friend): `php/assets/**`, `php/includes/**` (header, footer, components, icons, thai_patterns, page_layout), and the HTML/markup part of `php/pages/*.php`.
 - Backend (teammate on `feature/backend`): `php/lib/**`, `php/config/**`, `php/data/**`, `php/index.php` (routing), and any new `php/api/` or `php/actions/`.
+- Registration (third teammate on `feature/registration`): `php/pages/register*.php`, `php/assets/js/register-*.js`, and the new files `php/lib/registration.php` and `php/admin/registrations.php`. These files belong to this person, not to the two groups above. Work outside them is fine when agreed with the owner of the file.
+- Shared files that registration also needs: `php/index.php` (handling the form POST), `php/lib/db.php` and `php/database/schema.sql` (new tables), `php/admin/index.php` and `php/admin/ui.php` (admin menu). Tell the backend owner before changing them and keep the change small. Only one person at a time may raise `DB_SCHEMA_VERSION`.
 
 **Rules**
 - Never commit directly to `main` and never force-push. Work on your own branch (`feature/frontend`, `feature/backend`, ...) and open a Pull Request.
@@ -59,6 +21,8 @@ This repo is worked on by two people in parallel. Agents MUST follow this split 
 - Backend logic (reading `$_GET`, filtering, pagination, data access) lives in `php/lib/`. `php/pages/*.php` should only call those functions (`query_str`, `query_int`, `filter_*`, `paginate`, ...) and render HTML. Do not add query/filter logic back into pages.
 - Frontend must not change function names/signatures in `php/lib/` or variable names that pages receive from them (`$filtered`, `$allCats`, `$slice`, `$totalPages`, ...) without agreeing with the backend owner.
 - `matches_query()` lives in `php/includes/components.php` and is used by `php/lib/queries.php`; keep it.
+- The public site sends a strict CSP (`php/includes/header.php`): no inline `<script>` and no `onclick`/`onchange` attributes, the browser blocks them. Put JavaScript in `php/assets/js/`. Outside fonts, scripts or iframes must be added to the CSP first.
+- Every form that changes data needs a CSRF token, server-side validation and prepared statements. Follow `php/lib/contact.php`.
 - Never commit secrets: `.env*`, DB passwords, API keys.
 - Run `php -l <file>` on changed PHP files before committing.
 
