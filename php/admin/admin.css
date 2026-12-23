@@ -33,6 +33,9 @@ body.plain{background:linear-gradient(135deg,var(--navy),var(--navy2) 55%,var(--
 .sidebar nav a{display:flex;align-items:center;gap:.75rem;padding:.7rem .85rem;border-radius:12px;color:#fff;text-decoration:none;font-weight:600}
 .sidebar nav a:hover{background:rgba(255,255,255,.1)}
 .sidebar nav a.on{background:linear-gradient(90deg,var(--gold),#e8cd92);color:var(--navy)}
+.sidebar .nav-group{display:flex;flex-direction:column;gap:.15rem;margin-top:.55rem;padding-top:.55rem;border-top:1px solid rgba(255,255,255,.1)}
+.sidebar .nav-h{margin:0 0 .15rem;padding:0 .85rem;color:var(--gold);font-size:.76rem;font-weight:700;letter-spacing:.02em}
+.sidebar .nav-group a{padding:.55rem .85rem}
 .badge{margin-left:auto;background:var(--red);color:#fff;border-radius:999px;padding:0 .5rem;font-size:.75rem;line-height:1.4rem;min-width:1.4rem;text-align:center}
 .to-site{margin-top:auto;display:flex;align-items:center;gap:.5rem;color:#cfe0ff;text-decoration:none;font-size:.88rem;padding:.6rem .85rem;border-radius:10px;border:1px solid rgba(255,255,255,.2)}
 .to-site:hover{background:rgba(255,255,255,.08)}
@@ -242,6 +245,11 @@ meter::-moz-meter-bar{background:var(--blue);border-radius:8px}
 .rte.rte-full .rte-area,.rte.rte-full .rte-source{flex:1;max-height:none;border-radius:0}
 body.rte-lock{overflow:hidden}
 @media (max-width:900px){.rte-block{min-width:110px}}
+/* แถบเครื่องมืออยู่บรรทัดเดียวบนจอทั่วไป (ปุ่มเต็มจอไม่ตกบรรทัด) */
+@media (min-width:1100px){.rte-bar{gap:.15rem}.rte-btn{width:31px;height:31px}.rte-sep{margin:0 .15rem}.rte-grow{flex:1 1 0;min-width:0}}
+/* ภาษาอังกฤษ/จีนไม่บังคับ: ช่องเนื้อหาเตี้ยลง ฟอร์มสั้นลง (ยังลากขยาย/กดเต็มจอได้) */
+.lang-sec:not(.req) .rte-area,.lang-sec:not(.req) .rte-source{min-height:150px}
+.lang-sec:not(.req) .rte.rte-full .rte-area,.lang-sec:not(.req) .rte.rte-full .rte-source{min-height:0}
 
 /* ---------- ฟอร์มสองคอลัมน์ ---------- */
 .form-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:1.4rem;align-items:start}
@@ -393,3 +401,38 @@ button[disabled]{cursor:progress;opacity:.75}
 .frow.has-err>label{color:var(--red)}
 .frow.has-err input:not([type=checkbox]),.frow.has-err textarea,.frow.has-err select,.frow.has-err .rte{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,56,46,.14)}
 .search .fsel{padding-top:.55rem;padding-bottom:.55rem}
+/* กิจกรรม: แท็บประเภทในหน้ารายการ, ช่องเวลาเริ่ม–จบ, ป้ายประเภท */
+.seg{display:flex;flex-wrap:wrap;gap:.4rem;padding:1rem 1.2rem 0}
+.seg a{display:inline-flex;align-items:center;gap:.45rem;padding:.5rem .95rem;border:1px solid #c9d3e3;border-radius:999px;color:var(--navy);font-weight:700;text-decoration:none;background:#fff}
+.seg a span{background:#eaeff7;border-radius:999px;padding:0 .5rem;font-size:.8rem;min-width:1.6rem;text-align:center}
+.seg a:hover{border-color:var(--blue)}
+.seg a[aria-current=page]{background:var(--navy);border-color:var(--navy);color:#fff}
+.seg a[aria-current=page] span{background:var(--gold);color:var(--navy)}
+.trange{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.trange input{width:auto;min-width:8.5rem}
+.trange span{font-weight:700;color:#5b6b8a}
+.info-grid.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.top-sec{margin-bottom:1rem}
+.nowrap{white-space:nowrap}
+.pill.tp-schedule{background:#e7eefb;color:#193b78}
+.pill.tp-exhibition{background:#fbf3df;color:#7a5a12}
+.pill.tp-conference{background:#e8f4ef;color:#1d5f45}
+/* ตั้งค่าเว็บไซต์: หมวดที่ไม่บังคับและภาษาอื่นพับไว้ */
+.fold>summary{display:flex;align-items:center;gap:.7rem;padding:1rem 1.2rem;cursor:pointer;color:var(--navy);font-size:1.05rem;list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary span{margin-left:auto;font-size:.85rem;color:#5b6b8a}
+.fold>summary::after{content:"";width:.55rem;height:.55rem;border:solid var(--navy);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:-.25rem .2rem 0 .3rem}
+.fold[open]>summary::after{transform:rotate(-135deg);margin-top:.25rem}
+.fold[open]>summary{border-bottom:2px solid var(--gold)}
+.more-lang{margin-top:.45rem}
+.more-lang>summary{cursor:pointer;color:var(--blue);font-weight:700;font-size:.9rem;width:fit-content}
+.more-lang>.ltrio{margin-top:.5rem}
+.settings input[type=date]{width:auto;min-width:12rem}
+/* สถานที่จัดงานหลายแห่ง */
+.venues{display:grid;gap:1rem;margin-bottom:1rem}
+.venues:empty{margin:0}
+.venue{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:1rem;margin:0;min-width:0}
+.venue-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;color:var(--navy)}
+.venue-l{margin-top:.7rem}
+.venue-l>span{display:block;font-weight:700;font-size:.9rem;color:var(--navy);margin-bottom:.35rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}

@@ -103,6 +103,8 @@ function news_find(string $id): ?array
 {
     foreach (news_all() as $item) {
         if ((string) ($item['id'] ?? '') === $id) {
+            // หน้าอ่านข่าวแสดงเนื้อหาเต็มอยู่แล้ว ข้อความย่อ (ตัดจากเนื้อหา) จะซ้ำกัน
+            $item['desc'] = '';
             return $item;
         }
     }

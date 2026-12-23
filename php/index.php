@@ -69,6 +69,9 @@ if ($page === 'contact') {
 
 if (!$notFound) {
     track_page_view($page);
+    if ($page === 'news') {
+        track_news_view(query_int('id'));   // ยอดเข้าชมข่าวนับจากคนเปิดอ่านจริง
+    }
 }
 
 require __DIR__ . '/includes/header.php';

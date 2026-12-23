@@ -96,18 +96,47 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
         . '<span class="brand-mark">' . ui_icon('shield', 26) . '</span>'
         . '<span class="brand-text">ระบบบริหารจัดการ<br>เว็บไซต์ (Back office)</span></div><nav aria-label="เมนูหลัก">';
 
-    $items = [['', 'หน้าหลัก', 'home', a_url()]];
-    foreach (ADMIN_ENTITIES as $k => $def) {
-        $items[] = [$k, $def['label'], $def['icon'], a_url(['a' => 'list', 'e' => $k])];
-    }
-    $items[] = ['settings', 'ตั้งค่าเว็บไซต์', 'gear', a_url(['a' => 'settings'])];
-    $items[] = ['files', 'อัปโหลดไฟล์', 'upload', a_url(['a' => 'files'])];
-    $items[] = ['messages', 'ข้อความติดต่อ', 'mail', a_url(['a' => 'messages'])];
-    $items[] = ['users', 'จัดการผู้ดูแลระบบ', 'users', a_url(['a' => 'users'])];
-    foreach ($items as [$key, $label, $icon, $href]) {
-        $cls = ($active === $key) ? ' class="on" aria-current="page"' : '';
-        echo '<a' . $cls . ' href="' . e($href) . '">' . ui_icon($icon) . '<span>' . e($label) . '</span>'
-            . ($key === 'messages' && $unread > 0 ? '<b class="badge">' . $unread . '</b>' : '') . '</a>';
+    // เมนูจัดเป็นกลุ่มตามส่วนของเว็บไซต์ · เมนูข้อมูลที่ไม่อยู่ในกลุ่มใดไปอยู่ "อื่น ๆ"
+    $pages = [
+        'settings' => ['ตั้งค่าเว็บไซต์', 'gear', a_url(['a' => 'settings'])],
+        'files'    => ['อัปโหลดไฟล์', 'upload', a_url(['a' => 'files'])],
+        'messages' => ['ข้อความติดต่อ', 'mail', a_url(['a' => 'messages'])],
+        'users'    => ['จัดการผู้ดูแลระบบ', 'users', a_url(['a' => 'users'])],
+        'log'      => ['ประวัติการแก้ไข', 'refresh', a_url(['a' => 'log'])],
+    ];
+    $groups = [
+        ''                    => [''],
+        'หน้าแรก'             => ['banners', 'highlights', 'videos'],
+        'ข่าวประชาสัมพันธ์'      => ['news', 'categories'],
+        'กิจกรรมในงาน'         => ['events', 'speakers', 'themes'],
+        'ลงทะเบียนและเอกสาร'   => ['registrations', 'documents'],
+        'สถิติ'                => ['stats', 'statgroups'],
+        'ระบบ'                => ['messages', 'files', 'settings', 'users', 'log'],
+    ];
+    $placed = array_merge(...array_values($groups));
+    $groups['อื่น ๆ'] = array_values(array_diff(array_keys(ADMIN_ENTITIES), $placed));
+    foreach ($groups as $heading => $keys) {
+        $links = '';
+        foreach ($keys as $key) {
+            if ($key === '') {
+                [$label, $icon, $href] = ['หน้าหลัก', 'home', a_url()];
+            } elseif (isset($pages[$key])) {
+                [$label, $icon, $href] = $pages[$key];
+            } elseif (isset(ADMIN_ENTITIES[$key])) {
+                [$label, $icon, $href] = [ADMIN_ENTITIES[$key]['label'], ADMIN_ENTITIES[$key]['icon'], a_url(['a' => 'list', 'e' => $key])];
+            } else {
+                continue;
+            }
+            $cls = ($active === $key) ? ' class="on" aria-current="page"' : '';
+            $links .= '<a' . $cls . ' href="' . e($href) . '">' . ui_icon($icon) . '<span>' . e($label) . '</span>'
+                . ($key === 'messages' && $unread > 0 ? '<b class="badge">' . $unread . '</b>' : '') . '</a>';
+        }
+        if ($links === '') {
+            continue;
+        }
+        echo $heading === ''
+            ? $links
+            : '<div class="nav-group" role="group" aria-labelledby="ng-' . md5($heading) . '"><p class="nav-h" id="ng-' . md5($heading) . '">' . e($heading) . '</p>' . $links . '</div>';
     }
     echo '</nav><a class="to-site" href="../index.php" target="_blank" rel="noopener">' . ui_icon('external', 16) . '<span>ดูหน้าเว็บไซต์</span></a></aside>'
         . '<label for="navtoggle" class="nav-backdrop" aria-hidden="true"></label>'
@@ -133,7 +162,7 @@ function admin_layout_end(): void
         . '<button type="button" class="dlg-x" data-close title="ปิด" aria-label="ปิด">' . ui_icon('x', 20) . '</button>'
         . '<span class="dlg-ic">' . ui_icon('trash', 26) . '</span>'
         . '<h2 id="del-title">ยืนยันการลบ</h2>'
-        . '<p id="del-desc">ต้องการลบ <b id="del-label"></b> ใช่หรือไม่<br>เมื่อลบแล้วจะไม่สามารถกู้คืนได้</p>'
+        . '<p id="del-desc">ต้องการลบ <b id="del-label"></b> ใช่หรือไม่<br><span id="del-note">เมื่อลบแล้วจะไม่สามารถกู้คืนได้</span></p>'
         . '<div class="dlg-act"><button type="submit" class="btn red-btn" data-busy="กำลังลบ…">' . ui_icon('trash', 17) . 'ลบข้อมูล</button>'
         . '<button type="button" class="btn ghost" data-close>ยกเลิก</button></div></form></dialog>'
         . '<script src="editor.js?v=' . (int) @filemtime(__DIR__ . '/editor.js') . '" defer></script><script src="admin.js?v=' . (int) @filemtime(__DIR__ . '/admin.js') . '" defer></script></body></html>';

@@ -18,6 +18,40 @@
     reader.readAsDataURL(file);
   });
 
+  // ตัวอย่างลิงก์วิดีโอตามแพลตฟอร์มที่เลือก
+  document.querySelectorAll('input[data-ph-from]').forEach(function (input) {
+    var sel = document.getElementById(input.getAttribute('data-ph-from'));
+    if (!sel) { return; }
+    var map = JSON.parse(input.getAttribute('data-ph'));
+    sel.addEventListener('change', function () { input.placeholder = map[sel.value] || ''; });
+  });
+
+  // เพิ่ม/ลบสถานที่จัดงานในหน้าตั้งค่า (มีผลเมื่อกดบันทึก)
+  var venues = document.querySelector('[data-venues]');
+  var venueAdd = document.querySelector('[data-venue-add]');
+  if (venues && venueAdd) {
+    var venueNext = venues.children.length;
+    var venueSync = function () {
+      var cards = venues.querySelectorAll('[data-venue]');
+      cards.forEach(function (c, i) { c.querySelector('[data-venue-no]').textContent = 'สถานที่ ' + (i + 1); });
+      document.querySelector('[data-venue-count]').textContent = cards.length + ' แห่ง';
+      venueAdd.disabled = cards.length >= Number(venues.getAttribute('data-max'));
+    };
+    venueAdd.addEventListener('click', function () {
+      venues.insertAdjacentHTML('beforeend', document.getElementById('venue-tpl').innerHTML.replace(/__i__/g, String(venueNext++)));
+      venueSync();
+      venues.lastElementChild.querySelector('input').focus();
+    });
+    venues.addEventListener('click', function (ev) {
+      var del = ev.target.closest('[data-venue-del]');
+      if (!del) { return; }
+      del.closest('[data-venue]').remove();
+      venueSync();
+      venueAdd.focus();
+    });
+    venueSync();
+  }
+
   // คัดลอกลิงก์ไฟล์ในหน้าคลังไฟล์
   document.addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('[data-copy]') : null;
@@ -50,6 +84,8 @@
       lastTrigger = link;
       document.getElementById('del-form').setAttribute('action', url.pathname + url.search);
       document.getElementById('del-label').textContent = link.getAttribute('data-label') || 'รายการนี้';
+      document.getElementById('del-note').textContent = link.hasAttribute('data-undo')
+        ? 'กู้คืนได้ภายหลังที่เมนู "ประวัติการแก้ไข"' : 'เมื่อลบแล้วจะไม่สามารถกู้คืนได้';
       resetBusy(dlg);
       dlg.showModal();
       var cancel = dlg.querySelector('.dlg-act [data-close]');

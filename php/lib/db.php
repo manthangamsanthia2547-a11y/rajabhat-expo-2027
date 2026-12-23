@@ -77,7 +77,7 @@ function db_value(string $sql, array $params = [])
     return $v === false ? null : $v;
 }
 
-const DB_SCHEMA_VERSION = '7';
+const DB_SCHEMA_VERSION = '9';
 
 /**
  * คอลัมน์ที่เพิ่มหลังสร้างตารางครั้งแรก: สถานะเผยแพร่ + เนื้อหา 3 ภาษา (ไทยเป็นค่าหลัก, en/zh เว้นว่างได้)
@@ -105,6 +105,10 @@ function db_extra_columns(): array
         // v7: ลิงก์และภาพมือถือของแบนเนอร์, ชื่อหมวดหมู่ข่าวภาษาอังกฤษ/จีน
         'banners'   => ['link_url' => $v, 'image_mobile' => $v],
         'news_categories' => $tr(['name' => 'VARCHAR(100) NOT NULL DEFAULT \'\'']),
+        // v8: วิดีโอหลายแพลตฟอร์ม (ลิงก์เก็บในคอลัมน์ youtube เดิม) + คำอธิบาย
+        'videos'    => ['platform' => 'VARCHAR(20) NOT NULL DEFAULT \'youtube\'', 'description' => $t] + $tr(['description' => $t]),
+        // v9: นับการใส่รหัสผิดต่อบัญชี (เก็บเป็น hash ของชื่อผู้ใช้)
+        'login_attempts' => ['account' => 'CHAR(64) NOT NULL DEFAULT \'\''],
     ];
 }
 
@@ -184,6 +188,20 @@ function db_extra_tables(): array
             mime VARCHAR(100) NOT NULL DEFAULT '',
             size INT UNSIGNED NOT NULL DEFAULT 0,
             created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_created (created_at)) $tail",
+        // v9: ประวัติการใช้งานของแอดมิน (admin/audit.php)
+        'admin_log' => "CREATE TABLE IF NOT EXISTS admin_log (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            admin VARCHAR(60) NOT NULL DEFAULT '',
+            ip VARCHAR(45) NOT NULL DEFAULT '',
+            action VARCHAR(20) NOT NULL,
+            entity VARCHAR(40) NOT NULL DEFAULT '',
+            item_id INT UNSIGNED NULL,
+            label VARCHAR(200) NOT NULL DEFAULT '',
+            detail VARCHAR(300) NOT NULL DEFAULT '',
+            before_data MEDIUMTEXT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_item (entity, item_id),
             KEY idx_created (created_at)) $tail",
     ];
 }

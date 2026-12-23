@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 /**
  * นิยามฟิลด์: key => [ป้ายกำกับ, ชนิด, ความยาวสูงสุด, จำเป็น, หลายภาษา, ค่าเริ่มต้น [th, en], คำแนะนำ]
- * ชนิด: text | textarea | url (https เท่านั้น) | link (https หรือ path ภายในเว็บ) | email | phone | days
+ * ชนิด: text | textarea | url (https เท่านั้น) | link (https หรือ path ภายในเว็บ) | email | phone | date (YYYY-MM-DD)
  */
 const SETTINGS_GROUPS = [
     'event' => [
@@ -17,20 +17,14 @@ const SETTINGS_GROUPS = [
         'icon'   => 'calendar',
         'fields' => [
             'site_title'  => ['ชื่องาน', 'text', 200, true, true, ['ราชภัฏเพื่อแผ่นดิน · Rajabhat Expo 2027', 'Rajabhat Expo 2027'], 'แสดงที่ส่วนท้ายเว็บไซต์'],
-            'event_dates' => ['ช่วงวันจัดงาน', 'text', 100, true, true, ['13–16 กุมภาพันธ์ 2570', '13–16 February 2027'], 'ข้อความที่แสดงบนเว็บไซต์ เช่น 13–16 กุมภาพันธ์ 2570'],
-            'event_month' => ['เดือนและปีของวันงาน', 'text', 60, true, true, ['กุมภาพันธ์ 2570', 'February 2027'], 'ใช้ต่อท้ายวันที่ในหน้ากำหนดการ เช่น "13 กุมภาพันธ์ 2570"'],
-            'event_days'  => ['วันที่จัดงาน (ตัวเลข)', 'days', 60, true, false, ['13, 14, 15, 16', ''], 'ตัวเลขวันที่ 1–31 คั่นด้วยจุลภาค ใช้เป็นตัวเลือกช่อง "วันที่" ของกำหนดการ นิทรรศการ และประชุมเสวนา'],
+            'event_start' => ['วันเริ่มงาน', 'date', 10, true, false, ['2027-02-13', ''], ''],
+            'event_end'   => ['วันสิ้นสุดงาน', 'date', 10, true, false, ['2027-02-16', ''], 'ระบบเขียนข้อความวันงานภาษาไทยและอังกฤษ และตัวเลือกวันของกิจกรรมให้เอง'],
         ],
     ],
     'venue' => [
         'label'  => 'สถานที่จัดงาน',
         'icon'   => 'building',
-        'fields' => [
-            'venue_name'    => ['ชื่อสถานที่', 'text', 200, false, true, ['หอประชุมราชภัฏรังสฤษฏ์', 'Rajabhat Rangsarit Auditorium'], ''],
-            'venue_org'     => ['หน่วยงาน', 'text', 200, false, true, ['มหาวิทยาลัยราชภัฏนครราชสีมา (NRRU)', 'Nakhon Ratchasima Rajabhat University'], ''],
-            'venue_address' => ['ที่อยู่', 'textarea', 500, false, true, ['', ''], ''],
-            'map_url'       => ['ลิงก์แผนที่ (Google Maps)', 'url', 500, false, false, ['', ''], 'ต้องขึ้นต้นด้วย https://'],
-        ],
+        'fields' => [],   // มีได้หลายที่ — ดู VENUE_FIELDS
     ],
     'contact' => [
         'label'  => 'ข้อมูลติดต่อ',
@@ -55,6 +49,70 @@ const SETTINGS_GROUPS = [
     ],
 ];
 
+/**
+ * ฟิลด์ของสถานที่จัดงาน 1 แห่ง (รูปแบบเดียวกับ SETTINGS_GROUPS) — เพิ่มได้หลายแห่ง
+ * เก็บเป็น JSON ในคีย์ venues · แห่งแรกคือสถานที่หลัก และคัดลอกลงคีย์ venue_* และ map_url ให้ site_contact()
+ */
+const VENUE_FIELDS = [
+    'name'    => ['ชื่อสถานที่', 'text', 200, true, true, ['', ''], ''],
+    'org'     => ['หน่วยงาน', 'text', 200, false, true, ['', ''], ''],
+    'address' => ['ที่อยู่', 'textarea', 500, false, true, ['', ''], ''],
+    'map_url' => ['ลิงก์แผนที่ (Google Maps)', 'url', 500, false, false, ['', ''], 'ต้องขึ้นต้นด้วย https://'],
+];
+const VENUES_MAX = 20;
+
+/** ค่าที่ระบบสร้างจากวันเริ่ม–สิ้นสุดตอนบันทึก (ค่าเริ่มต้นตรงกับ event_start/event_end) */
+const SETTINGS_DERIVED = [
+    'event_dates'    => '13–16 กุมภาพันธ์ 2570',
+    'event_dates_en' => '13–16 February 2027',
+    'event_month'    => 'กุมภาพันธ์ 2570',
+    'event_month_en' => 'February 2027',
+    'event_days'     => '13, 14, 15, 16',
+    // คัดลอกจากสถานที่แห่งแรก
+    'venue_name'       => 'หอประชุมราชภัฏรังสฤษฏ์',
+    'venue_name_en'    => 'Rajabhat Rangsarit Auditorium',
+    'venue_name_zh'    => '',
+    'venue_org'        => 'มหาวิทยาลัยราชภัฏนครราชสีมา (NRRU)',
+    'venue_org_en'     => 'Nakhon Ratchasima Rajabhat University',
+    'venue_org_zh'     => '',
+    'venue_address'    => '',
+    'venue_address_en' => '',
+    'venue_address_zh' => '',
+    'map_url'          => '',
+];
+
+/**
+ * วันเริ่ม–สิ้นสุด (YYYY-MM-DD) → ข้อความวันงานและรายการวัน
+ * กิจกรรมเก็บเฉพาะเลขวันที่ งานจึงต้องอยู่ในเดือนเดียวกัน
+ * @return array{0: array<string, string>, 1: ?string} [ค่า, ข้อผิดพลาด]
+ */
+function settings_derive_dates(string $start, string $end): array
+{
+    $th = [1 => 'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    $en = [1 => 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    if ($end < $start) {
+        return [[], 'วันสิ้นสุดงานต้องไม่ก่อนวันเริ่มงาน'];
+    }
+    if (substr($start, 0, 7) !== substr($end, 0, 7)) {
+        return [[], 'วันเริ่มและวันสิ้นสุดงานต้องอยู่ในเดือนเดียวกัน'];
+    }
+    [$y, $m, $d1] = array_map('intval', explode('-', $start));
+    $d2 = (int) substr($end, 8, 2);
+    if ($d2 - $d1 >= 15) {
+        return [[], 'จัดงานได้ไม่เกิน 15 วัน'];
+    }
+    $range = $d1 === $d2 ? (string) $d1 : "{$d1}–{$d2}";
+    $monthTh = $th[$m] . ' ' . ($y + 543);
+    $monthEn = $en[$m] . ' ' . $y;
+    return [[
+        'event_dates'    => "$range $monthTh",
+        'event_dates_en' => "$range $monthEn",
+        'event_month'    => $monthTh,
+        'event_month_en' => $monthEn,
+        'event_days'     => implode(', ', range($d1, $d2)),
+    ], null];
+}
+
 /** @return array<string, array> นิยามฟิลด์ทั้งหมดแบบแบน key => def */
 function settings_fields(): array
 {
@@ -68,7 +126,7 @@ function settings_fields(): array
 /** ค่าเริ่มต้นของทุกคีย์ (รวม _en) */
 function settings_defaults(): array
 {
-    $out = [];
+    $out = SETTINGS_DERIVED;
     foreach (settings_fields() as $key => $f) {
         $out[$key] = (string) $f[5][0];
         if ($f[4]) {
@@ -146,6 +204,59 @@ function site_contact(): array
     return $out;
 }
 
+/** คีย์ทั้งหมดของสถานที่ 1 แห่ง => คีย์เดี่ยวของสถานที่หลักใน site_settings */
+function venue_keys(): array
+{
+    $out = [];
+    foreach (VENUE_FIELDS as $k => $f) {
+        foreach ($f[4] ? ['', '_en', '_zh'] : [''] as $suf) {
+            $out[$k . $suf] = ($k === 'map_url' ? 'map_url' : 'venue_' . $k) . $suf;
+        }
+    }
+    return $out;
+}
+
+/**
+ * สถานที่จัดงานทั้งหมด (ทุกภาษา) เรียงตามที่กรอก — ถ้ายังไม่เคยบันทึกแบบหลายแห่ง ใช้สถานที่เดี่ยวเดิม
+ * @return list<array<string, string>>
+ */
+function settings_venues(): array
+{
+    $stored = settings_stored();
+    $keys = venue_keys();
+    if (isset($stored['venues'])) {
+        $list = json_decode((string) $stored['venues'], true);
+        $out = [];
+        foreach (is_array($list) ? $list : [] as $v) {
+            if (is_array($v)) {
+                $out[] = array_map(static fn (string $k): string => (string) ($v[$k] ?? ''), array_combine(array_keys($keys), array_keys($keys)));
+            }
+        }
+        return $out;
+    }
+    $one = array_map(static fn (string $flat): string => setting($flat), $keys);
+    return trim(implode('', $one)) === '' ? [] : [$one];
+}
+
+/**
+ * สถานที่จัดงานทั้งหมดตามภาษาที่เลือก — สำหรับให้หน้าเว็บวนแสดง (ภาษาอื่นที่เว้นว่างใช้ภาษาไทย)
+ * @return list<array{name: string, org: string, address: string, map_url: string}>
+ */
+function site_venues(): array
+{
+    $lang = function_exists('content_lang') ? content_lang() : 'th';
+    $out = [];
+    foreach (settings_venues() as $v) {
+        $row = [];
+        foreach (array_keys(VENUE_FIELDS) as $k) {
+            $t = $lang !== 'th' ? trim($v[$k . '_' . $lang] ?? '') : '';
+            $row[$k] = $t !== '' ? $t : $v[$k];
+        }
+        $out[] = $row;
+    }
+    return $out;
+}
+
 /** วันที่จัดงานจากการตั้งค่า เช่น [13, 14, 15, 16] */
 function event_day_list(): array
 {
@@ -167,6 +278,48 @@ function settings_parse_days(string $raw): ?array
     }
     sort($days);
     return array_values($days);
+}
+
+/**
+ * ตรวจสถานที่จัดงานจากฟอร์ม venues[ลำดับ][ฟิลด์] — แถวที่ว่างทุกช่องถูกตัดทิ้ง
+ * คีย์ข้อผิดพลาดคือ venues_{ตำแหน่ง}_{ฟิลด์} (ตำแหน่งนับตามที่ส่งมา)
+ * @return array{0: array<string, string>, 1: array<string, string>}
+ */
+function venues_from_post(mixed $raw): array
+{
+    $rows = is_array($raw) ? array_values($raw) : [];
+    if (count($rows) > VENUES_MAX) {
+        return [[], ['venues' => 'เพิ่มสถานที่ได้ไม่เกิน ' . VENUES_MAX . ' แห่ง']];
+    }
+    $list = [];
+    $errors = [];
+    foreach ($rows as $i => $row) {
+        $v = [];
+        foreach (VENUE_FIELDS as $k => $f) {
+            foreach ($f[4] ? ['', '_en', '_zh'] : [''] as $suf) {
+                $v[$k . $suf] = clean_text(is_array($row) ? ($row[$k . $suf] ?? '') : '', $f[2], $f[1] === 'textarea');
+            }
+        }
+        if (implode('', $v) === '') {
+            continue;
+        }
+        if ($v['name'] === '') {
+            $errors["venues_{$i}_name"] = 'กรุณากรอกชื่อสถานที่';
+        }
+        if ($v['map_url'] !== '' && !preg_match('#^https://[^\s<>"\']+$#i', $v['map_url'])) {
+            $errors["venues_{$i}_map_url"] = 'ลิงก์แผนที่ต้องขึ้นต้นด้วย https://';
+        }
+        $list[] = $v;
+    }
+    $json = (string) json_encode($list, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if (strlen($json) > 60000) {   // คอลัมน์ v เป็น TEXT (64 KB)
+        $errors['venues'] = 'ข้อมูลสถานที่ยาวเกินไป กรุณาย่อข้อความหรือลดจำนวนสถานที่';
+    }
+    $vals = ['venues' => $json];
+    foreach (venue_keys() as $k => $flat) {
+        $vals[$flat] = $list[0][$k] ?? '';
+    }
+    return [$vals, $errors];
 }
 
 /**
@@ -211,12 +364,9 @@ function settings_from_post(array $post): array
                             }
                         }
                         break;
-                    case 'days':
-                        $days = settings_parse_days($v);
-                        if ($days === null) {
-                            $err = "$label ต้องเป็นตัวเลข 1–31 คั่นด้วยจุลภาค (ไม่เกิน 15 วัน)";
-                        } else {
-                            $v = implode(', ', $days);
+                    case 'date':
+                        if (!preg_match('/^(20\d{2})-(\d{2})-(\d{2})$/', $v, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+                            $err = "กรุณาเลือก{$label}จากปฏิทิน";
                         }
                         break;
                 }
@@ -227,6 +377,16 @@ function settings_from_post(array $post): array
             $vals[$k] = $v;
         }
     }
+    if (!isset($errors['event_start']) && !isset($errors['event_end'])) {
+        [$derived, $err] = settings_derive_dates($vals['event_start'], $vals['event_end']);
+        if ($err !== null) {
+            $errors['event_end'] = $err;
+        }
+        $vals += $derived;
+    }
+    [$venueVals, $venueErrs] = venues_from_post($post['venues'] ?? []);
+    $vals += $venueVals;
+    $errors += $venueErrs;
     return [$vals, $errors];
 }
 

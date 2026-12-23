@@ -11,9 +11,11 @@ require_once __DIR__ . '/../lib/upload.php';
 require_once __DIR__ . '/../lib/content.php';   // youtube_id()
 require_once __DIR__ . '/../lib/settings.php';  // ตั้งค่าเว็บไซต์, event_day_list()
 require_once __DIR__ . '/ui.php';
+require_once __DIR__ . '/audit.php';     // ประวัติการแก้ไข
 
 const ADMIN_IDLE_SECONDS   = 1200;  // หมดเวลาถ้าไม่ได้ใช้งาน 20 นาที (ใช้งานต่อเนื่องไม่หลุด)
-const ADMIN_MAX_ATTEMPTS   = 5;     // ผิดได้กี่ครั้ง
+const ADMIN_MAX_ATTEMPTS   = 5;     // ผิดได้กี่ครั้งต่อ IP
+const ADMIN_MAX_ACCOUNT    = 15;    // ผิดได้กี่ครั้งต่อบัญชี รวมทุก IP (เครื่องที่เคย login สำเร็จไม่ติดข้อนี้)
 const ADMIN_LOCK_MINUTES   = 15;    // ในช่วงกี่นาที
 
 function admin_boot(): void
@@ -120,29 +122,55 @@ function flash_get(): ?array
 
 // ---------- เข้าสู่ระบบ ----------
 
-function login_locked(string $ip): bool
+/** ล็อกเมื่อ IP นี้ผิดเกิน หรือบัญชีนี้ถูกเดารหัสจากหลาย IP รวมกันเกิน */
+function login_locked(string $ip, string $account, bool $knownDevice): bool
 {
     db_query('DELETE FROM login_attempts WHERE attempted_at < (NOW() - INTERVAL 1 DAY)');
-    $n = (int) db_value(
-        'SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND attempted_at > (NOW() - INTERVAL ' . ADMIN_LOCK_MINUTES . ' MINUTE)',
-        [$ip]
-    );
-    return $n >= ADMIN_MAX_ATTEMPTS;
+    $since = ' AND attempted_at > (NOW() - INTERVAL ' . ADMIN_LOCK_MINUTES . ' MINUTE)';
+    if ((int) db_value('SELECT COUNT(*) FROM login_attempts WHERE ip = ?' . $since, [$ip]) >= ADMIN_MAX_ATTEMPTS) {
+        return true;
+    }
+    return !$knownDevice
+        && (int) db_value('SELECT COUNT(*) FROM login_attempts WHERE account = ?' . $since, [$account]) >= ADMIN_MAX_ACCOUNT;
+}
+
+/**
+ * คุกกี้ "เครื่องที่เคย login สำเร็จ": กันคนนอกแกล้งใส่รหัสผิดเพื่อล็อกแอดมินตัวจริง
+ * ใช้แทนรหัสผ่านไม่ได้ และใช้ไม่ได้ทันทีเมื่อเปลี่ยนรหัสผ่าน
+ */
+function admin_device_token(array $row): string
+{
+    return hash_hmac('sha256', 'expo-device|' . $row['id'], $row['password_hash']);
+}
+
+function admin_device_remember(array $row): void
+{
+    setcookie('expo_dev', admin_device_token($row), [
+        'expires'  => time() + 180 * 86400,
+        'path'     => session_get_cookie_params()['path'],
+        'secure'   => is_https(),
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
 }
 
 /** @return string|null ข้อความผิดพลาด หรือ null ถ้าเข้าสู่ระบบสำเร็จ */
 function login_attempt(string $username, string $password): ?string
 {
     $ip = client_ip();
-    if (login_locked($ip)) {
+    $row = db_row('SELECT id, username, password_hash FROM admins WHERE username = ?', [$username]);
+    // ใช้ชื่อจริงจากฐานข้อมูล เพราะ MySQL ถือว่า admin / ADMIN / ádmin เป็นชื่อเดียวกัน (กันเลี่ยงการนับ)
+    $account = hash('sha256', mb_strtolower($row['username'] ?? $username, 'UTF-8'));
+    $dev = $_COOKIE['expo_dev'] ?? null;
+    $knownDevice = $row !== null && is_string($dev) && hash_equals(admin_device_token($row), $dev);
+    if (login_locked($ip, $account, $knownDevice)) {
         return 'ลองผิดหลายครั้งเกินไป กรุณารอ ' . ADMIN_LOCK_MINUTES . ' นาทีแล้วลองใหม่';
     }
-    $row = db_row('SELECT id, username, password_hash FROM admins WHERE username = ?', [$username]);
     // ตรวจรหัสผ่านเสมอ (แม้ไม่พบผู้ใช้) เพื่อให้เวลาตอบสนองใกล้เคียงกัน
     $hash = $row['password_hash'] ?? '$2y$12$WSY2bgDAd2sZFLje7VnRCekkCMSetSkX0b4Z7ANlKYmLFDh/kcrOO';
     $ok = password_verify($password, $hash) && $row !== null;
     if (!$ok) {
-        db_query('INSERT INTO login_attempts (ip) VALUES (?)', [$ip]);
+        db_query('INSERT INTO login_attempts (ip, account) VALUES (?, ?)', [$ip, $account]);
         return 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
     }
     if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
@@ -151,6 +179,9 @@ function login_attempt(string $username, string $password): ?string
     }
     db_query('DELETE FROM login_attempts WHERE ip = ?', [$ip]);
     admin_session_bind($row);
+    admin_device_remember($row);
+    db_query('DELETE FROM admin_log WHERE created_at < (NOW() - INTERVAL ' . AUDIT_KEEP_DAYS . ' DAY)');
+    audit_log('login');
     return null;
 }
 
@@ -196,6 +227,36 @@ function field_from_post(array $f, array $post, array $cur = []): array
                 return [null, "กรุณาเลือก{$label}จากรายการ"];
             }
             return [(int) $s, null];
+        case 'select':
+            // ตัวเลือกจากรายการใน $f[3] เท่านั้น
+            $s = is_string($raw) ? $raw : '';
+            if (!array_key_exists($s, (array) $max)) {
+                return [null, "กรุณาเลือก$label"];
+            }
+            return [$s, null];
+        case 'openclose':
+            // เปิด/ปิดรับสมัคร: หน้าเว็บดูแค่ว่า url ว่างหรือไม่ (ปุ่มไปแบบฟอร์มในเว็บนี้เสมอ) — เปิดอยู่แล้วคงค่าเดิมไว้
+            if ($raw !== '1' && $raw !== '0') {
+                return [null, "กรุณาเลือก$label"];
+            }
+            $prev = (string) ($cur[$col] ?? '');
+            return [$raw === '0' ? '' : ($prev !== '' ? $prev : 'index.php?page=register-form'), null];
+        case 'timerange':
+            // เวลาเริ่ม–จบจาก <input type="time"> สองช่อง เก็บเป็น "09.00 – 10.30" แบบเดิม
+            $s = is_string($post[$col . '__s'] ?? null) ? trim($post[$col . '__s']) : '';
+            $e = is_string($post[$col . '__e'] ?? null) ? trim($post[$col . '__e']) : '';
+            $re = '/^([01]\d|2[0-3]):([0-5]\d)$/';
+            if (($s !== '' && !preg_match($re, $s)) || ($e !== '' && !preg_match($re, $e))) {
+                return [null, "รูปแบบ$label ไม่ถูกต้อง"];
+            }
+            if ($s === '' && $e !== '') {
+                return [null, "กรุณาเลือกเวลาเริ่ม"];
+            }
+            if ($s !== '' && $e !== '' && $e <= $s) {
+                return [null, "เวลาจบต้องหลังเวลาเริ่ม"];
+            }
+            $fmt = static fn (string $t): string => str_replace(':', '.', $t);
+            return [$s === '' ? '' : ($e === '' ? $fmt($s) : $fmt($s) . ' – ' . $fmt($e)), null];
         case 'statvalue':
             // ตัวเลขสถิติ: ข้อความสั้นที่มีตัวเลข เช่น 3,407 หรือ 100+ หรือ 1.2 ล้าน
             $v = clean_text($raw, $max);
@@ -268,13 +329,15 @@ function field_from_post(array $f, array $post, array $cur = []): array
                 $list[] = (string) $path;
             }
             return [json_encode(array_slice($list, 0, 30), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), null];
-        case 'youtube':
+        case 'video':
+            // ลิงก์ต้องตรงกับแพลตฟอร์มที่เลือกในช่อง platform
             $v = clean_text($raw, $max);
-            $vid = youtube_id($v);
-            if ($vid === '') {
-                return [null, "$label ไม่ถูกต้อง (วางลิงก์วิดีโอจาก youtube.com หรือ youtu.be)"];
+            $pf = is_string($post['platform'] ?? null) ? $post['platform'] : '';
+            $video = video_parse($pf, $v);
+            if ($video === null) {
+                return [null, $v === '' ? "กรุณาวาง$label" : "$label ไม่ตรงกับ " . (VIDEO_PLATFORMS[$pf][0] ?? 'แพลตฟอร์มที่เลือก') . ' หรือไม่ถูกต้อง'];
             }
-            return ['https://www.youtube.com/watch?v=' . $vid, null];
+            return [$video['url'], null];
         case 'switch':
             return [(is_string($raw) && $raw === '1') ? 1 : 0, null];
         case 'rich':
@@ -367,7 +430,7 @@ function field_to_form(array $f, mixed $dbValue): string
 
 /**
  * สถานะของหน้ารายการ (ค้นหา/ตัวกรอง/หน้า) จาก GET หรือ POST — ใช้กลับไปหน้าเดิมหลังสลับสถานะ/จัดลำดับ
- * @return array{q: string, st: string, cat: string, p: int}
+ * @return array{q: string, st: string, cat: string, tp: string, p: int}
  */
 function admin_list_state(array $src): array
 {
@@ -376,6 +439,7 @@ function admin_list_state(array $src): array
         'q'   => clean_text($src['q'] ?? '', 100),
         'st'  => in_array($st, ['0', '1'], true) ? $st : '',
         'cat' => clean_text($src['cat'] ?? '', 100),
+        'tp'  => is_string($src['tp'] ?? null) && preg_match('/^[a-z]{1,20}$/', $src['tp']) ? $src['tp'] : '',
         'p'   => max(1, (int) ($src['p'] ?? 1)),
     ];
 }
@@ -392,7 +456,7 @@ function admin_list_return(string $key, array $src): array
 function admin_list_hidden(array $state): string
 {
     $h = '';
-    foreach (['q', 'st', 'cat', 'p'] as $k) {
+    foreach (['q', 'st', 'cat', 'tp', 'p'] as $k) {
         if ((string) $state[$k] !== '') {
             $h .= '<input type="hidden" name="' . $k . '" value="' . e((string) $state[$k]) . '">';
         }
@@ -408,6 +472,7 @@ function admin_delete_link(string $key, int $id, string $label, string $class, s
 {
     return '<a class="' . e($class) . '" href="' . e(a_url(['a' => 'confirm', 'e' => $key, 'id' => $id])) . '"'
         . ' data-del="' . e(a_url(['a' => 'delete_do', 'e' => $key, 'id' => $id])) . '"'
+        . (isset(ADMIN_ENTITIES[$key]) ? ' data-undo' : '')   // เนื้อหากู้คืนได้จากประวัติการแก้ไข
         . ' data-label="' . e(mb_strimwidth($label, 0, 120, '…', 'UTF-8')) . '">' . $text . '</a>';
 }
 
@@ -424,16 +489,13 @@ function document_file_meta(string $path): string
     return strtoupper(pathinfo($path, PATHINFO_EXTENSION)) . ' · ' . format_bytes((int) filesize($full));
 }
 
-/** ข้อความที่ document_file_meta() สร้าง (ใช้ตัดสินว่าแทนที่ได้เมื่อเปลี่ยนไฟล์) */
-function document_meta_is_auto(string $meta): bool
+/** ลำดับใหม่ (ล่างสุดหรือบนสุด) — events นับเฉพาะประเภทเดียวกันจาก $vals */
+function next_sort_order(array $ent, array $vals = []): int
 {
-    return $meta === '' || (bool) preg_match('/^[A-Z0-9]{2,5} · [\d.,]+ (KB|MB)$/', $meta);
-}
-
-function next_sort_order(array $ent): int
-{
-    $where = isset($ent['type']) ? ' WHERE type = ?' : '';
-    $params = isset($ent['type']) ? [$ent['type']] : [];
+    [$where, $params] = ['', []];
+    if (isset($ent['type_field'])) {
+        [$where, $params] = [' WHERE ' . $ent['type_field'] . ' = ?', [(string) ($vals[$ent['type_field']] ?? '')]];
+    }
     if (($ent['new_order'] ?? 'bottom') === 'top') {
         return (int) db_value('SELECT COALESCE(MIN(sort_order), 0) - 1 FROM ' . $ent['table'] . $where, $params);
     }

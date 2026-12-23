@@ -34,6 +34,15 @@ function content_pick(array $r, string $col, string $lang): string
     return (string) ($r[$col] ?? '');
 }
 
+/** ข้อความย่อจากเนื้อหาข่าว (ตัด HTML และช่องว่างซ้ำ) ใช้บนการ์ดข่าวแทนคำอธิบายสั้นที่ต้องกรอกเอง */
+function news_excerpt(string $body, int $len = 160): string
+{
+    $text = preg_replace('/<(br|\/p|\/div|\/li|\/h[1-6])\b[^>]*>/i', ' ', $body) ?? $body;
+    $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $text = trim(preg_replace('/\s+/u', ' ', $text) ?? '');
+    return mb_strlen($text) > $len ? rtrim(mb_substr($text, 0, $len)) . '…' : $text;
+}
+
 /** @return array<string, array> คีย์ที่ DB เป็นเจ้าของ: news, speakers, docs, schedule, exhibition, conference */
 function db_content_arrays(): array
 {
@@ -42,16 +51,17 @@ function db_content_arrays(): array
 
     $news = [];
     foreach (db_all('SELECT * FROM news WHERE published = 1 ORDER BY sort_order ASC, id DESC') as $r) {
+        $body = content_pick($r, 'body', $lg);
         $news[] = [
             'id'     => (string) $r['id'],
             'url'    => $r['url'],
             'title'  => content_pick($r, 'title', $lg),
-            'desc'   => content_pick($r, 'description', $lg),
+            'desc'   => news_excerpt($body),   // ไม่ใช้คอลัมน์ description แล้ว (ข้อมูลเดิมยังเก็บไว้)
             'cat'    => $r['category'],
             'date'   => $r['date_label'],
             'views'  => (string) $r['views'],
             'img'    => $r['image'],
-            'body'   => content_pick($r, 'body', $lg),
+            'body'   => $body,
             'links'  => content_decode_list($r['links']),
             'images' => content_decode_list($r['images']),
         ];
@@ -99,9 +109,11 @@ function db_content_arrays(): array
     }
     $videos = [];
     foreach (db_all('SELECT * FROM videos WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
-        $vid = youtube_id((string) $r['youtube']);
-        if ($vid !== '') {
-            $videos[] = ['title' => content_pick($r, 'title', $lg), 'youtube' => $vid, 'url' => 'https://www.youtube.com/watch?v=' . $vid];
+        $video = video_parse((string) ($r['platform'] ?? 'youtube'), (string) $r['youtube']);
+        if ($video !== null) {
+            // youtube = รหัสวิดีโอ ('' ถ้าเป็นแพลตฟอร์มอื่น) · embed = URL สำหรับ iframe ('' = เปิดเป็นลิงก์เท่านั้น)
+            $videos[] = ['title' => content_pick($r, 'title', $lg), 'desc' => content_pick($r, 'description', $lg), 'platform' => $r['platform'] ?? 'youtube',
+                'youtube' => youtube_id($video['url']), 'url' => $video['url'], 'embed' => $video['embed']];
         }
     }
     $out['videos'] = $videos;
@@ -209,13 +221,16 @@ function site_banners(): array
                 if (trim((string) $r['image']) === '') {
                     continue;
                 }
-                $mobile = trim((string) ($r['image_mobile'] ?? ''));
+                // คำอธิบายภาพไม่ต้องกรอกแล้ว: ถ้าว่างใช้ชื่องาน
+                $site = defined('SITE') ? SITE : SITE_DEFAULTS;
+                $altTH = content_pick($r, 'title', $lg);
+                $altEN = trim((string) $r['title_en']) !== '' ? (string) $r['title_en'] : (string) $r['title'];
                 $slides[] = [
                     'src'       => resolve_media((string) $r['image']),
-                    'mobileSrc' => $mobile !== '' ? resolve_media($mobile) : '',
+                    'mobileSrc' => '',   // ภาพเดียวใช้ทุกขนาดจอ (ไม่ใช้ image_mobile แล้ว)
                     'url'       => trim((string) ($r['link_url'] ?? '')),   // ลิงก์เมื่อคลิกสไลด์ ('' = ไม่มีลิงก์)
-                    'altTH'     => content_pick($r, 'title', $lg),
-                    'altEN'     => trim((string) $r['title_en']) !== '' ? (string) $r['title_en'] : (string) $r['title'],
+                    'altTH'     => $altTH !== '' ? $altTH : (string) ($site['titleTH'] ?? ''),
+                    'altEN'     => $altEN !== '' ? $altEN : (string) ($site['titleEN'] ?? ''),
                 ];
             }
             if ($slides !== []) {
@@ -226,4 +241,43 @@ function site_banners(): array
         }
     }
     return HERO_BANNERS;
+}
+
+/** แพลตฟอร์มวิดีโอ: key => [ชื่อ, ตัวอย่างลิงก์] */
+const VIDEO_PLATFORMS = [
+    'youtube'  => ['YouTube', 'https://www.youtube.com/watch?v=...'],
+    'facebook' => ['Facebook', 'https://www.facebook.com/.../videos/...'],
+    'tiktok'   => ['TikTok', 'https://www.tiktok.com/@.../video/...'],
+    'vimeo'    => ['Vimeo', 'https://vimeo.com/...'],
+];
+
+/**
+ * ตรวจลิงก์วิดีโอว่าตรงกับแพลตฟอร์มที่เลือก
+ * @return ?array{url: string, embed: string} null = ลิงก์ไม่ถูกต้อง
+ */
+function video_parse(string $platform, string $url): ?array
+{
+    $url = trim($url);
+    if (!preg_match('#^https?://[^\s<>"\'\\\\]+$#i', $url)) {
+        return null;
+    }
+    switch ($platform) {
+        case 'youtube':
+            $id = youtube_id($url);
+            return $id === '' ? null : ['url' => 'https://www.youtube.com/watch?v=' . $id, 'embed' => 'https://www.youtube-nocookie.com/embed/' . $id];
+        case 'facebook':
+            $ok = preg_match('#^https?://(?:(?:www|m|web)\.)?facebook\.com/(?:[^?\#]+/videos/|watch/?\?|reel/|share/[vr]/|video\.php\?)#i', $url)
+                || preg_match('#^https?://fb\.watch/\w#i', $url);
+            return $ok ? ['url' => $url, 'embed' => 'https://www.facebook.com/plugins/video.php?href=' . rawurlencode($url)] : null;
+        case 'tiktok':
+            if (preg_match('#^https?://(?:(?:www|m)\.)?tiktok\.com/(@[\w.-]+)/video/(\d+)#i', $url, $m)) {
+                return ['url' => "https://www.tiktok.com/{$m[1]}/video/{$m[2]}", 'embed' => 'https://www.tiktok.com/embed/v2/' . $m[2]];
+            }
+            // ลิงก์ย่อจากแอป ไม่มีรหัสวิดีโอ เปิดเป็นลิงก์ได้อย่างเดียว
+            return preg_match('#^https?://(?:(?:vt|vm)\.tiktok\.com/\w|(?:www\.)?tiktok\.com/t/\w)#i', $url) ? ['url' => $url, 'embed' => ''] : null;
+        case 'vimeo':
+            return preg_match('#^https?://(?:www\.|player\.)?vimeo\.com/(?:video/)?(\d+)#i', $url, $m)
+                ? ['url' => 'https://vimeo.com/' . $m[1], 'embed' => 'https://player.vimeo.com/video/' . $m[1]] : null;
+    }
+    return null;
 }
