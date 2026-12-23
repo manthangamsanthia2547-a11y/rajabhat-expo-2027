@@ -219,13 +219,16 @@ function site_banners(): array
                 if (trim((string) $r['image']) === '') {
                     continue;
                 }
-                $mobile = trim((string) ($r['image_mobile'] ?? ''));
+                // คำอธิบายภาพไม่ต้องกรอกแล้ว: ถ้าว่างใช้ชื่องาน
+                $site = defined('SITE') ? SITE : SITE_DEFAULTS;
+                $altTH = content_pick($r, 'title', $lg);
+                $altEN = trim((string) $r['title_en']) !== '' ? (string) $r['title_en'] : (string) $r['title'];
                 $slides[] = [
                     'src'       => resolve_media((string) $r['image']),
-                    'mobileSrc' => $mobile !== '' ? resolve_media($mobile) : '',
+                    'mobileSrc' => '',   // ภาพเดียวใช้ทุกขนาดจอ (ไม่ใช้ image_mobile แล้ว)
                     'url'       => trim((string) ($r['link_url'] ?? '')),   // ลิงก์เมื่อคลิกสไลด์ ('' = ไม่มีลิงก์)
-                    'altTH'     => content_pick($r, 'title', $lg),
-                    'altEN'     => trim((string) $r['title_en']) !== '' ? (string) $r['title_en'] : (string) $r['title'],
+                    'altTH'     => $altTH !== '' ? $altTH : (string) ($site['titleTH'] ?? ''),
+                    'altEN'     => $altEN !== '' ? $altEN : (string) ($site['titleEN'] ?? ''),
                 ];
             }
             if ($slides !== []) {

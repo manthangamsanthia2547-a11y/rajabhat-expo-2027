@@ -135,6 +135,8 @@ if ($isPost) {
                 flash_set('ok', 'บันทึกการแก้ไขแล้ว');
             } else {
                 $vals['sort_order'] = next_sort_order($ent);
+                // คอลัมน์ NOT NULL ที่ไม่มีช่องในฟอร์มแล้ว (เช่น banners.title)
+                $vals += $ent['insert_defaults'] ?? [];
                 if ($ent['table'] === 'news') {
                     $mm = [1 => 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
                     $vals['date_label'] = (int) date('j') . ' ' . $mm[(int) date('n')] . ' ' . ((int) date('Y') + 543) . ' ' . date('H:i') . ' น.';
