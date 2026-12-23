@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * อัปโหลดไฟล์จากแอดมิน
- * - อนุญาตเฉพาะนามสกุลในรายการ (ไม่มี php/html/svg) และตรวจเนื้อไฟล์จริงด้วย finfo / getimagesize
+ * - อนุญาตเฉพาะนามสกุลในรายการ (ไม่มี php/html/svg/js/exe ที่รันบนเซิร์ฟเวอร์หรือเบราว์เซอร์ได้) และตรวจเนื้อไฟล์จริงด้วย finfo / getimagesize
  * - ตั้งชื่อไฟล์ใหม่แบบสุ่ม เก็บที่ uploads/ปี/เดือน/ — ชื่อเดิมเก็บในตาราง files เท่านั้น
  */
 
@@ -32,6 +32,26 @@ function upload_allowed(string $kind): array
         'xlsx' => array_merge(['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'], $office),
         'ppt'  => ['application/vnd.ms-powerpoint', 'application/x-ole-storage', 'application/octet-stream'],
         'pptx' => array_merge(['application/vnd.openxmlformats-officedocument.presentationml.presentation'], $office),
+        'odt'  => array_merge(['application/vnd.oasis.opendocument.text'], $office),
+        'ods'  => array_merge(['application/vnd.oasis.opendocument.spreadsheet'], $office),
+        'odp'  => array_merge(['application/vnd.oasis.opendocument.presentation'], $office),
+        'epub' => array_merge(['application/epub+zip'], $office),
+        'rtf'  => ['text/rtf', 'application/rtf'],
+        'txt'  => ['text/plain'],
+        'csv'  => ['text/csv', 'text/plain', 'application/csv'],
+        'zip'  => ['application/zip', 'application/x-zip-compressed'],
+        'rar'  => ['application/x-rar', 'application/vnd.rar', 'application/x-rar-compressed'],
+        '7z'   => ['application/x-7z-compressed'],
+        'bmp'  => ['image/bmp', 'image/x-ms-bmp'],
+        'tif'  => ['image/tiff'],
+        'tiff' => ['image/tiff'],
+        'mp4'  => ['video/mp4', 'video/x-m4v'],
+        'mov'  => ['video/quicktime'],
+        'webm' => ['video/webm'],
+        'avi'  => ['video/x-msvideo', 'video/avi'],
+        'mp3'  => ['audio/mpeg', 'application/octet-stream'],
+        'wav'  => ['audio/x-wav', 'audio/wav', 'audio/vnd.wave'],
+        'm4a'  => ['audio/x-m4a', 'audio/mp4', 'video/mp4'],
     ];
 }
 
@@ -40,9 +60,23 @@ function upload_accept_attr(string $kind): string
     return implode(',', array_map(fn ($e) => '.' . $e, array_keys(upload_allowed($kind))));
 }
 
+/** ขนาดสูงสุดที่อัปได้จริง = ค่าน้อยสุดของระบบ, upload_max_filesize และ post_max_size ใน php.ini */
+function upload_max_bytes(): int
+{
+    $max = UPLOAD_MAX_BYTES;
+    foreach (['upload_max_filesize', 'post_max_size'] as $k) {
+        $v = trim((string) ini_get($k));
+        $n = (int) $v * match (strtoupper(substr($v, -1))) { 'G' => 1073741824, 'M' => 1048576, 'K' => 1024, default => 1 };
+        if ($n > 0) {
+            $max = min($max, $n);
+        }
+    }
+    return $max;
+}
+
 function upload_limit_text(): string
 {
-    return 'ไม่เกิน ' . (int) (UPLOAD_MAX_BYTES / 1048576) . ' MB';
+    return 'ไม่เกิน ' . rtrim(rtrim(number_format(upload_max_bytes() / 1048576, 1), '0'), '.') . ' MB';
 }
 
 /** @return array<int, array> แปลง $_FILES['x'] (ทั้งแบบเดี่ยวและหลายไฟล์) เป็นรายการไฟล์ */
@@ -128,7 +162,7 @@ function upload_store(array $file, string $kind = 'image'): array
 /** path ที่ระบบอัปโหลดสร้างเอง (กันการลบ/อ้างไฟล์นอกโฟลเดอร์ uploads) */
 function upload_path_ok(string $path): bool
 {
-    return (bool) preg_match('#^uploads/\d{4}/\d{2}/[a-f0-9]{16}\.[a-z0-9]{3,4}$#', $path);
+    return (bool) preg_match('#^uploads/\d{4}/\d{2}/[a-f0-9]{16}\.[a-z0-9]{2,4}$#', $path);
 }
 
 function upload_delete(string $path): void

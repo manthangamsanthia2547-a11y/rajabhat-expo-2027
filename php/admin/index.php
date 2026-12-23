@@ -123,16 +123,9 @@ if ($isPost) {
                 $vals['sort_order'] = next_sort_order($ent, $vals);
             }
         }
-        // เอกสาร: ช่อง "ข้อมูลไฟล์" ว่าง หรือเปลี่ยนไฟล์แล้วค่าเดิมเป็นค่าที่ระบบใส่ → ใส่ชนิด/ขนาดไฟล์ให้อัตโนมัติ
-        if ($ent['table'] === 'documents') {
-            $oldMeta = (string) ($cur['meta'] ?? '');
-            $fileChanged = (string) $vals['url'] !== (string) ($cur['url'] ?? '');
-            if ((string) $vals['meta'] === '' || ($fileChanged && $vals['meta'] === $oldMeta && document_meta_is_auto($oldMeta))) {
-                $auto = document_file_meta((string) $vals['url']);
-                if ($auto !== '') {
-                    $vals['meta'] = $auto;
-                }
-            }
+        // เอกสาร: เพิ่มหรือเปลี่ยนไฟล์ → ใส่ชนิด/ขนาดไฟล์ให้อัตโนมัติ (ไม่มีช่องในฟอร์ม) · ไม่เปลี่ยนไฟล์คงข้อความเดิม
+        if ($ent['table'] === 'documents' && (string) $vals['url'] !== (string) ($cur['url'] ?? '')) {
+            $vals['meta'] = document_file_meta((string) $vals['url']);
         }
         try {
             $oldCat = ($id > 0 && $ent['table'] === 'news_categories') ? (string) db_value('SELECT name FROM news_categories WHERE id = ?', [$id]) : null;
@@ -659,7 +652,7 @@ if ($action === 'edit') {
                 $h .= '<img class="cover-prev empty" alt="" data-prev-for="' . e($col) . '" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">';
             }
             $h .= '<input class="filein" type="file" id="f_' . e($col) . '" name="' . e($col) . '__file" accept="' . e(upload_accept_attr($kind)) . '"' . ($isImg ? ' data-preview="' . e($col) . '"' : '') . '>'
-                . '<small class="hint">' . ($val !== '' ? 'เลือกไฟล์ใหม่เพื่อเปลี่ยน · ' : '') . ($kind === 'image' ? 'รูป JPG, PNG, WebP, GIF' : 'PDF, Word, Excel, PowerPoint หรือรูป') . ' ' . upload_limit_text() . '</small>';
+                . '<small class="hint">' . ($val !== '' ? 'เลือกไฟล์ใหม่เพื่อเปลี่ยน · ' : '') . ($kind === 'image' ? 'รูป JPG, PNG, WebP, GIF' : 'เลือกไฟล์ได้เลย ระบบใส่ชนิดและขนาดไฟล์ให้ ·') . ' ' . upload_limit_text() . '</small>';
             return $h . '</div></div>';
         }
         if ($type === 'upload_images') {
@@ -727,6 +720,11 @@ if ($action === 'edit') {
                 $h .= '<option value="' . e((string) $v) . '"' . ((string) $v === $val ? ' selected' : '') . '>' . e((string) $text) . '</option>';
             }
             return $h . '</select></div></div>';
+        }
+        if ($type === 'openclose') {
+            $on = is_array($old) ? $val !== '0' : ($id === 0 || $val !== '');
+            return $h . '<select id="f_' . e($col) . '" name="' . e($col) . '" class="pubsel">'
+                . '<option value="1"' . ($on ? ' selected' : '') . '>เปิดรับสมัคร</option><option value="0"' . ($on ? '' : ' selected') . '>ปิดรับสมัคร</option></select></div></div>';
         }
         if ($type === 'timerange') {
             // เวลาเริ่ม–จบ: ค่าเดิม "09.00 – 10.30" หรือ "18.00" แยกเป็นสองช่อง
@@ -833,7 +831,7 @@ if ($action === 'files') {
     echo '<section class="panel">' . ui_band('upload', 'อัปโหลดไฟล์', 'คลังไฟล์ของเว็บไซต์ — อัปโหลดแล้วคัดลอกลิงก์ไปใช้ได้ทุกที่')
         . '<form method="post" class="dropzone" enctype="multipart/form-data" action="' . e(a_url(['a' => 'file_upload'])) . '">' . csrf_field()
         . '<div class="dz-ic">' . ui_icon('upload', 34) . '</div><div class="dz-t"><b>เลือกไฟล์ที่ต้องการอัปโหลด</b>'
-        . '<small>เลือกได้หลายไฟล์ · PDF, Word, Excel, PowerPoint, รูป JPG/PNG/WebP/GIF · ' . e(upload_limit_text()) . ' ต่อไฟล์</small></div>'
+        . '<small>เลือกได้หลายไฟล์ · เอกสาร รูป วิดีโอ เสียง หรือไฟล์บีบอัด · ' . e(upload_limit_text()) . ' ต่อไฟล์</small></div>'
         . '<input class="filein" type="file" name="files[]" multiple required accept="' . e(upload_accept_attr('doc')) . '">'
         . '<button class="btn navy" type="submit" data-busy="กำลังอัปโหลด…">' . ui_icon('upload', 17) . 'อัปโหลด</button></form>';
     if ($rows === []) {

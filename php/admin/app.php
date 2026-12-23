@@ -203,6 +203,13 @@ function field_from_post(array $f, array $post, array $cur = []): array
                 return [null, "กรุณาเลือก$label"];
             }
             return [$s, null];
+        case 'openclose':
+            // เปิด/ปิดรับสมัคร: หน้าเว็บดูแค่ว่า url ว่างหรือไม่ (ปุ่มไปแบบฟอร์มในเว็บนี้เสมอ) — เปิดอยู่แล้วคงค่าเดิมไว้
+            if ($raw !== '1' && $raw !== '0') {
+                return [null, "กรุณาเลือก$label"];
+            }
+            $prev = (string) ($cur[$col] ?? '');
+            return [$raw === '0' ? '' : ($prev !== '' ? $prev : 'index.php?page=register-form'), null];
         case 'timerange':
             // เวลาเริ่ม–จบจาก <input type="time"> สองช่อง เก็บเป็น "09.00 – 10.30" แบบเดิม
             $s = is_string($post[$col . '__s'] ?? null) ? trim($post[$col . '__s']) : '';
@@ -446,12 +453,6 @@ function document_file_meta(string $path): string
         return '';
     }
     return strtoupper(pathinfo($path, PATHINFO_EXTENSION)) . ' · ' . format_bytes((int) filesize($full));
-}
-
-/** ข้อความที่ document_file_meta() สร้าง (ใช้ตัดสินว่าแทนที่ได้เมื่อเปลี่ยนไฟล์) */
-function document_meta_is_auto(string $meta): bool
-{
-    return $meta === '' || (bool) preg_match('/^[A-Z0-9]{2,5} · [\d.,]+ (KB|MB)$/', $meta);
 }
 
 /** ลำดับใหม่ (ล่างสุดหรือบนสุด) — events นับเฉพาะประเภทเดียวกันจาก $vals */

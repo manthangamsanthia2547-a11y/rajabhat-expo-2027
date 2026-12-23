@@ -99,7 +99,7 @@ const ADMIN_ENTITIES = [
         'fields'    => [
             ['title',       'ชื่อประเภท', 'text',     300, true],
             ['description', 'คำอธิบาย',   'textarea', 1000, false],
-            ['url',         'ลิงก์ระบบลงทะเบียน (เว้นว่าง = ปิดรับสมัคร)', 'url', 500, false],
+            ['url',         'สถานะรับสมัคร', 'openclose', 500, true],
         ],
     ],
     'speakers' => [
@@ -138,7 +138,6 @@ const ADMIN_ENTITIES = [
         'fields'    => [
             ['title',       'ชื่อเอกสาร',                'text',     600, true],
             ['description', 'คำอธิบาย',                  'textarea', 1000, false],
-            ['meta',        'ข้อมูลไฟล์ (เว้นว่าง = ระบบใส่ชนิดและขนาดไฟล์ให้)', 'text', 255, false],
             ['url',         'ไฟล์เอกสาร',                 'upload_file', 500, true],
             ['category',    'หมวดหมู่',                   'category_free', 100, false],
         ],
