@@ -946,8 +946,9 @@ if ($action === 'settings') {
         $err = $errs[$k] ?? null;
         $aria = ' aria-label="' . e($label) . '"' . ($err !== null ? ' aria-invalid="true" aria-describedby="err_' . e($k) . '"' : '');
         $cls = $err !== null ? ' class="is-invalid"' : '';
+        $rows = $max >= 1000 ? 16 : 3;
         $html = $type === 'textarea'
-            ? '<textarea id="s_' . e($k) . '" name="' . e($k) . '" rows="3" maxlength="' . $max . '"' . $cls . $aria . ($req ? ' required' : '') . '>' . e($v) . '</textarea>'
+            ? '<textarea id="s_' . e($k) . '" name="' . e($k) . '" rows="' . $rows . '" maxlength="' . $max . '"' . $cls . $aria . ($req ? ' required' : '') . '>' . e($v) . '</textarea>'
             : '<input id="s_' . e($k) . '" name="' . e($k) . '" value="' . e($v) . '" maxlength="' . $max . '"' . $cls . $aria . ($req ? ' required' : '')
                 . ($type === 'email' ? ' type="email" autocomplete="email"' : ($type === 'url' ? ' type="url" placeholder="https://"' : ($type === 'phone' ? ' inputmode="tel"' : ($type === 'date' ? ' type="date"' : '')))) . '>';
         return $html . ($err !== null ? '<p class="ferr" id="err_' . e($k) . '" role="alert">' . e($err) . '</p>' : '');

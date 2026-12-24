@@ -1,12 +1,12 @@
-/* Sign-in form: submit in the background and show the result above the button
-   without reloading the page. Without JavaScript the form still posts normally. */
+/* Submit sign-in in the background; follow the server's POST/redirect/GET response.
+   Without JavaScript the form still posts normally. */
 (function () {
   'use strict';
   var form = document.querySelector('form[data-login-form]');
   var box = form && form.querySelector('[data-login-result]');
   if (!form || !box || !window.fetch || !window.DOMParser) return;
   var btn = form.querySelector('button[type="submit"]');
-  var pass = form.querySelector('input[name="phone"]');
+  var pass = form.querySelector('input[name="password"]');
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();

@@ -77,7 +77,7 @@ function db_value(string $sql, array $params = [])
     return $v === false ? null : $v;
 }
 
-const DB_SCHEMA_VERSION = '9';
+const DB_SCHEMA_VERSION = '12';
 
 /**
  * คอลัมน์ที่เพิ่มหลังสร้างตารางครั้งแรก: สถานะเผยแพร่ + เนื้อหา 3 ภาษา (ไทยเป็นค่าหลัก, en/zh เว้นว่างได้)
@@ -109,6 +109,8 @@ function db_extra_columns(): array
         'videos'    => ['platform' => 'VARCHAR(20) NOT NULL DEFAULT \'youtube\'', 'description' => $t] + $tr(['description' => $t]),
         // v9: นับการใส่รหัสผิดต่อบัญชี (เก็บเป็น hash ของชื่อผู้ใช้)
         'login_attempts' => ['account' => 'CHAR(64) NOT NULL DEFAULT \'\''],
+        // v11: ประเภทผู้เข้าร่วมที่ผู้สมัครเลือก แยกจากรูปแบบลงทะเบียนเดิม
+        'event_registrations' => ['participant_category' => 'VARCHAR(60) NOT NULL DEFAULT \'\''],
     ];
 }
 
@@ -203,6 +205,51 @@ function db_extra_tables(): array
             created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
             KEY idx_item (entity, item_id),
             KEY idx_created (created_at)) $tail",
+        'event_registrations' => "CREATE TABLE IF NOT EXISTS event_registrations (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            registration_mode VARCHAR(20) NOT NULL DEFAULT 'individual',
+            auth_provider VARCHAR(20) NOT NULL,
+            provider_subject VARCHAR(191) NULL,
+            email VARCHAR(190) NOT NULL,
+            email_verified TINYINT(1) NOT NULL DEFAULT 0,
+            password_hash VARCHAR(255) NULL,
+            title_code VARCHAR(30) NOT NULL DEFAULT '',
+            first_name_th VARCHAR(100) NOT NULL,
+            last_name_th VARCHAR(100) NOT NULL,
+            first_name_en VARCHAR(100) NOT NULL,
+            last_name_en VARCHAR(100) NOT NULL,
+            phone VARCHAR(30) NOT NULL,
+            participant_type VARCHAR(30) NOT NULL,
+            participant_category VARCHAR(60) NOT NULL DEFAULT '',
+            member_type VARCHAR(60) NOT NULL DEFAULT '',
+            attendance_day VARCHAR(20) NOT NULL,
+            organization VARCHAR(255) NOT NULL DEFAULT '',
+            province VARCHAR(100) NOT NULL DEFAULT '',
+            privacy_policy_hash CHAR(64) NOT NULL,
+            privacy_policy_locale VARCHAR(8) NOT NULL DEFAULT 'th',
+            privacy_policy_text MEDIUMTEXT NOT NULL,
+            privacy_acknowledged_at DATETIME NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_registration_email (email),
+            UNIQUE KEY uq_registration_provider_subject (auth_provider, provider_subject),
+            KEY idx_registration_type (participant_type),
+            KEY idx_registration_created (created_at)) $tail",
+        'event_registration_members' => "CREATE TABLE IF NOT EXISTS event_registration_members (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            registration_id BIGINT UNSIGNED NOT NULL,
+            title_code VARCHAR(30) NOT NULL DEFAULT '',
+            full_name VARCHAR(150) NOT NULL,
+            level VARCHAR(60) NOT NULL DEFAULT '',
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_registration_members (registration_id),
+            CONSTRAINT fk_registration_members_parent FOREIGN KEY (registration_id) REFERENCES event_registrations(id) ON DELETE CASCADE) $tail",
+        'member_login_attempts' => "CREATE TABLE IF NOT EXISTS member_login_attempts (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            ip VARCHAR(45) NOT NULL,
+            account_key CHAR(64) NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_member_login_ip_created (ip, created_at),
+            KEY idx_member_login_account_created (account_key, created_at)) $tail",
     ];
 }
 

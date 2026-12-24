@@ -213,7 +213,7 @@ function render_registration_grid(): string
             . '<p class="highlight-desc mb-5">' . e(t($r['desc'] ?? '', REG_EN_DESCS[$i] ?? ($r['desc'] ?? ''))) . '</p>'
             . '<div class="mt-auto w-full">'
             . '<span class="inline-block rounded-full px-3.5 py-1 text-xs font-bold ' . $badgeCls . '">' . e($statusText) . '</span>'
-            . ($isOpen ? '<div class="mt-3.5">' . render_btn(page_url('register-form', ['type' => (string) $i]), t('ไปยังระบบลงทะเบียน', 'Go to registration form'), 'outline', 'arrow') . '</div>' : '')
+            . ($isOpen ? '<div class="mt-3.5">' . render_btn(page_url('register-start', ['type' => (string) $i]), t('ไปยังระบบลงทะเบียน', 'Go to registration form'), 'outline', 'arrow') . '</div>' : '')
             . '</div></article>';
     }
     return $html . '</div>';

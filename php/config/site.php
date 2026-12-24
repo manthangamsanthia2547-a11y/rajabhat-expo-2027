@@ -28,6 +28,7 @@ const PAGE_COVERS = [
     'news'          => 'assets/media/banners/hero-banner-3.jpg',
     'about'         => 'assets/media/banners/hero-banner.jpg',
     'login'         => 'assets/media/source/news_4e328c789552.webp',
+    'profile'       => 'assets/media/source/news_4e328c789552.webp',
     'register'      => 'assets/media/source/news_5b85ec9bb528.webp',
     'statistics'    => 'assets/media/source/news_6085fb8ffa79.webp',
     'design-system' => 'assets/media/source/news_65955b40033a.webp',
@@ -44,9 +45,10 @@ const NAV_ITEMS = [
     ['certificates', 'ใบประกาศนียบัตร', 'Certificates'],
     ['news', 'ข่าวสาร', 'News'],
     ['login', 'เข้าสู่ระบบ', 'Login'],
+    ['profile', 'โปรไฟล์', 'Profile'],
     ['register', 'ลงทะเบียน', 'Register'],
     ['statistics', 'สถิติผู้เข้าร่วมงาน', 'Event Statistics'],
-    ['contact', 'ติดต่อเรา', 'Contact'],   // ไม่แสดงในเมนูหลัก (header ใช้ 11 รายการแรก) ใช้ลิงก์ตรงแทน
+    ['contact', 'ติดต่อเรา', 'Contact'],   // ไม่แสดงในเมนูหลัก ใช้ลิงก์ตรงแทน
 ];
 
 const WRAP_CLASS  = 'mx-auto w-full max-w-[1376px] px-5 sm:px-8 lg:px-12';

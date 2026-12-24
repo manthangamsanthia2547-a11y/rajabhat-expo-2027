@@ -12,6 +12,8 @@ require_once __DIR__ . '/lib/tracking.php';
 require_once __DIR__ . '/lib/contact.php';
 require_once __DIR__ . '/lib/richtext.php';
 require_once __DIR__ . '/lib/settings.php';
+require_once __DIR__ . '/lib/registration.php';
+require_once __DIR__ . '/lib/member_auth.php';
 require_once __DIR__ . '/data/event_info.php';
 require_once __DIR__ . '/includes/icons.php';
 require_once __DIR__ . '/includes/thai_patterns.php';
@@ -35,9 +37,12 @@ $routes = [
     'news'          => __DIR__ . '/pages/news.php',
     'about'         => __DIR__ . '/pages/about.php',
     'login'         => __DIR__ . '/pages/service.php',
+    'profile'       => __DIR__ . '/pages/profile.php',
     'register'      => __DIR__ . '/pages/register.php',
+    'register-start' => __DIR__ . '/pages/register_start.php',
     'register-form' => __DIR__ . '/pages/register_form.php',
     'register-success' => __DIR__ . '/pages/register_success.php',
+    'register-oauth' => __DIR__ . '/pages/register_oauth.php',
     'statistics'    => __DIR__ . '/pages/statistics.php',
     'contact'       => __DIR__ . '/pages/contact.php',
     'design-system' => __DIR__ . '/pages/design-system.php',
@@ -52,6 +57,90 @@ if ($notFound) {
     http_response_code(404);
     $page = 'not-found';
     $routes['not-found'] = __DIR__ . '/pages/not_found.php';
+}
+
+// การลงทะเบียนและสมาชิกใช้ session สำหรับ CSRF, consent, OAuth state/nonce/PKCE และการยืนยันตัวตน
+if (in_array($page, ['login', 'profile', 'register-start', 'register-form', 'register-success', 'register-oauth'], true)
+    || isset($_COOKIE['expo_site'])) {
+    secure_session_start('expo_site');
+}
+if (session_status() === PHP_SESSION_ACTIVE && (int) ($_SESSION['member_auth']['id'] ?? 0) > 0) {
+    $now = time();
+    $lastActivity = (int) ($_SESSION['member_auth']['last_activity']
+        ?? $_SESSION['member_auth']['authenticated_at']
+        ?? $now);
+    if ($lastActivity <= 0 || $now - $lastActivity >= MEMBER_AUTH_IDLE_TIMEOUT_SECONDS) {
+        unset($_SESSION['member_auth']);
+        $_SESSION['member_auth_message'] = 'session_expired';
+        session_regenerate_id(true);
+    } else {
+        $_SESSION['member_auth']['last_activity'] = $now;
+    }
+}
+if (session_status() === PHP_SESSION_ACTIVE && (int) ($_SESSION['member_auth']['id'] ?? 0) > 0
+    && in_array($page, ['register', 'register-start', 'register-form', 'register-success', 'register-oauth'], true)) {
+    header('Location: ' . page_url('profile'));
+    exit;
+}
+if ($page === 'profile') {
+    $profileAccount = member_auth_current_user();
+    if ($profileAccount === null) {
+        if (!in_array($_SESSION['member_auth_message'] ?? '', ['unavailable', 'session_expired'], true)) {
+            $_SESSION['member_auth_message'] = 'profile_requires_login';
+        }
+        header('Location: ' . page_url('login'));
+        exit;
+    }
+} elseif ($page === 'login' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
+    && member_auth_current_user() !== null) {
+    header('Location: ' . page_url('profile'));
+    exit;
+}
+if ($page === 'login' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    member_auth_handle_post();
+}
+if ($page === 'register-start' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    try {
+        registration_start_from_post();
+    } catch (Throwable $e) {
+        error_log('[expo] registration start failed: ' . $e->getMessage());
+        registration_notice_set('เริ่มขั้นตอนลงทะเบียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+        registration_redirect_start(1, query_str('lang'));
+    }
+}
+if ($page === 'register-oauth' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+    try {
+        if (member_auth_oauth_pending()) {
+            member_auth_oauth_callback();
+        }
+        registration_oauth_callback();
+    } catch (Throwable $e) {
+        error_log('[expo] OAuth callback failed: ' . $e->getMessage());
+        if (member_auth_oauth_pending()) {
+            member_auth_oauth_redirect('oauth_unavailable');
+        }
+        $flow = registration_flow();
+        $cardIndex = (int) ($flow['card_index'] ?? 1);
+        $lang = (string) ($flow['lang'] ?? '');
+        unset($_SESSION['registration_oauth'], $_SESSION['registration_flow'], $_SESSION['registration_identity']);
+        registration_notice_set('ยืนยันตัวตนไม่สำเร็จ กรุณาเริ่มใหม่หรือลองสร้างบัญชีเอง');
+        registration_redirect_start($cardIndex, $lang);
+    }
+}
+if ($page === 'register-form' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+    $flow = registration_flow();
+    $cardIndex = query_int('type', -1);
+    if ($flow === null || (int) ($flow['card_index'] ?? -2) !== $cardIndex) {
+        registration_redirect_start(array_key_exists($cardIndex, registration_card_types()) ? $cardIndex : 1, query_str('lang'));
+    }
+    if (!hash_equals((string) ($flow['policy_hash'] ?? ''), registration_policy_hash())) {
+        unset($_SESSION['registration_flow'], $_SESSION['registration_identity']);
+        registration_notice_set('นโยบายมีการปรับปรุง กรุณาอ่านและรับทราบฉบับปัจจุบันอีกครั้ง');
+        registration_redirect_start($cardIndex, (string) ($flow['lang'] ?? ''));
+    }
+}
+if ($page === 'register-success' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    registration_submit();
 }
 
 // ฟอร์มติดต่อ: ต้องจัดการ POST/redirect ก่อนที่ header.php จะเริ่มส่ง HTML

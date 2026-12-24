@@ -11,6 +11,74 @@ declare(strict_types=1);
  * นิยามฟิลด์: key => [ป้ายกำกับ, ชนิด, ความยาวสูงสุด, จำเป็น, หลายภาษา, ค่าเริ่มต้น [th, en], คำแนะนำ]
  * ชนิด: text | textarea | url (https เท่านั้น) | link (https หรือ path ภายในเว็บ) | email | phone | date (YYYY-MM-DD)
  */
+const PRIVACY_POLICY_DEFAULT_TH = <<<'THAI'
+ประกาศความเป็นส่วนตัวสำหรับการลงทะเบียน Rajabhat Expo 2027
+ฉบับร่างสำหรับตรวจสอบและแก้ไขก่อนเผยแพร่จริง
+
+1. ผู้ควบคุมข้อมูลส่วนบุคคล
+ผู้ควบคุมข้อมูลคือ [ระบุชื่อหน่วยงาน/นิติบุคคลผู้จัดงาน] ที่อยู่ [ระบุที่อยู่] ติดต่อ [ระบุอีเมลและโทรศัพท์] และเจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคล (DPO) ติดต่อ [ระบุชื่อหรือหน่วยงานและช่องทางติดต่อ หรือระบุสถานะตามจริง]
+
+2. วัตถุประสงค์และฐานกฎหมาย
+ใช้ข้อมูลเพื่อรับและจัดการการลงทะเบียน ติดต่อแจ้งข้อมูลที่เกี่ยวกับงาน ตรวจสอบประเภทและวันที่เข้าร่วม จัดเตรียมการให้บริการ ออกหลักฐานหรือใบประกาศนียบัตรเมื่อเกี่ยวข้อง และดูแลความปลอดภัยของระบบ ทั้งนี้ผู้ควบคุมข้อมูลต้องระบุฐานกฎหมายที่ใช้สำหรับแต่ละวัตถุประสงค์ให้ชัดเจน [เช่น การดำเนินการตามคำขอก่อนเข้าทำสัญญา/สัญญา หน้าที่ตามกฎหมาย หรือประโยชน์โดยชอบด้วยกฎหมาย ตามข้อเท็จจริงและการประเมินของผู้ควบคุมข้อมูล]
+
+3. ประเภทข้อมูลที่เก็บรวบรวม
+ข้อมูลระบุตัวบุคคล ได้แก่ คำนำหน้า ชื่อและนามสกุลภาษาไทยและภาษาอังกฤษ; ข้อมูลติดต่อ ได้แก่ อีเมลและโทรศัพท์; ข้อมูลการเข้าร่วม ได้แก่ ประเภทผู้เข้าร่วม วันที่เข้าร่วม สังกัด/หน่วยงาน จังหวัด และข้อมูลสมาชิกในกรณีสมัครแบบกลุ่ม; ข้อมูลบัญชี ได้แก่ ตัวระบุจาก Google หรือ Microsoft และข้อมูลโปรไฟล์ที่ผู้ให้บริการส่งกลับมา (ถ้ามี) หรือรหัสผ่านที่จัดเก็บในรูปแบบแฮชสำหรับผู้สร้างบัญชีเอง ข้อมูลจากผู้ให้บริการใช้เพื่อช่วยกรอกแบบฟอร์มเท่านั้นและผู้สมัครตรวจสอบหรือแก้ไขได้
+
+4. ความจำเป็นของข้อมูลและผลเมื่อไม่ให้ข้อมูล
+ข้อมูลที่ทำเครื่องหมาย * ในแบบฟอร์มจำเป็นต่อการสร้างบัญชีและดำเนินการลงทะเบียน หากไม่ให้ข้อมูลดังกล่าว ผู้จัดงานอาจไม่สามารถสร้างบัญชี รับลงทะเบียน ติดต่อ หรือให้บริการที่เกี่ยวข้องได้ ข้อมูลที่ไม่ทำเครื่องหมาย * เป็นข้อมูลทางเลือก และการไม่ให้ข้อมูลดังกล่าวไม่ควรทำให้ไม่สามารถลงทะเบียนได้ เว้นแต่ผู้จัดงานจะแจ้งเหตุจำเป็นไว้โดยชัดแจ้ง
+
+5. ระยะเวลาเก็บรักษา
+เก็บข้อมูลเท่าที่จำเป็นตามวัตถุประสงค์และระยะเวลาที่ผู้ควบคุมข้อมูลกำหนด รวมถึงระยะเวลาที่กฎหมายกำหนดหรือจำเป็นต่อการใช้สิทธิเรียกร้อง เมื่อพ้นกำหนดจะลบ ทำลาย หรือทำให้ไม่สามารถระบุตัวบุคคลได้ โปรดระบุระยะเวลาหรือหลักเกณฑ์ที่แน่นอนก่อนเผยแพร่: [ระบุระยะเวลาเก็บรักษาและวิธีจัดการเมื่อครบกำหนด]
+
+6. ผู้รับข้อมูล
+อาจเปิดเผยข้อมูลเท่าที่จำเป็นแก่บุคลากรหรือหน่วยงานที่รับผิดชอบการจัดงาน และผู้ให้บริการระบบ/เทคโนโลยีที่ดำเนินการแทนผู้จัดงาน โปรดระบุประเภทผู้รับ วัตถุประสงค์ และผู้ประมวลผลข้อมูลที่เกี่ยวข้องให้ตรงกับการใช้งานจริง: [ระบุประเภทผู้รับข้อมูล]
+
+7. การใช้บริการ Google หรือ Microsoft
+หากเลือกลงทะเบียนผ่าน Google หรือ Microsoft เว็บไซต์จะรับข้อมูลโปรไฟล์ที่ผู้ให้บริการส่งกลับมาและผ่านการตรวจสอบแล้วเท่าที่มี เช่น อีเมลหรือชื่อบางส่วน เพื่อช่วยกรอกแบบฟอร์ม ผู้สมัครต้องตรวจสอบและแก้ไขข้อมูลก่อนส่ง ข้อมูลที่ผู้ให้บริการไม่ส่งมา เช่น คำนำหน้า ชื่อภาษาไทย เบอร์โทรศัพท์ ประเภทผู้เข้าร่วม หรือสังกัด จะไม่ถูกคาดเดา เว็บไซต์จัดเก็บตัวระบุบัญชีจากผู้ให้บริการเพื่อป้องกันการสร้างบัญชีซ้ำและรองรับการยืนยันตัวตน
+
+8. การส่งหรือโอนข้อมูลไปต่างประเทศ
+[ระบุว่ามีการส่งหรือโอนข้อมูลไปต่างประเทศหรือไม่ ประเทศปลายทาง ประเภทผู้รับ และมาตรการคุ้มครองที่ใช้ หรือระบุว่าไม่มีเมื่อได้ตรวจสอบแล้ว]
+
+9. สิทธิของเจ้าของข้อมูล
+ท่านอาจใช้สิทธิตามกฎหมาย เช่น ขอเข้าถึงหรือรับสำเนา ขอแก้ไข คัดค้าน ขอให้ลบหรือระงับการใช้ข้อมูล ถอนความยินยอมเมื่อการประมวลผลอาศัยความยินยอม และร้องเรียน ทั้งนี้สิทธิและข้อยกเว้นเป็นไปตามกฎหมาย ส่งคำขอได้ที่ [ระบุช่องทางและผู้รับผิดชอบคำขอใช้สิทธิ]
+
+ก่อนเปิดรับลงทะเบียน ผู้ดูแลระบบและผู้ควบคุมข้อมูลควรแทนที่ข้อความในวงเล็บเหลี่ยมด้วยข้อมูลจริง ตรวจฐานกฎหมาย ระยะเวลาเก็บรักษา ประเภทผู้รับ และช่องทางใช้สิทธิให้ครบถ้วน
+THAI;
+
+const PRIVACY_POLICY_DEFAULT_EN = <<<'ENGLISH'
+Rajabhat Expo 2027 Registration Privacy Notice
+Draft for review and completion before publication
+
+1. Data controller
+The controller is [enter the name of the event-organizing entity], at [enter address]. Contact: [enter email and telephone]. Data Protection Officer (DPO): [enter the DPO/team and contact channel, or state the verified status accurately].
+
+2. Purposes and legal bases
+Data is used to receive and manage registrations, contact registrants about the event, confirm participation type and dates, arrange related services, issue evidence or certificates where relevant, and protect the system. The controller must specify the legal basis for each purpose based on the actual processing: [enter the applicable basis, such as steps requested before a contract, contract, legal obligation, or legitimate interests, as assessed by the controller].
+
+3. Categories of data
+Identity data: title and Thai and English given and family names. Contact data: email and telephone. Participation data: participant type, attendance date, affiliation/organization, province, and group-member details for group registrations. Account data: an identifier from Google or Microsoft and profile claims returned by that provider, if any, or a password stored as a hash for a self-created account. Provider data is used to prefill the form only; registrants can review and edit it.
+
+4. Required data and consequences of not providing it
+Fields marked * are required to create an account and process the registration. Without them, the organizer may be unable to create the account, accept the registration, contact the registrant, or provide related services. Unmarked fields are optional and should not prevent registration unless a specific necessity is clearly explained.
+
+5. Retention
+Data is retained only as needed for the stated purposes and for the period set by the controller, including any period required by law or needed to establish or exercise legal claims. It will then be deleted, destroyed, or de-identified. Complete before publication: [enter the exact retention period or criteria and disposal method].
+
+6. Recipients
+Data may be disclosed as necessary to event staff and service/technology providers acting for the organizer. Complete before publication: [identify recipient categories, purposes, and relevant processors based on actual operations].
+
+7. Google or Microsoft sign-in
+If a registrant selects Google or Microsoft, the website receives only profile claims actually returned and validated by that provider, such as an email or parts of a name, to help prefill the form. Registrants must review and correct the details before submission. The website will not infer unavailable details such as title, Thai name, telephone, participant type, or affiliation. A provider account identifier is retained to prevent duplicate accounts and support authentication.
+
+8. International transfers
+[State whether data is transferred internationally; if so, identify destination countries, recipient categories, and safeguards. State that no transfer occurs only after verification.]
+
+9. Data-subject rights
+You may exercise rights under applicable law, including requesting access or a copy, correction, objection, erasure or restriction, withdrawing consent where processing relies on consent, and lodging a complaint. Rights and exceptions are subject to law. Send requests to [enter the request channel and responsible contact].
+
+Before registration opens, the controller and administrator should replace all bracketed text with verified details and confirm the legal bases, retention, recipients, and rights-request channel.
+ENGLISH;
+
 const SETTINGS_GROUPS = [
     'event' => [
         'label'  => 'ข้อมูลการจัดงาน',
@@ -36,6 +104,13 @@ const SETTINGS_GROUPS = [
             'contact_line'     => ['LINE Official Account', 'url', 500, false, false, ['', ''], 'ลิงก์ เช่น https://lin.ee/...'],
             'contact_website'  => ['เว็บไซต์หน่วยงาน', 'url', 500, false, false, ['', ''], ''],
             'office_hours'     => ['เวลาทำการ', 'text', 200, false, true, ['', ''], 'เช่น จันทร์–ศุกร์ 08.30–16.30 น.'],
+        ],
+    ],
+    'privacy' => [
+        'label'  => 'ความเป็นส่วนตัวและการคุ้มครองข้อมูลส่วนบุคคล',
+        'icon'   => 'lock',
+        'fields' => [
+            'privacy_policy' => ['ประกาศความเป็นส่วนตัวในการลงทะเบียน', 'textarea', 14000, true, true, [PRIVACY_POLICY_DEFAULT_TH, PRIVACY_POLICY_DEFAULT_EN], 'ข้อความนี้จะแสดงก่อนเริ่มลงทะเบียน แก้ไขได้ทั้งภาษาไทยและอังกฤษ โปรดตรวจและแทนที่ข้อความในวงเล็บเหลี่ยมก่อนเปิดรับสมัคร'],
         ],
     ],
     'footer' => [

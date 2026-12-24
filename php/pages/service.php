@@ -3,14 +3,23 @@ declare(strict_types=1);
 
 $isLogin = ($page === 'login');
 $certName = $isLogin ? '' : mb_substr(query_str('name'), 0, 100);
-// No member accounts exist yet (backend not built), so every sign-in attempt is reported as not found.
-$loginTried = $isLogin && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
-$loginEmail = $loginTried ? mb_substr(post_str('email'), 0, 150) : '';
+$loginMessage = '';
+$loginEmail = '';
+$oauthReady = ['google' => false, 'microsoft' => false];
+if ($isLogin) {
+    $loginMessage = is_string($_SESSION['member_auth_message'] ?? null) ? $_SESSION['member_auth_message'] : '';
+    $loginEmail = is_string($_SESSION['member_auth_email'] ?? null) ? $_SESSION['member_auth_email'] : '';
+    unset($_SESSION['member_auth_message'], $_SESSION['member_auth_email']);
+    $oauthReady = [
+        'google' => registration_oauth_ready('google'),
+        'microsoft' => registration_oauth_ready('microsoft'),
+    ];
+}
 
 echo render_page_start(
     $isLogin ? 'login' : 'certificates',
     $isLogin
-        ? t('เข้าสู่ระบบสมาชิกด้วยอีเมลและเบอร์โทรศัพท์ที่ลงทะเบียนไว้', 'Sign in with the email and phone number you registered with.')
+        ? t('เข้าสู่ระบบด้วยวิธีเดียวกับที่ใช้ลงทะเบียนบัญชีไว้', 'Sign in using the same method you used to register your account.')
         : t('ค้นหาใบประกาศนียบัตรด้วยชื่อหรือนามสกุลบางส่วน', 'Find your certificate by entering part of your first or last name.')
 );
 ?>
@@ -18,8 +27,8 @@ echo render_page_start(
 $steps = $isLogin
     ? [
         ["people", t("ลงทะเบียนเข้าร่วมงาน", "Register for the event"), t("สมัครผ่านหน้าลงทะเบียน เลือกประเภทที่ต้องการเข้าร่วม", "Sign up on the registration page and choose your participation type.")],
-        ["search", t("เข้าสู่ระบบ", "Sign in"), t("ใช้อีเมลและเบอร์โทรศัพท์ที่กรอกไว้ตอนลงทะเบียน", "Use the email and phone number you registered with.")],
-        ["file", t("จัดการข้อมูลของคุณ", "Manage your details"), t("ตรวจสอบสถานะ แก้ไขข้อมูล และติดตามกิจกรรมที่ลงทะเบียนไว้", "Check your status, update details and follow your registered sessions.")],
+        ["search", t("เข้าสู่ระบบ", "Sign in"), t("เลือก Google/Microsoft ที่ใช้ลงทะเบียน หรือกรอกอีเมลและรหัสผ่านของบัญชีที่สร้างเอง", "Use the Google/Microsoft account you registered with, or the email and password for a self-created account.")],
+        ["file", t("ตรวจสอบข้อมูล", "Review your details"), t("ดูข้อมูลการลงทะเบียนที่บันทึกไว้ หากต้องการแก้ไขโปรดติดต่อฝ่ายลงทะเบียน", "Review your saved registration details. Contact the registration desk to request a correction.")],
       ]
     : [
         ["search", t("พิมพ์ชื่อหรือนามสกุล", "Type a first or last name"), t("ใช้ชื่อตามที่ลงทะเบียนไว้ พิมพ์เพียงบางส่วนก็ค้นหาได้", "Use the name you registered with; part of it is enough.")],
@@ -37,47 +46,63 @@ $steps = $isLogin
   </h2>
 
   <?php if ($isLogin): ?>
-    <p class="highlight-desc service-card-desc">
-      <?= e(t('ใช้อีเมลและเบอร์โทรศัพท์ที่ใช้ตอนลงทะเบียน', 'Use the email and phone number you registered with.')) ?>
-    </p>
-    <form action="<?= e(page_url('login')) ?>" method="post" class="service-login-form" data-login-form>
-      <label class="service-field">
-        <span class="service-field-label"><?= e(t('อีเมล (ชื่อผู้ใช้)', 'Email (username)')) ?> <span class="service-req">*</span></span>
-        <input type="email" name="email" required value="<?= e($loginEmail) ?>" autocomplete="email" placeholder="<?= e(t('อีเมลที่ใช้ลงทะเบียน', 'Registered email')) ?>" class="<?= FIELD_CLASS ?>">
-      </label>
-      <label class="service-field">
-        <span class="service-field-label"><?= e(t('เบอร์โทรศัพท์ (รหัสผ่าน)', 'Phone number (password)')) ?> <span class="service-req">*</span></span>
-        <input type="password" name="phone" required inputmode="tel" autocomplete="current-password" placeholder="<?= e(t('เบอร์โทรศัพท์ที่ใช้ลงทะเบียน', 'Registered phone number')) ?>" class="<?= FIELD_CLASS ?>">
-      </label>
-      <div data-login-result aria-live="assertive">
-      <?php if ($loginTried): ?>
-        <div class="cert-result" role="alert">
-          <span class="cert-result-icon"><?= render_icon('close', 16) ?></span>
-          <div>
-            <p class="cert-result-title"><?= e(t('เข้าสู่ระบบไม่สำเร็จ', 'Sign-in failed')) ?></p>
-            <p class="cert-result-desc"><?= e(t('ไม่พบบัญชีที่ตรงกับอีเมลและเบอร์โทรศัพท์นี้ กรุณาตรวจสอบข้อมูลอีกครั้ง หรือลงทะเบียนก่อนเข้าสู่ระบบ', 'No account matches this email and phone number. Please check your details, or register first.')) ?></p>
-          </div>
+      <p class="highlight-desc service-card-desc"><?= e(t('เลือก Google หรือ Microsoft ที่ใช้ลงทะเบียน หรือเข้าสู่ระบบด้วยอีเมลและรหัสผ่านหากเลือกสร้างบัญชีเอง', 'Choose the Google or Microsoft account used at registration, or use email and password if you created an account yourself.')) ?></p>
+      <form action="<?= e(page_url('login')) ?>" method="post" class="service-login-form" data-login-form>
+        <?= csrf_field() ?>
+        <label class="service-field">
+          <span class="service-field-label"><?= e(t('อีเมล', 'Email')) ?> <span class="service-req">*</span></span>
+          <input type="email" name="email" required maxlength="190" value="<?= e($loginEmail) ?>" autocomplete="username" placeholder="<?= e(t('อีเมลที่ใช้ลงทะเบียน', 'Registered email')) ?>" class="<?= FIELD_CLASS ?>">
+        </label>
+        <label class="service-field">
+          <span class="service-field-label"><?= e(t('รหัสผ่าน', 'Password')) ?> <span class="service-req">*</span></span>
+          <input type="password" name="password" required maxlength="72" autocomplete="current-password" placeholder="<?= e(t('รหัสผ่านที่ตั้งไว้ตอนสมัคร', 'Password set at registration')) ?>" class="<?= FIELD_CLASS ?>">
+        </label>
+        <div data-login-result aria-live="assertive">
+          <?php if ($loginMessage === 'invalid'): ?>
+            <div class="cert-result" role="alert"><span class="cert-result-icon"><?= render_icon('close', 16) ?></span><div><p class="cert-result-title"><?= e(t('เข้าสู่ระบบไม่สำเร็จ', 'Sign-in failed')) ?></p><p class="cert-result-desc"><?= e(t('อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือบัญชีถูกจำกัดการลองชั่วคราว โปรดตรวจสอบข้อมูลแล้วลองอีกครั้ง', 'The email or password is incorrect, or sign-in is temporarily rate-limited. Check your details and try again.')) ?></p></div></div>
+          <?php elseif ($loginMessage === 'unavailable'): ?>
+            <div class="cert-result" role="alert"><span class="cert-result-icon"><?= render_icon('close', 16) ?></span><div><p class="cert-result-title"><?= e(t('ระบบเข้าสู่ระบบยังไม่พร้อม', 'Sign-in is temporarily unavailable')) ?></p><p class="cert-result-desc"><?= e(t('กรุณาลองใหม่ภายหลัง หรือติดต่อผู้ดูแลระบบ', 'Please try again later or contact the site administrator.')) ?></p></div></div>
+          <?php elseif ($loginMessage === 'profile_requires_login'): ?>
+            <div class="cert-result" role="status"><span class="cert-result-icon"><?= render_icon('people', 16) ?></span><div><p class="cert-result-title"><?= e(t('กรุณาเข้าสู่ระบบก่อน', 'Please sign in first')) ?></p><p class="cert-result-desc"><?= e(t('หน้าโปรไฟล์สำหรับสมาชิกที่เข้าสู่ระบบแล้วเท่านั้น', 'Your profile is available after you sign in.')) ?></p></div></div>
+          <?php elseif ($loginMessage === 'session_expired'): ?>
+            <div class="cert-result" role="status"><span class="cert-result-icon"><?= render_icon('close', 16) ?></span><div><p class="cert-result-title"><?= e(t('หมดเวลาเข้าสู่ระบบ', 'Session expired')) ?></p><p class="cert-result-desc"><?= e(t('ระบบออกจากระบบให้อัตโนมัติเนื่องจากไม่มีการใช้งานครบ 10 นาที โปรดเข้าสู่ระบบอีกครั้ง', 'You were signed out after 10 minutes of inactivity. Please sign in again.')) ?></p></div></div>
+          <?php elseif ($loginMessage === 'signed_out'): ?>
+            <div class="cert-result cert-result-in" role="status"><span class="cert-result-icon"><?= render_icon('people', 16) ?></span><div><p class="cert-result-title"><?= e(t('ออกจากระบบแล้ว', 'You are signed out.')) ?></p></div></div>
+          <?php elseif ($loginMessage === 'oauth_cancelled'): ?>
+            <div class="cert-result" role="status"><span class="cert-result-icon"><?= render_icon('close', 16) ?></span><div><p class="cert-result-title"><?= e(t('ยกเลิกการเข้าสู่ระบบ', 'Sign-in cancelled')) ?></p><p class="cert-result-desc"><?= e(t('คุณสามารถลองอีกครั้งหรือเลือกช่องทางอื่นได้', 'You can try again or choose another sign-in method.')) ?></p></div></div>
+          <?php elseif ($loginMessage === 'oauth_account_missing'): ?>
+            <div class="cert-result" role="alert"><span class="cert-result-icon"><?= render_icon('close', 16) ?></span><div><p class="cert-result-title"><?= e(t('ยังไม่พบบัญชีที่ลงทะเบียน', 'No registered account found')) ?></p><p class="cert-result-desc"><?= e(t('โปรดลงทะเบียนด้วย Google หรือ Microsoft ผู้ให้บริการเดียวกันก่อน ระบบจะไม่สร้างหรือผูกบัญชีโดยอัตโนมัติจากอีเมล', 'Register with this same Google or Microsoft provider first. Accounts are not created or linked automatically by email.')) ?></p></div></div>
+          <?php elseif ($loginMessage === 'oauth_invalid'): ?>
+            <div class="cert-result" role="alert"><span class="cert-result-icon"><?= render_icon('close', 16) ?></span><div><p class="cert-result-title"><?= e(t('ตรวจสอบการเข้าสู่ระบบไม่ผ่าน', 'Sign-in verification failed')) ?></p><p class="cert-result-desc"><?= e(t('คำขอหมดอายุหรือไม่ตรงกัน กรุณาเริ่มเข้าสู่ระบบใหม่', 'The sign-in request expired or did not match. Please start again.')) ?></p></div></div>
+          <?php elseif ($loginMessage === 'oauth_unavailable'): ?>
+            <div class="cert-result" role="alert"><span class="cert-result-icon"><?= render_icon('close', 16) ?></span><div><p class="cert-result-title"><?= e(t('เชื่อมต่อผู้ให้บริการไม่สำเร็จ', 'Provider sign-in unavailable')) ?></p><p class="cert-result-desc"><?= e(t('โปรดลองอีกครั้งภายหลัง หรือติดต่อผู้ดูแลระบบเพื่อตรวจการตั้งค่า OAuth', 'Please try again later or ask the site administrator to check the OAuth configuration.')) ?></p></div></div>
+          <?php endif; ?>
         </div>
-      <?php endif; ?>
+        <div class="service-card-actions">
+          <button type="submit" class="service-login-submit"><span><?= e(t('เข้าสู่ระบบ', 'Sign in')) ?></span><span class="service-login-submit-icon"><?= render_icon('arrow', 16) ?></span></button>
+          <p class="service-login-alt-row"><?= e(t('ยังไม่มีบัญชี?', "Don't have an account?")) ?> <a href="<?= e(page_url('register')) ?>" class="service-login-alt"><?= e(t('ลงทะเบียนที่นี่', 'Register here')) ?></a></p>
+        </div>
+      </form>
+      <div class="service-oauth-section">
+        <div class="service-oauth-divider"><span><?= e(t('หรือเข้าสู่ระบบด้วย', 'Or sign in with')) ?></span></div>
+        <div class="service-oauth-buttons">
+          <?php foreach (['google' => 'Google', 'microsoft' => 'Microsoft'] as $provider => $providerName): ?>
+            <form action="<?= e(page_url('login')) ?>" method="post" class="service-oauth-form">
+              <?= csrf_field() ?>
+              <input type="hidden" name="member_action" value="oauth">
+              <input type="hidden" name="provider" value="<?= e($provider) ?>">
+              <button type="submit" class="service-oauth-button" <?= $oauthReady[$provider] ? '' : 'disabled aria-describedby="service-oauth-note"' ?>>
+                <span class="service-oauth-mark" aria-hidden="true"><?= e($provider === 'google' ? 'G' : 'M') ?></span>
+                <span><?= e(t('เข้าสู่ระบบด้วย ', 'Continue with ') . $providerName) ?></span>
+              </button>
+            </form>
+          <?php endforeach; ?>
+        </div>
+        <?php if (!$oauthReady['google'] || !$oauthReady['microsoft']): ?>
+          <p id="service-oauth-note" class="service-oauth-note" role="note"><?= e(t('ปุ่มที่ยังไม่พร้อมจะเปิดใช้งานหลังผู้ดูแลตั้งค่า Client ID, Secret และ Callback URL ในไฟล์ภายในเครื่อง', 'Unavailable provider buttons will activate after the administrator sets the client ID, secret, and callback URL in the local config file.')) ?></p>
+        <?php endif; ?>
       </div>
-      <div class="service-card-actions">
-        <button type="submit" class="service-login-submit">
-          <span><?= e(t('เข้าสู่ระบบ', 'Sign in')) ?></span>
-          <span class="service-login-submit-icon"><?= render_icon('arrow', 16) ?></span>
-        </button>
-        <p class="service-login-alt-row">
-          <?= e(t('ยังไม่มีบัญชี?', "Don't have an account?")) ?>
-          <a href="<?= e(page_url('register')) ?>" class="service-login-alt"><?= e(t('ลงทะเบียนที่นี่', 'Register here')) ?></a>
-        </p>
-      </div>
-    </form>
-    <div class="cert-status-note" role="note">
-      <span class="cert-status-icon" aria-hidden="true"><?= render_icon('people', 16) ?></span>
-      <p>
-        <strong><?= e(t('ใช้ข้อมูลเดียวกับตอนลงทะเบียน', 'Use your registration details')) ?></strong>
-        <span><?= e(t('อีเมลและเบอร์โทรศัพท์ที่กรอกไว้ในแบบฟอร์มลงทะเบียน', 'The email and phone number from your registration form.')) ?></span>
-      </p>
-    </div>
+      <div class="cert-status-note" role="note"><span class="cert-status-icon" aria-hidden="true"><?= render_icon('people', 16) ?></span><p><strong><?= e(t('สำหรับบัญชี Google/Microsoft', 'For Google/Microsoft accounts')) ?></strong><span><?= e(t('ต้องเข้าสู่ระบบด้วย provider เดียวกับที่ใช้ลงทะเบียน ระบบจะไม่สร้างหรือเชื่อมบัญชีจากอีเมลให้อัตโนมัติ', 'Sign in with the same provider used at registration. Accounts are not created or linked automatically by email.')) ?></span></p></div>
   <?php else: ?>
     <form action="index.php" method="get" class="service-cert-form" data-cert-search>
       <input type="hidden" name="page" value="certificates">
@@ -127,7 +152,7 @@ $steps = $isLogin
   </ol>
   <div class="service-aside-help">
     <?= render_icon("star", 18) ?>
-    <p><?= e($isLogin ? t("หากจำอีเมลหรือเบอร์โทรศัพท์ที่ใช้ลงทะเบียนไม่ได้ โปรดติดต่อฝ่ายลงทะเบียนของงานเพื่อตรวจสอบข้อมูล", "Can't remember the email or phone you registered with? Contact the registration desk.") : t("หากค้นหาไม่พบ ลองพิมพ์เฉพาะชื่อหรือเฉพาะนามสกุล หรือติดต่อฝ่ายลงทะเบียนของงาน", "If nothing is found, try only the first or last name, or contact the registration desk.")) ?></p>
+    <p><?= e($isLogin ? t("หากจำอีเมลหรือรหัสผ่านที่ตั้งไว้ไม่ได้ โปรดติดต่อฝ่ายลงทะเบียนของงาน", "Can't remember your email or password? Contact the registration desk.") : t("หากค้นหาไม่พบ ลองพิมพ์เฉพาะชื่อหรือเฉพาะนามสกุล หรือติดต่อฝ่ายลงทะเบียนของงาน", "If nothing is found, try only the first or last name, or contact the registration desk.")) ?></p>
   </div>
 </aside>
 </div>

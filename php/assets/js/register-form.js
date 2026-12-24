@@ -31,16 +31,27 @@
   }
 
   function checkField(field, d) {
-    var v = (field.value || '').trim();
+    var v = field.type === 'password' ? (field.value || '') : (field.value || '').trim();
     if (field.required && v === '') {
       return (field.tagName === 'SELECT' ? d.msgSelect : d.msgRequired).replace('{field}', labelOf(field));
     }
     if (v !== '' && field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return d.msgEmail;
     if (v !== '' && field.type === 'tel') {
       var digits = v.replace(/\D/g, '');
-      if (digits.length < 9 || digits.length > 10 || !/^[0-9\- ]+$/.test(v)) return d.msgPhone;
+      if (digits.length < 9 || digits.length > 12 || !/^[0-9+() .-]+$/.test(v)) return d.msgPhone;
+    }
+    if (field.type === 'password' && v !== '') {
+      if (field.name === 'password' && (v.length < 12 || new TextEncoder().encode(v).length > 72)) return d.msgPassword;
+      if (field.name === 'password_confirm') {
+        var password = formPassword(field.form);
+        if (password && v !== password.value) return d.msgPasswordMatch;
+      }
     }
     return '';
+  }
+
+  function formPassword(form) {
+    return form ? form.querySelector('input[name="password"]') : null;
   }
 
   function showSummary(form, d, count) {
@@ -59,7 +70,7 @@
     var rows = [];
     form.querySelectorAll('.service-field').forEach(function (wrap) {
       var f = wrap.querySelector('input, select, textarea');
-      if (!f || f.type === 'hidden') return;
+      if (!f || f.type === 'hidden' || f.type === 'password') return;
       var v = (f.value || '').trim();
       if (v !== '') rows.push([labelOf(f), v]);
     });

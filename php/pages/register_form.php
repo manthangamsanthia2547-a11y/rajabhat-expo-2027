@@ -1,38 +1,35 @@
 <?php
 declare(strict_types=1);
 
-// Registration form page (opened from the registration type cards).
+$flow = registration_flow();
+$cardIndex = (int) ($flow['card_index'] ?? -1);
+$participantCode = (string) ($flow['participant_type'] ?? '');
+$isGroup = $participantCode === 'group';
+$method = (string) ($flow['method'] ?? 'create');
+$participantCategories = registration_participant_categories();
+$days = registration_day_options();
+$registrationIdentity = is_array($_SESSION['registration_identity'] ?? null) ? $_SESSION['registration_identity'] : [];
+$registrationOld = is_array($_SESSION['registration_form_old'] ?? null) ? $_SESSION['registration_form_old'] : [];
+$registrationErrors = is_array($_SESSION['registration_form_errors'] ?? null) ? $_SESSION['registration_form_errors'] : [];
+unset($_SESSION['registration_form_old'], $_SESSION['registration_form_errors']);
+$registrationValue = static fn (string $key, string $default = ''): string => registration_form_value($key, $registrationOld, $registrationIdentity, $default);
+$registrationNotice = $_SESSION['registration_notice'] ?? null;
+unset($_SESSION['registration_notice']);
+$registrationNoticeText = is_array($registrationNotice) && is_string($registrationNotice[1] ?? null) ? $registrationNotice[1] : '';
+$policyText = registration_policy_text();
 
-$titles = [
-    t('นาย', 'Mr.'), t('นาง', 'Mrs.'), t('นางสาว', 'Ms.'), t('ดร.', 'Dr.'),
-    t('ผศ.', 'Asst. Prof.'), t('รศ.', 'Assoc. Prof.'), t('ศ.', 'Prof.'), t('อื่น ๆ', 'Other'),
-];
-$types = [
-    t('ผู้เข้าร่วม (รายบุคคล)', 'Participant (individual)'),
-    t('ผู้เข้าร่วม (แบบกลุ่ม)', 'Participant (group)'),
-    t('ผู้นำเสนอผลงาน / ผู้ประกวด', 'Presenter / competitor'),
-    t('ผู้จัดบูธ / นิทรรศการ', 'Booth / exhibitor'),
-];
-// card index (การประกวด, รายบุคคล, แบบกลุ่ม, ผู้จัดบูธ) -> option in $types
-$cardToType = [0 => 2, 1 => 0, 2 => 1, 3 => 3];
-$cardIndex = query_int('type', -1);
-$preType = $types[$cardToType[$cardIndex] ?? -1] ?? '';
-$isGroup = ($cardIndex === 2); // ผู้เข้าร่วม (แบบกลุ่ม)
-
-$days = [
-    t('13 กุมภาพันธ์ 2570', '13 February 2027'),
-    t('14 กุมภาพันธ์ 2570', '14 February 2027'),
-    t('15 กุมภาพันธ์ 2570', '15 February 2027'),
-    t('16 กุมภาพันธ์ 2570', '16 February 2027'),
-    t('ตลอดทั้ง 4 วัน', 'All 4 days'),
-];
-
-// messages for assets/js/register-form.js (validation + confirm dialog)
+$methodName = match ($method) {
+    'google' => 'Google',
+    'microsoft' => 'Microsoft',
+    default => t('สร้างบัญชีเอง', 'Create an account'),
+};
 $regFormAttrs = ' data-reg-validate'
     . ' data-msg-required="' . e(t('กรุณากรอก{field}', 'Please enter {field}')) . '"'
     . ' data-msg-select="' . e(t('กรุณาเลือก{field}', 'Please choose {field}')) . '"'
     . ' data-msg-email="' . e(t('รูปแบบอีเมลไม่ถูกต้อง เช่น name@example.com', 'Invalid email, e.g. name@example.com')) . '"'
-    . ' data-msg-phone="' . e(t('เบอร์โทรศัพท์ไม่ถูกต้อง กรอกตัวเลข 9–10 หลัก', 'Invalid phone number — use 9–10 digits')) . '"'
+    . ' data-msg-phone="' . e(t('เบอร์โทรศัพท์ไม่ถูกต้อง กรอกตัวเลข 9–12 หลัก', 'Invalid phone number — use 9–12 digits')) . '"'
+    . ' data-msg-password="' . e(t('รหัสผ่านต้องมีอย่างน้อย 12 ตัวอักษร', 'Password must contain at least 12 characters')) . '"'
+    . ' data-msg-password-match="' . e(t('รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน', 'Passwords do not match')) . '"'
     . ' data-msg-members="' . e(t('กรุณาเพิ่มรายชื่อสมาชิกอย่างน้อย 1 คน', 'Please add at least one member')) . '"'
     . ' data-msg-summary="' . e(t('กรอกข้อมูลยังไม่ครบหรือไม่ถูกต้อง {n} ช่อง กรุณาตรวจสอบช่องที่มีกรอบสีแดง', '{n} field(s) are missing or invalid — please check the fields marked in red')) . '"'
     . ' data-confirm-title="' . e(t('ตรวจสอบข้อมูลก่อนยืนยัน', 'Check your details')) . '"'
@@ -40,6 +37,21 @@ $regFormAttrs = ' data-reg-validate'
     . ' data-confirm-edit="' . e(t('แก้ไขข้อมูล', 'Edit')) . '"'
     . ' data-confirm-ok="' . e(t('ถูกต้อง ยืนยันการลงทะเบียน', 'Yes, confirm registration')) . '"'
     . ' data-members-label="' . e(t('รายชื่อสมาชิก', 'Members')) . '"';
+
+$registrationAccountFields = static function () use ($method): string {
+    if ($method !== 'create') {
+        return '<div class="reg-form-sub reg-span-2" role="note">'
+            . e(t('ยืนยันตัวตนผ่าน ', 'Authenticated with ') . ($method === 'google' ? 'Google' : 'Microsoft'))
+            . ' · ' . e(t('ข้อมูลจากผู้ให้บริการเป็นเพียงข้อมูลช่วยกรอก กรุณาตรวจสอบทุกช่อง', 'Provider details are suggestions; please review every field.'))
+            . '</div>';
+    }
+    return '<h3 class="reg-form-section reg-span-2">' . render_icon('lock', 18) . ' ' . e(t('ตั้งค่าบัญชี', 'Set up your account')) . '</h3>'
+        . '<label class="service-field"><span class="service-field-label">' . e(t('รหัสผ่าน', 'Password')) . ' <span class="service-req">*</span></span>'
+        . '<input type="password" name="password" required minlength="12" maxlength="72" autocomplete="new-password" class="' . FIELD_CLASS . ' reg-input"></label>'
+        . '<label class="service-field"><span class="service-field-label">' . e(t('ยืนยันรหัสผ่าน', 'Confirm password')) . ' <span class="service-req">*</span></span>'
+        . '<input type="password" name="password_confirm" required minlength="12" maxlength="72" autocomplete="new-password" class="' . FIELD_CLASS . ' reg-input"></label>'
+        . '<p class="reg-form-sub reg-span-2">' . e(t('ตั้งรหัสผ่านอย่างน้อย 12 ตัวอักษร ระบบจัดเก็บเฉพาะค่าแฮชของรหัสผ่าน', 'Use at least 12 characters. Only a password hash is stored.')) . '</p>';
+};
 ?>
 <section class="page-header-banner page-header-register bg-royal-band thai-lattice-royal relative overflow-hidden text-white">
   <?= render_kanok_corners('gold', true) ?>
@@ -49,84 +61,101 @@ $regFormAttrs = ' data-reg-validate'
       <span class="text-gold-soft"><?= render_icon('right', 13) ?></span>
       <a href="<?= e(page_url('register')) ?>" class="footer-link inline-flex min-h-11 items-center"><?= e(t('ลงทะเบียน', 'Register')) ?></a>
       <span class="text-gold-soft"><?= render_icon('right', 13) ?></span>
+      <a href="<?= e(page_url('register-start', ['type' => (string) $cardIndex])) ?>" class="footer-link inline-flex min-h-11 items-center"><?= e(t('เลือกวิธี', 'Method')) ?></a>
+      <span class="text-gold-soft"><?= render_icon('right', 13) ?></span>
       <span class="font-medium text-white"><?= e(t('แบบฟอร์มลงทะเบียน', 'Registration form')) ?></span>
     </nav>
     <p class="text-gold-soft mb-2 flex items-center gap-2 text-sm font-bold tracking-widest uppercase"><?= render_diamond(15) ?>REGISTRATION</p>
-    <h1 class="leading-tight font-extrabold text-white"><?= e($isGroup ? t('ลงทะเบียนแบบกลุ่ม', 'Group registration') : t('ลงทะเบียนเป็นผู้เข้าร่วม', 'Register as a participant')) ?></h1>
-    <p class="text-pearl-soft mt-3 max-w-xl text-base leading-relaxed"><?= e($isGroup ? t('กรอกข้อมูลผู้ดูแลกลุ่ม แล้วเพิ่มรายชื่อสมาชิกที่จะเข้าร่วมงาน', 'Enter the group leader details, then add each member.') : t('กรอกข้อมูลเพื่อเข้าร่วมงาน Rajabhat Expo 2027', 'Fill in your details to join Rajabhat Expo 2027.')) ?></p>
+    <h1 class="leading-tight font-extrabold text-white"><?= e($isGroup ? t('ลงทะเบียนแบบกลุ่ม', 'Group registration') : t('ลงทะเบียนผู้เข้าร่วม', 'Participant registration')) ?></h1>
+    <p class="text-pearl-soft mt-3 max-w-2xl text-base leading-relaxed"><?= e(t('ประเภท:', 'Type:')) ?> <?= e(registration_type_label($participantCode)) ?> · <?= e(t('วิธี:', 'Method:')) ?> <?= e($methodName) ?></p>
   </div>
 </section>
 <div class="inner-page-surface">
   <?= render_silk_wave_bg() ?>
   <?= render_kanok_diagonal('gold') ?>
   <div class="<?= WRAP_CLASS ?> relative z-10 py-10 lg:py-13">
-<?php if ($isGroup): ?>
-<?php require __DIR__ . '/register_group_form.php'; ?>
-<?php else: ?>
-<section id="register-form" class="reg-form-card">
-  <header class="reg-form-head">
-    <span class="reg-form-head-icon"><?= render_icon('file', 22) ?></span>
-    <div>
-      <h2 class="reg-form-title"><?= e(t('แบบฟอร์มผู้เข้าร่วมงาน', 'Participant registration form')) ?></h2>
-      <p class="reg-form-sub"><?= e(t('ช่องที่มี', 'Fields marked')) ?> <span class="service-req">*</span> <?= e(t('เป็นข้อมูลที่จำเป็นต้องกรอก', 'are required')) ?></p>
-    </div>
-  </header>
+    <?php if ($registrationNoticeText !== ''): ?><div class="reg-form-alert" role="alert"><?= e($registrationNoticeText) ?></div><?php endif; ?>
+    <?php if ($registrationErrors !== []): ?>
+      <div class="reg-form-alert" role="alert"><strong><?= e(t('กรุณาตรวจสอบข้อมูล', 'Please review your details')) ?></strong><ul class="list-disc pl-5 mt-2"><?php foreach ($registrationErrors as $error): ?><li><?= e((string) $error) ?></li><?php endforeach; ?></ul></div>
+    <?php endif; ?>
+    <?php if ($isGroup): ?>
+      <?php require __DIR__ . '/register_group_form.php'; ?>
+    <?php else: ?>
+      <section id="register-form" class="reg-form-card">
+        <header class="reg-form-head">
+          <span class="reg-form-head-icon"><?= render_icon('file', 22) ?></span>
+          <div>
+            <h2 class="reg-form-title"><?= e(t('ข้อมูลผู้เข้าร่วมงาน', 'Participant details')) ?></h2>
+            <p class="reg-form-sub"><?= e(t('ช่องที่มี', 'Fields marked')) ?> <span class="service-req">*</span> <?= e(t('เป็นข้อมูลที่จำเป็นต้องกรอก', 'are required')) ?></p>
+          </div>
+        </header>
+        <form action="<?= e(page_url('register-success')) ?>" method="post" class="reg-form"<?= $regFormAttrs ?>>
+          <?= csrf_field() ?>
+          <input type="hidden" name="mode" value="individual">
+          <input type="hidden" name="policy_hash" value="<?= e((string) ($flow['policy_hash'] ?? '')) ?>">
 
-  <form action="<?= e(page_url('register-success')) ?>" method="post" class="reg-form"<?= $regFormAttrs ?>>
-    <label class="service-field">
-      <span class="service-field-label"><?= e(t('คำนำหน้า', 'Title')) ?></span>
-      <select name="title" class="<?= FIELD_CLASS ?> reg-input">
-        <option value=""><?= e(t('เลือก...', 'Select...')) ?></option>
-        <?php foreach ($titles as $o): ?><option><?= e($o) ?></option><?php endforeach; ?>
-      </select>
-    </label>
-    <label class="service-field">
-      <span class="service-field-label"><?= e(t('ชื่อ–นามสกุล', 'Full name')) ?> <span class="service-req">*</span></span>
-      <input type="text" name="fullname" required autocomplete="name" placeholder="<?= e(t('เช่น สมชาย ใจดี', 'e.g. Somchai Jaidee')) ?>" class="<?= FIELD_CLASS ?> reg-input">
-    </label>
-    <label class="service-field">
-      <span class="service-field-label"><?= e(t('อีเมล', 'Email')) ?> <span class="service-req">*</span></span>
-      <input type="email" name="email" required autocomplete="email" placeholder="name@example.com" class="<?= FIELD_CLASS ?> reg-input">
-    </label>
-    <label class="service-field">
-      <span class="service-field-label"><?= e(t('เบอร์โทรศัพท์', 'Phone number')) ?> <span class="service-req">*</span></span>
-      <input type="tel" name="phone" required autocomplete="tel" inputmode="tel" pattern="[0-9\- ]{9,15}" placeholder="08x-xxx-xxxx" class="<?= FIELD_CLASS ?> reg-input">
-    </label>
-    <label class="service-field">
-      <span class="service-field-label"><?= e(t('ประเภทผู้เข้าร่วม', 'Participant type')) ?> <span class="service-req">*</span></span>
-      <select name="type" required class="<?= FIELD_CLASS ?> reg-input">
-        <option value=""><?= e(t('เลือกประเภท...', 'Select a type...')) ?></option>
-        <?php foreach ($types as $o): ?><option<?= $o === $preType ? ' selected' : '' ?>><?= e($o) ?></option><?php endforeach; ?>
-      </select>
-    </label>
-    <label class="service-field">
-      <span class="service-field-label"><?= e(t('วันที่เข้าร่วม', 'Attendance date')) ?> <span class="service-req">*</span></span>
-      <select name="day" required class="<?= FIELD_CLASS ?> reg-input">
-        <option value=""><?= e(t('เลือกวัน...', 'Select a day...')) ?></option>
-        <?php foreach ($days as $o): ?><option><?= e($o) ?></option><?php endforeach; ?>
-      </select>
-    </label>
-    <label class="service-field">
-      <span class="service-field-label"><?= e(t('หน่วยงาน/สังกัด', 'Organisation')) ?></span>
-      <input type="text" name="org" autocomplete="organization" placeholder="<?= e(t('เช่น มหาวิทยาลัยราชภัฏนครราชสีมา', 'e.g. Nakhon Ratchasima Rajabhat University')) ?>" class="<?= FIELD_CLASS ?> reg-input">
-    </label>
-    <label class="service-field">
-      <span class="service-field-label"><?= e(t('จังหวัด', 'Province')) ?></span>
-      <input type="text" name="province" autocomplete="address-level1" placeholder="<?= e(t('เช่น นครราชสีมา', 'e.g. Nakhon Ratchasima')) ?>" class="<?= FIELD_CLASS ?> reg-input">
-    </label>
-
-    <div class="reg-form-actions">
-      <button type="submit" class="service-login-submit reg-submit">
-        <span><?= e(t('ยืนยันการลงทะเบียน', 'Confirm registration')) ?></span>
-        <span class="service-login-submit-icon"><?= render_icon('arrow', 16) ?></span>
-      </button>
-      <button type="reset" class="reg-reset"><?= e(t('ล้างข้อมูล', 'Clear')) ?></button>
-      <p class="reg-form-alt"><?= e(t('ลงทะเบียนไว้แล้ว?', 'Already registered?')) ?> <a href="<?= e(page_url('login')) ?>" class="service-login-alt"><?= e(t('เข้าสู่ระบบ', 'Sign in')) ?></a></p>
-    </div>
-  </form>
-</section>
-<?php endif; ?>
-
+          <label class="service-field">
+            <span class="service-field-label"><?= e(t('คำนำหน้า', 'Title')) ?> <span class="service-req">*</span></span>
+            <input type="text" name="title" required maxlength="30" value="<?= e($registrationValue('title')) ?>" placeholder="<?= e(t('เช่น นาย, นาง, ดร., ผศ.', 'e.g. Mr., Ms., Dr., Prof.')) ?>" class="<?= FIELD_CLASS ?> reg-input">
+          </label>
+          <label class="service-field">
+            <span class="service-field-label"><?= e(t('ชื่อภาษาไทย', 'Given name (Thai)')) ?> <span class="service-req">*</span></span>
+            <input type="text" name="first_name_th" required maxlength="100" autocomplete="given-name" value="<?= e($registrationValue('first_name_th')) ?>" class="<?= FIELD_CLASS ?> reg-input">
+          </label>
+          <label class="service-field">
+            <span class="service-field-label"><?= e(t('นามสกุลภาษาไทย', 'Family name (Thai)')) ?> <span class="service-req">*</span></span>
+            <input type="text" name="last_name_th" required maxlength="100" autocomplete="family-name" value="<?= e($registrationValue('last_name_th')) ?>" class="<?= FIELD_CLASS ?> reg-input">
+          </label>
+          <label class="service-field">
+            <span class="service-field-label"><?= e(t('ชื่อภาษาอังกฤษ', 'Given name (English)')) ?> <span class="service-req">*</span></span>
+            <input type="text" name="first_name_en" required maxlength="100" autocomplete="given-name" value="<?= e($registrationValue('first_name_en')) ?>" class="<?= FIELD_CLASS ?> reg-input">
+          </label>
+          <label class="service-field">
+            <span class="service-field-label"><?= e(t('นามสกุลภาษาอังกฤษ', 'Family name (English)')) ?> <span class="service-req">*</span></span>
+            <input type="text" name="last_name_en" required maxlength="100" autocomplete="family-name" value="<?= e($registrationValue('last_name_en')) ?>" class="<?= FIELD_CLASS ?> reg-input">
+          </label>
+          <label class="service-field">
+            <span class="service-field-label"><?= e(t('อีเมล', 'Email')) ?> <span class="service-req">*</span></span>
+            <input type="email" name="email" required maxlength="190" autocomplete="email" value="<?= e($registrationValue('email')) ?>" placeholder="name@example.com" class="<?= FIELD_CLASS ?> reg-input">
+          </label>
+          <label class="service-field">
+            <span class="service-field-label"><?= e(t('เบอร์โทรศัพท์', 'Phone number')) ?> <span class="service-req">*</span></span>
+            <input type="tel" name="phone" required maxlength="30" autocomplete="tel" inputmode="tel" pattern="[0-9+() .-]{8,30}" value="<?= e($registrationValue('phone')) ?>" placeholder="08x-xxx-xxxx" class="<?= FIELD_CLASS ?> reg-input">
+          </label>
+          <label class="service-field">
+            <span class="service-field-label"><?= e(t('ประเภทผู้เข้าร่วม', 'Participant type')) ?> <span class="service-req">*</span></span>
+            <select name="participant_category" required class="<?= FIELD_CLASS ?> reg-input">
+              <option value=""><?= e(t('เลือกประเภท...', 'Select a type...')) ?></option>
+              <?php foreach ($participantCategories as $code => $label): ?><option value="<?= e($code) ?>"<?= $registrationValue('participant_category') === $code ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
+            </select>
+          </label>
+          <label class="service-field">
+            <span class="service-field-label"><?= e(t('วันที่เข้าร่วม', 'Attendance date')) ?> <span class="service-req">*</span></span>
+            <select name="day" required class="<?= FIELD_CLASS ?> reg-input">
+              <option value=""><?= e(t('เลือกวัน...', 'Select a day...')) ?></option>
+              <?php foreach ($days as $code => $label): ?><option value="<?= e($code) ?>"<?= $registrationValue('day') === $code ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
+            </select>
+          </label>
+          <label class="service-field">
+            <span class="service-field-label"><?= e(t('หน่วยงาน/สังกัด', 'Affiliation / organization')) ?></span>
+            <input type="text" name="org" maxlength="255" autocomplete="organization" value="<?= e($registrationValue('org')) ?>" placeholder="<?= e(t('เช่น มหาวิทยาลัยราชภัฏนครราชสีมา', 'e.g. Nakhon Ratchasima Rajabhat University')) ?>" class="<?= FIELD_CLASS ?> reg-input">
+          </label>
+          <label class="service-field">
+            <span class="service-field-label"><?= e(t('จังหวัด (ไม่บังคับ)', 'Province (optional)')) ?></span>
+            <input type="text" name="province" maxlength="100" autocomplete="address-level1" value="<?= e($registrationValue('province')) ?>" placeholder="<?= e(t('เช่น นครราชสีมา', 'e.g. Nakhon Ratchasima')) ?>" class="<?= FIELD_CLASS ?> reg-input">
+          </label>
+          <?= $registrationAccountFields() ?>
+          <details class="reg-span-2 mt-2">
+            <summary class="reg-form-sub cursor-pointer"><?= e(t('แสดงประกาศความเป็นส่วนตัวฉบับที่รับทราบ', 'Show the acknowledged privacy notice')) ?></summary>
+            <div style="white-space:pre-wrap; line-height:1.8; max-height:24rem; overflow:auto; padding:1rem; margin-top:.75rem; border:1px solid rgba(190,160,100,.35); border-radius:1rem; background:rgba(255,255,255,.72)"><?= e($policyText) ?></div>
+          </details>
+          <div class="reg-form-actions">
+            <button type="submit" class="service-login-submit reg-submit"><span><?= e(t('ยืนยันการลงทะเบียน', 'Confirm registration')) ?></span><span class="service-login-submit-icon"><?= render_icon('arrow', 16) ?></span></button>
+            <button type="reset" class="reg-reset"><?= e(t('ล้างข้อมูล', 'Clear')) ?></button>
+          </div>
+        </form>
+      </section>
+    <?php endif; ?>
   </div>
 </div>
 <script defer src="<?= e(asset_url('assets/js/register-form.js')) ?>"></script>
