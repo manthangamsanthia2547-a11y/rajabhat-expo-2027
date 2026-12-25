@@ -35,6 +35,26 @@
     sel.addEventListener('change', function () { input.placeholder = map[sel.value] || ''; });
   });
 
+  // dropdown เลือกส่วนของหน้า: เลือกแล้วเปิดเลย (ไม่ต้องมีปุ่ม)
+  document.querySelectorAll('select[data-autosubmit]').forEach(function (sel) {
+    var btn = sel.form.querySelector('button[type=submit]');
+    if (btn) { btn.hidden = true; }
+    sel.addEventListener('change', function () { sel.form.submit(); });
+  });
+
+  // เมนูเว็บไซต์: ช่องลิงก์แสดงเฉพาะเมื่อเลือก "ลิงก์อื่น"
+  var menuPage = document.getElementById('f_page');
+  var menuUrl = document.getElementById('f_url');
+  if (menuPage && menuUrl) {
+    var menuSync = function () {
+      var on = menuPage.value === 'url';
+      menuUrl.closest('.frow').hidden = !on;
+      menuUrl.required = on;
+    };
+    menuPage.addEventListener('change', menuSync);
+    menuSync();
+  }
+
   // เพิ่ม/ลบสถานที่จัดงานในหน้าตั้งค่า (มีผลเมื่อกดบันทึก)
   var venues = document.querySelector('[data-venues]');
   var venueAdd = document.querySelector('[data-venue-add]');

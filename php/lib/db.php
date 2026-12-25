@@ -77,7 +77,7 @@ function db_value(string $sql, array $params = [])
     return $v === false ? null : $v;
 }
 
-const DB_SCHEMA_VERSION = '14';
+const DB_SCHEMA_VERSION = '15';
 
 /** แบบฟอร์มลงทะเบียนตามลำดับการ์ดเดิม (ต้องตรงกับ registration_card_types()) */
 const REGISTRATION_FORM_CODES = ['presenter', 'individual', 'group', 'booth'];
@@ -263,6 +263,52 @@ function db_extra_tables(): array
             stage VARCHAR(12) NOT NULL,
             created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
             KEY idx_reg_rate_ip_stage_created (ip_hash, stage, created_at)) $tail",
+        // v15: เมนูหลักของเว็บ · page = ชื่อหน้าในเว็บ ('home' = หน้าแรก) หรือ 'url' = ใช้ลิงก์ในคอลัมน์ url
+        'menu_items' => "CREATE TABLE IF NOT EXISTS menu_items (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(100) NOT NULL,
+            title_en VARCHAR(100) NOT NULL DEFAULT '',
+            title_zh VARCHAR(100) NOT NULL DEFAULT '',
+            page VARCHAR(40) NOT NULL DEFAULT 'url',
+            url VARCHAR(500) NOT NULL DEFAULT '',
+            published TINYINT(1) NOT NULL DEFAULT 1,
+            sort_order INT NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            KEY idx_sort (sort_order)) $tail",
+        // v15: เนื้อหาหน้า "เกี่ยวกับงาน" แยกตาม section (lib/about.php)
+        'about_items' => "CREATE TABLE IF NOT EXISTS about_items (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            section VARCHAR(20) NOT NULL,
+            code VARCHAR(20) NOT NULL DEFAULT '',
+            title VARCHAR(500) NOT NULL DEFAULT '',
+            title_en VARCHAR(500) NOT NULL DEFAULT '',
+            title_zh VARCHAR(500) NOT NULL DEFAULT '',
+            subtitle VARCHAR(500) NOT NULL DEFAULT '',
+            subtitle_en VARCHAR(500) NOT NULL DEFAULT '',
+            subtitle_zh VARCHAR(500) NOT NULL DEFAULT '',
+            value VARCHAR(100) NOT NULL DEFAULT '',
+            value_en VARCHAR(100) NOT NULL DEFAULT '',
+            value_zh VARCHAR(100) NOT NULL DEFAULT '',
+            theme VARCHAR(500) NOT NULL DEFAULT '',
+            theme_en VARCHAR(500) NOT NULL DEFAULT '',
+            theme_zh VARCHAR(500) NOT NULL DEFAULT '',
+            description TEXT NULL,
+            description_en TEXT NULL,
+            description_zh TEXT NULL,
+            items TEXT NULL,
+            items_en TEXT NULL,
+            items_zh TEXT NULL,
+            note TEXT NULL,
+            note_en TEXT NULL,
+            note_zh TEXT NULL,
+            amount INT NOT NULL DEFAULT 0,
+            style VARCHAR(20) NOT NULL DEFAULT '',
+            image VARCHAR(500) NOT NULL DEFAULT '',
+            image_alt VARCHAR(500) NOT NULL DEFAULT '',
+            published TINYINT(1) NOT NULL DEFAULT 1,
+            sort_order INT NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            KEY idx_section_sort (section, sort_order)) $tail",
     ];
 }
 
@@ -364,6 +410,37 @@ function db_mark_library_files(): void
         OR f.created_at < COALESCE((SELECT MIN(m.created_at) FROM admin_log m), NOW()))");
 }
 
+/** v15: เมนูและหน้าเกี่ยวกับงานจากค่าเดิมในโค้ด — ทำครั้งเดียว ถ้าแอดมินลบหมดภายหลังจะไม่เติมกลับ */
+function db_seed_menu_about(): void
+{
+    require_once __DIR__ . '/../config/site.php';
+    require_once __DIR__ . '/../data/event_info.php';
+    require_once __DIR__ . '/about.php';
+    $pdo = db();
+    db_value("SELECT GET_LOCK('expo_seed_v15', 10)");   // กันสองคนเปิดเว็บพร้อมกันแล้วเติมซ้ำ
+    $pdo->beginTransaction();
+    try {
+        if ((int) db_value('SELECT COUNT(*) FROM menu_items') === 0) {
+            foreach (array_slice(NAV_ITEMS, 0, NAV_MENU_COUNT) as $i => [$page, $th, $en]) {
+                db_query('INSERT INTO menu_items (title, title_en, page, sort_order) VALUES (?, ?, ?, ?)', [$th, $en, $page === '' ? 'home' : $page, $i]);
+            }
+        }
+        if ((int) db_value('SELECT COUNT(*) FROM about_items') === 0) {
+            $next = [];
+            foreach (about_default_rows() as $r) {
+                $r['sort_order'] = $next[$r['section']] = ($next[$r['section']] ?? -1) + 1;
+                db_query('INSERT INTO about_items (' . implode(', ', array_keys($r)) . ') VALUES (' . implode(', ', array_fill(0, count($r), '?')) . ')', array_values($r));
+            }
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    } finally {
+        db_value("SELECT RELEASE_LOCK('expo_seed_v15')");
+    }
+}
+
 /** เพิ่มคอลัมน์/ตารางที่ยังไม่มี (ปลอดภัยถ้าเรียกซ้ำ) แล้วบันทึกเวอร์ชันใน site_meta */
 function db_ensure_schema(): void
 {
@@ -385,6 +462,9 @@ function db_ensure_schema(): void
     db_seed_registration_codes();
     if ((int) db_value("SELECT v FROM site_meta WHERE k = 'schema_ver'") < 14) {
         db_mark_library_files();
+    }
+    if ((int) db_value("SELECT v FROM site_meta WHERE k = 'schema_ver'") < 15) {
+        db_seed_menu_about();
     }
     db_query("REPLACE INTO site_meta (k, v) VALUES ('schema_ver', ?)", [DB_SCHEMA_VERSION]);
 }

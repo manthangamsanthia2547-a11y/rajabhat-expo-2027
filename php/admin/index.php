@@ -90,6 +90,14 @@ if ($isPost) {
                 array_merge([$id], isset($ent['type']) ? [$ent['type']] : [])
             ) ?? a_redirect(['a' => 'list', 'e' => $key]))
             : [];
+        $formType = null;   // ประเภทของรายการที่ฟอร์มต่างกันตามประเภท (เปลี่ยนประเภทภายหลังไม่ได้)
+        if (isset($ent['forms'])) {
+            $formType = $id > 0 ? (string) $cur[$ent['type_field']] : (is_string($_POST[$ent['type_field']] ?? null) ? $_POST[$ent['type_field']] : '');
+            if (!isset($ent['forms'][$formType]) || ($id === 0 && admin_type_fixed($ent, $formType))) {
+                a_redirect(['a' => 'list', 'e' => $key]);
+            }
+            $ent = admin_entity_form($key, $formType, (string) ($cur['code'] ?? ''));
+        }
         $vals = [];
         $errors = [];
         foreach ($ent['fields'] as $f) {
@@ -99,12 +107,24 @@ if ($isPost) {
             }
             $vals[$f[0]] = $v;
         }
+        // เมนู: ช่องลิงก์ใช้เฉพาะเมื่อเลือก "ลิงก์อื่น"
+        if ($ent['table'] === 'menu_items') {
+            if ($vals['page'] !== 'url') {
+                $vals['url'] = '';
+                unset($errors['url']);
+            } elseif ((string) $vals['url'] === '' && !isset($errors['url'])) {
+                $errors['url'] = 'กรุณาวางลิงก์';
+            }
+        }
+        if ($formType !== null) {
+            $vals[$ent['type_field']] = $formType;
+        }
         if ($errors !== []) {
             upload_delete_unused(upload_request_files());   // บันทึกไม่ผ่าน: ไม่ทิ้งไฟล์ที่เพิ่งอัปค้างไว้
             $_SESSION['form_old'] = $_POST;
             $_SESSION['form_errors'] = $errors;   // แสดงใต้ช่องที่ผิด
             flash_set('error', 'บันทึกไม่สำเร็จ ' . count($errors) . ' ช่อง: ' . implode(' / ', $errors));
-            a_redirect(array_filter(['a' => 'edit', 'e' => $key, 'id' => $id ?: null]));
+            a_redirect(array_filter(['a' => 'edit', 'e' => $key, 'id' => $id ?: null, 'tp' => $id ? null : $formType]));
         }
         // ค่าว่างของตัวเลข: sort_order ให้ระบบจัด, ฟิลด์อื่นเป็น 0
         foreach ($ent['fields'] as $f) {
@@ -119,7 +139,7 @@ if ($isPost) {
         $tf = $ent['type_field'] ?? null;
         if ($tf !== null) {
             $typeChanged = $id > 0 && (string) ($cur[$tf] ?? '') !== (string) $vals[$tf];
-            if ($id === 0 || $typeChanged) {
+            if (isset($ent['type_default_cat']) && ($id === 0 || $typeChanged)) {
                 $vals['category'] = $ent['type_default_cat'][$vals[$tf]] ?? '';
             }
             if ($typeChanged) {
@@ -176,7 +196,7 @@ if ($isPost) {
                 $_SESSION['form_errors'] = ['name' => 'ชื่อนี้มีอยู่แล้ว กรุณาใช้ชื่ออื่น'];
             }
             flash_set('error', $dup ? 'ชื่อนี้มีอยู่แล้ว กรุณาใช้ชื่ออื่น' : 'บันทึกไม่สำเร็จ กรุณาลองใหม่');
-            a_redirect(array_filter(['a' => 'edit', 'e' => $key, 'id' => $id ?: null]));
+            a_redirect(array_filter(['a' => 'edit', 'e' => $key, 'id' => $id ?: null, 'tp' => $id ? null : $formType]));
         }
         // กลับไปหน้ารายการของประเภทที่เพิ่งบันทึก จะได้เห็นรายการนั้นทันที
         a_redirect(array_filter(['a' => 'list', 'e' => $key, 'tp' => $tf !== null ? (string) $vals[$tf] : null]));
@@ -216,6 +236,9 @@ if ($isPost) {
             // จัดลำดับภายในประเภทเดียวกับรายการที่เลื่อน
             $tv = db_value("SELECT {$ent['type_field']} FROM {$ent['table']} WHERE id = ?", [$id]);
             if ($tv === null) {
+                a_redirect(admin_list_return($key, $_POST));
+            }
+            if (admin_type_fixed($ent, (string) $tv)) {
                 a_redirect(admin_list_return($key, $_POST));
             }
             [$scope, $scopeParams] = [" WHERE {$ent['type_field']} = ?", [(string) $tv]];
@@ -327,6 +350,11 @@ if ($isPost) {
                 "SELECT * FROM {$ent['table']} WHERE id = ?" . (isset($ent['type']) ? ' AND type = ?' : ''),
                 array_merge([$id], isset($ent['type']) ? [$ent['type']] : [])
             ) ?? a_redirect(['a' => 'list', 'e' => $key]);
+            $oldType = isset($ent['type_field']) ? (string) $old[$ent['type_field']] : '';
+            if (admin_type_fixed($ent, $oldType)) {
+                flash_set('error', 'หัวข้อนี้ลบไม่ได้ ถ้าไม่ต้องการแสดงให้เลือก "ไม่แสดง"');
+                a_redirect(['a' => 'list', 'e' => $key, 'tp' => $oldType]);
+            }
             db_query(
                 "DELETE FROM {$ent['table']} WHERE id = ?" . (isset($ent['type']) ? ' AND type = ?' : ''),
                 array_merge([$id], isset($ent['type']) ? [$ent['type']] : [])
@@ -335,7 +363,7 @@ if ($isPost) {
             $oldImages = upload_images_in($old);
             upload_delete_unused($oldImages);
             flash_set('ok', 'ลบรายการแล้ว · กู้คืน' . ($oldImages !== [] ? 'ข้อความ (ไม่รวมรูป) ' : '') . 'ได้ที่เมนู "ประวัติการแก้ไข"');
-            a_redirect(['a' => 'list', 'e' => $key]);
+            a_redirect(array_filter(['a' => 'list', 'e' => $key, 'tp' => $oldType]));
         }
         a_redirect();
     }
@@ -444,8 +472,9 @@ if ($action === 'list') {
     }
     $tpOpts = $ent['type_options'] ?? [];
     if (!isset($tpOpts[$state['tp']])) {
-        $state['tp'] = '';
+        $state['tp'] = isset($ent['forms']) ? (string) array_key_first($tpOpts) : '';   // ช่องต่างกันแต่ละส่วน จึงแสดงทีละส่วน
     }
+    $fixed = admin_type_fixed($ent, $state['tp']);
 
     $where = [];
     $params = [];
@@ -498,12 +527,20 @@ if ($action === 'list') {
         $params
     );
     // ประเภทผสมกันจัดลำดับไม่ได้ ต้องเลือกประเภทก่อน
-    $canMove = !$filtering && $total > 1 && ($tpOpts === [] || $state['tp'] !== '');
+    $canMove = !$filtering && !$fixed && $total > 1 && ($tpOpts === [] || $state['tp'] !== '');
 
     admin_layout_start($ent['label'], $user, $key);
     echo '<section class="panel">'
-        . ui_band($ent['icon'], $ent['label'], $ent['sub'], '<a class="btn gold" href="' . e(a_url(array_filter(['a' => 'edit', 'e' => $key, 'tp' => $state['tp']]))) . '">' . ui_icon('plus', 18) . 'เพิ่มข้อมูล</a>');
-    if ($tpOpts !== []) {
+        . ui_band($ent['icon'], $ent['label'], $ent['sub'], $fixed ? '' : '<a class="btn gold" href="' . e(a_url(array_filter(['a' => 'edit', 'e' => $key, 'tp' => $state['tp']]))) . '">' . ui_icon('plus', 18) . 'เพิ่มข้อมูล</a>');
+    if (isset($ent['forms'])) {
+        // หลายส่วน: ใช้ dropdown แทนแท็บ (ไม่มี JavaScript ก็กดปุ่ม "ดู" ได้)
+        echo '<form method="get" class="search secpick"><input type="hidden" name="a" value="list"><input type="hidden" name="e" value="' . e($key) . '">'
+            . '<label for="tp">ส่วนของหน้า :</label><select id="tp" name="tp" class="pubsel" data-autosubmit>';
+        foreach ($tpOpts as $tv => $tl) {
+            echo '<option value="' . e($tv) . '"' . ($state['tp'] === $tv ? ' selected' : '') . '>' . e($tl) . ' (' . (int) ($tpCounts[$tv] ?? 0) . ')</option>';
+        }
+        echo '</select><button class="btn navy" type="submit">ดู</button></form>';
+    } elseif ($tpOpts !== []) {
         echo '<nav class="seg" aria-label="ประเภท">';
         foreach (['' => 'ทั้งหมด'] + $tpOpts as $tv => $tl) {
             $tv = (string) $tv;
@@ -607,7 +644,7 @@ if ($action === 'list') {
         }
         $delLabel = $ent['singular'] . ($labelCol !== null && (string) $r[$labelCol] !== '' ? ' "' . $r[$labelCol] . '"' : ' #' . $r['id']);
         echo '<td class="c act"><a class="mini gold" href="' . e(a_url(['a' => 'edit', 'e' => $key, 'id' => $r['id']])) . '">' . ui_icon('edit', 15) . 'แก้ไข</a> '
-            . admin_delete_link($key, (int) $r['id'], $delLabel, 'mini red', ui_icon('trash', 15) . 'ลบ') . '</td></tr>';
+            . ($fixed ? '' : admin_delete_link($key, (int) $r['id'], $delLabel, 'mini red', ui_icon('trash', 15) . 'ลบ')) . '</td></tr>';
     }
     if ($rows === []) {
         echo '<tr><td colspan="' . (count($ent['columns']) + 2 + ($canMove ? 1 : 0)) . '" class="empty">'
@@ -635,6 +672,16 @@ if ($action === 'edit') {
             array_merge([$id], isset($ent['type']) ? [$ent['type']] : [])
         ) ?? a_redirect(['a' => 'list', 'e' => $key]);
     }
+    $formType = '';
+    $singular = $ent['singular'];
+    if (isset($ent['forms'])) {
+        $formType = $id > 0 ? (string) $row[$ent['type_field']] : (is_string($_GET['tp'] ?? null) ? $_GET['tp'] : '');
+        if (!isset($ent['forms'][$formType]) || ($id === 0 && admin_type_fixed($ent, $formType))) {
+            a_redirect(['a' => 'list', 'e' => $key]);
+        }
+        $singular = ': ' . $ent['type_options'][$formType];
+        $ent = admin_entity_form($key, $formType, (string) ($row['code'] ?? ''));
+    }
     $old = $_SESSION['form_old'] ?? null;
     $fieldErrs = is_array($old) ? ($_SESSION['form_errors'] ?? []) : [];
     unset($_SESSION['form_old'], $_SESSION['form_errors']);
@@ -643,11 +690,12 @@ if ($action === 'edit') {
     if ($id > 0 && ($ent['preview'][0] ?? null) !== null) {
         $right = '<a class="btn ghost" target="_blank" rel="noopener" href="' . e('../index.php?' . http_build_query(['page' => $ent['preview'][0], 'id' => $id])) . '">' . ui_icon('eye', 17) . 'ดูหน้าเว็บ</a>';
     }
-    admin_layout_start(($id ? 'แก้ไข' : 'เพิ่ม') . $ent['singular'], $user, $key);
+    admin_layout_start(($id ? 'แก้ไข' : 'เพิ่ม') . $singular, $user, $key);
     echo '<section class="panel">'
-        . ui_band('edit', ($id ? 'แก้ไข' : 'เพิ่ม') . $ent['singular'], ($id ? 'แก้ไขข้อมูล' : 'เพิ่มข้อมูลใหม่') . ' · ' . $ent['label'], $right)
+        . ui_band('edit', ($id ? 'แก้ไข' : 'เพิ่ม') . $singular, ($id ? 'แก้ไขข้อมูล' : 'เพิ่มข้อมูลใหม่') . ' · ' . $ent['label'], $right)
         . '<form method="post" class="form" enctype="multipart/form-data" action="' . e(a_url(array_filter(['a' => 'save', 'e' => $key, 'id' => $id ?: null]))) . '">'
-        . csrf_field();
+        . csrf_field()
+        . ($formType !== '' && $id === 0 ? '<input type="hidden" name="' . e($ent['type_field']) . '" value="' . e($formType) . '">' : '');
     $fieldMap = [];
     foreach ($ent['fields'] as $f) {
         $fieldMap[$f[0]] = $f;
@@ -758,7 +806,7 @@ if ($action === 'edit') {
         }
         if ($type === 'link') {
             $h .= '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" maxlength="' . (int) $max . '" placeholder="https://... หรือ index.php?page=news&amp;id=1"' . ($req ? ' required' : '') . '>'
-                . '<small class="hint">เว้นว่างได้ · ใส่ลิงก์เว็บภายนอก (https://) หรือหน้าในเว็บนี้</small>';
+                . '<small class="hint">' . ($ent['table'] === 'menu_items' ? 'ใช้เฉพาะเมื่อเลือก "ลิงก์อื่น"' : 'เว้นว่างได้') . ' · ใส่ลิงก์เว็บภายนอก (https://) หรือหน้าในเว็บนี้</small>';
             return $h . '</div></div>';
         }
         if ($type === 'eventday') {

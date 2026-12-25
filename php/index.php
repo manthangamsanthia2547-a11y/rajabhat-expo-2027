@@ -15,6 +15,7 @@ require_once __DIR__ . '/lib/settings.php';
 require_once __DIR__ . '/lib/registration.php';
 require_once __DIR__ . '/lib/member_auth.php';
 require_once __DIR__ . '/data/event_info.php';
+require_once __DIR__ . '/lib/about.php';
 require_once __DIR__ . '/includes/icons.php';
 require_once __DIR__ . '/includes/thai_patterns.php';
 require_once __DIR__ . '/includes/components.php';

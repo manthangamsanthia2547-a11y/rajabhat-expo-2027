@@ -257,6 +257,44 @@ function site_banners(): array
     return HERO_BANNERS;
 }
 
+/**
+ * เมนูหลักของเว็บ (แก้ที่หลังบ้าน เมนู "เมนูเว็บไซต์") — ใช้ฐานข้อมูลไม่ได้ให้ใช้ NAV_ITEMS
+ * @return list<array{page: ?string, label: string, href: string, external: bool}> page = null คือลิงก์ที่ใส่เอง
+ */
+function site_menu(): array
+{
+    $lg = content_lang();
+    if (db_content_ready()) {
+        try {
+            $out = [];
+            foreach (db_all('SELECT * FROM menu_items WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
+                $label = content_pick($r, 'title', $lg);
+                if ($r['page'] !== 'url') {
+                    $page = $r['page'] === 'home' ? '' : (string) $r['page'];
+                    $out[] = ['page' => $page, 'label' => $label, 'href' => page_url($page), 'external' => false];
+                    continue;
+                }
+                $href = trim((string) $r['url']);
+                if ($href === '') {
+                    continue;
+                }
+                // ลิงก์หน้าในเว็บนี้: คงภาษาที่ผู้ชมเลือกไว้
+                if ($lg !== 'th' && str_starts_with($href, 'index.php') && !str_contains($href, 'lang=')) {
+                    $href .= (str_contains($href, '?') ? '&' : '?') . 'lang=' . $lg;
+                }
+                $out[] = ['page' => null, 'label' => $label, 'href' => $href, 'external' => (bool) preg_match('#^https?://#i', $href)];
+            }
+            return $out;
+        } catch (Throwable $e) {
+            error_log('[expo] site_menu: ' . $e->getMessage());
+        }
+    }
+    return array_map(
+        static fn (array $i): array => ['page' => $i[0], 'label' => t($i[1], $i[2]), 'href' => page_url($i[0]), 'external' => false],
+        array_slice(NAV_ITEMS, 0, NAV_MENU_COUNT)
+    );
+}
+
 /** แพลตฟอร์มวิดีโอ: key => [ชื่อ, ตัวอย่างลิงก์] */
 const VIDEO_PLATFORMS = [
     'youtube'  => ['YouTube', 'https://www.youtube.com/watch?v=...'],

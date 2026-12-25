@@ -41,15 +41,15 @@ $langSwitchHtml = '<div class="lang-switch-shell ml-2 flex shrink-0 items-center
 $desktopLinksHtml = '';
 $memberSignedIn = session_status() === PHP_SESSION_ACTIVE
     && (int) ($_SESSION['member_auth']['id'] ?? 0) > 0;
-foreach (array_slice(NAV_ITEMS, 0, 12) as [$id, $th, $eng]) {
+foreach (site_menu() as ['page' => $id, 'label' => $menuLabel, 'href' => $menuHref, 'external' => $menuExternal]) {
     if (($memberSignedIn && in_array($id, ['login', 'register'], true))
         || ($id === 'profile' && !$memberSignedIn)) {
         continue;
     }
     $active = ($page === $id);
-    $aria = $active ? ' aria-current="page"' : '';
+    $aria = ($active ? ' aria-current="page"' : '') . ($menuExternal ? ' target="_blank" rel="noopener"' : '');
     if ($id === 'profile') {
-        $profileLabel = t($th, $eng);
+        $profileLabel = $menuLabel;
         $cls = 'nav-link-item inline-flex size-10 items-center justify-center rounded-full border border-[#d6ad68]/50 text-[#061b4d] transition-colors hover:border-[#d6ad68] hover:bg-[#faf7f5] '
             . ($active ? 'nav-link-active' : '');
         $aria .= ' aria-label="' . e($profileLabel) . '" title="' . e($profileLabel) . '"';
@@ -57,9 +57,9 @@ foreach (array_slice(NAV_ITEMS, 0, 12) as [$id, $th, $eng]) {
     } else {
         $cls = 'nav-link-item flex min-h-11 items-center rounded-full px-3.5 text-[14.5px] font-semibold whitespace-nowrap '
             . ($active ? 'nav-link-active' : '');
-        $labelHtml = e(t($th, $eng));
+        $labelHtml = e($menuLabel);
     }
-    $desktopLinksHtml .= '<a href="' . e(page_url($id)) . '"' . $aria . ' class="' . $cls . '">' . $labelHtml . '</a>';
+    $desktopLinksHtml .= '<a href="' . e($menuHref) . '"' . $aria . ' class="' . $cls . '">' . $labelHtml . '</a>';
 }
 ?><!doctype html>
 <html lang="<?= e($lang) ?>">

@@ -247,6 +247,87 @@ const ADMIN_ENTITIES = [
             ['description', 'คำอธิบาย',    'textarea', 2000, false],
         ],
     ],
+    'menu' => [
+        'label'     => 'เมนูเว็บไซต์',
+        'icon'      => 'menu',
+        'singular'  => 'เมนู',
+        'sub'       => 'เมนูด้านบนของเว็บไซต์ · "เข้าสู่ระบบ" กับ "ลงทะเบียน" แสดงเฉพาะคนที่ยังไม่ login ส่วน "โปรไฟล์" แสดงเฉพาะคนที่ login แล้ว',
+        'search'    => ['title', 'title_en', 'title_zh'],
+        'table'     => 'menu_items',
+        'new_order' => 'bottom',
+        'order_by'  => 'sort_order ASC, id ASC',
+        'columns'   => [['title', 'ชื่อเมนู', 'text'], ['page', 'ไปที่', 'opt'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
+        'preview'   => [null, null],
+        'i18n'      => ['title'],
+        'fields'    => [
+            ['title', 'ชื่อเมนู', 'text', 100, true],
+            ['page',  'ไปที่หน้า', 'select', [
+                'home' => 'หน้าแรก', 'about' => 'เกี่ยวกับงาน', 'schedule' => 'กำหนดการ', 'exhibition' => 'นิทรรศการ', 'conference' => 'ประชุมเสวนา',
+                'speakers' => 'วิทยากร', 'documents' => 'เอกสาร', 'certificates' => 'ใบประกาศนียบัตร', 'news' => 'ข่าวสาร', 'login' => 'เข้าสู่ระบบ',
+                'profile' => 'โปรไฟล์', 'register' => 'ลงทะเบียน', 'statistics' => 'สถิติผู้เข้าร่วมงาน', 'contact' => 'ติดต่อเรา', 'url' => 'ลิงก์อื่น (วางเอง)',
+            ], true],
+            ['url',   'ลิงก์', 'link', 500, false],
+        ],
+    ],
+    // หน้าเกี่ยวกับงาน: เลือกส่วนจาก dropdown แล้วฟอร์มแสดงเฉพาะช่องที่ส่วนนั้นใช้ (forms)
+    'about' => [
+        'label'        => 'เกี่ยวกับงาน',
+        'icon'         => 'building',
+        'singular'     => 'รายการ',
+        'sub'          => 'เนื้อหาหน้า "เกี่ยวกับงาน" · เลือกส่วนที่ต้องการแก้ด้านล่าง · ซ่อนหัวข้อ = ซ่อนทั้งส่วนนั้นจากหน้าเว็บ',
+        'table'        => 'about_items',
+        'type_field'   => 'section',
+        'type_options' => [
+            'head' => 'หัวข้อและรูปของแต่ละส่วน', 'fact' => 'ตัวเลขเด่น', 'venue' => 'พื้นที่จัดงาน', 'step' => 'ลำดับการเที่ยวงาน', 'connect' => 'ระบบเชื่อมพื้นที่',
+            'pavilion' => 'Pavilion', 'capacity' => 'ขนาดหอประชุม', 'zone' => 'โซนนิทรรศการ', 'booth' => 'บูธ', 'special' => 'พื้นที่พิเศษ',
+            'part' => 'พื้นที่เซ็นทรัล', 'entrance' => 'ทางเข้า–ออกเซ็นทรัล', 'spot' => 'จุดสำคัญลานย่าโม', 'market' => 'ตลาดเดินเดิ่น',
+            'research' => 'แผนที่ราชภัฏวิจัย', 'example' => 'ตัวอย่างการเชื่อมโยง', 'teacher' => 'ครูของแผ่นดิน', 'extra' => 'กิจกรรมเพิ่มเติม',
+        ],
+        'type_fixed'   => ['head'],   // แก้และซ่อนได้ แต่เพิ่ม ลบ หรือเลื่อนลำดับไม่ได้ (ตำแหน่งอยู่ในหน้าเว็บ)
+        'new_order'    => 'bottom',
+        'order_by'     => 'sort_order ASC, id ASC',
+        'search'       => ['title', 'title_en', 'title_zh'],
+        'columns'      => [['title', 'หัวข้อ', 'text'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
+        'preview'      => ['about', 'id'],
+        'i18n'         => ['title'],
+        'fields'       => [['title', 'หัวข้อ', 'text', 500, true]],
+        // ส่วน => [ช่องที่แปล 3 ภาษา, ช่องอื่น] · 'head-<code>' = หัวข้อที่มีช่องมากกว่าชื่อ
+        'forms'        => [
+            'head'           => [[['title', 'หัวข้อ', 'text', 500, true]], []],
+            'head-intro'     => [[
+                ['title', 'หัวข้อ', 'text', 500, true], ['subtitle', 'ข้อความใต้ชื่อหน้า', 'text', 500, false], ['theme', 'คำโปรย', 'text', 500, false],
+                ['description', 'รายละเอียดงาน', 'textarea', 3000, false], ['note', 'ข้อความปิดท้าย', 'text', 500, false],
+            ], [['image', 'รูปภาพรวม', 'upload_image', 500, false], ['image_alt', 'คำอธิบายรูป', 'alt', 300, false]]],
+            'head-flow'      => [[['title', 'หัวข้อ', 'text', 500, true], ['description', 'คำอธิบาย', 'textarea', 2000, false]], []],
+            'head-hall'      => [[['title', 'หัวข้อ', 'text', 500, true], ['value', 'วันที่จัดแสดง', 'text', 100, false], ['note', 'หมายเหตุใต้ตาราง', 'text', 500, false]], [['image', 'รูปแผนผัง', 'upload_image', 500, false], ['image_alt', 'คำอธิบายรูป', 'alt', 300, false]]],
+            'head-booths'    => [[['title', 'หัวข้อ', 'text', 500, true], ['note', 'หมายเหตุ', 'text', 500, false]], [['image', 'รูปผังบูธ', 'upload_image', 500, false], ['image_alt', 'คำอธิบายรูป', 'alt', 300, false]]],
+            'head-monument'  => [[['title', 'หัวข้อ', 'text', 500, true]], [['image', 'รูปแผนที่', 'upload_image', 500, false], ['image_alt', 'คำอธิบายรูป', 'alt', 300, false]]],
+            'head-research'  => [[['title', 'หัวข้อ', 'text', 500, true], ['description', 'คำอธิบาย', 'textarea', 2000, false]], []],
+            'head-teachers'  => [[['title', 'หัวข้อ', 'text', 500, true], ['description', 'คำอธิบาย', 'textarea', 2000, false]], []],
+            'fact'     => [[['value', 'ตัวเลข', 'text', 100, true], ['title', 'คำอธิบายใต้ตัวเลข', 'text', 500, true]], []],
+            'venue'    => [[
+                ['title', 'ชื่อพื้นที่', 'text', 500, true], ['subtitle', 'บทบาทของพื้นที่', 'text', 500, false], ['value', 'เวลาเปิด', 'text', 100, false], ['theme', 'ธีม', 'text', 500, false],
+                ['description', 'รายละเอียด', 'textarea', 2000, false], ['items', 'กิจกรรมที่แนะนำ (บรรทัดละ 1 ข้อ)', 'textarea', 5000, false], ['note', 'หมายเหตุ', 'text', 500, false],
+            ], []],
+            'step'     => [[['title', 'ชื่อพื้นที่', 'text', 500, true]], [['value', 'เวลา', 'text', 100, false]]],
+            'connect'  => [[['title', 'หัวข้อ', 'text', 500, true], ['description', 'คำอธิบาย', 'textarea', 1000, false]], []],
+            'pavilion' => [[['title', 'ชื่อ Pavilion', 'text', 500, true]], []],
+            'capacity' => [[['value', 'ตัวเลข', 'text', 100, true], ['title', 'คำอธิบายใต้ตัวเลข', 'text', 500, true]], []],
+            'zone'     => [[['title', 'ชื่อโซน', 'text', 500, true]], [['value', 'ขนาด (ม.) เช่น 15 × 10', 'text', 100, false], ['amount', 'พื้นที่ (ตร.ม.)', 'number', 0, false]]],
+            'booth'    => [[['title', 'ชื่อกลุ่มบูธ', 'text', 500, true]], [['value', 'รหัสโซน เช่น A', 'text', 10, true], ['subtitle', 'หมายเลขบูธ เช่น A1–A20', 'text', 100, false], ['amount', 'จำนวนบูธ', 'number', 0, false]]],
+            'special'  => [[['title', 'ชื่อพื้นที่', 'text', 500, true]], []],
+            'part'     => [[
+                ['title', 'ชื่อพื้นที่', 'text', 500, true], ['value', 'ขนาดพื้นที่', 'text', 100, false], ['description', 'รายละเอียด', 'textarea', 2000, false], ['items', 'รายการ (บรรทัดละ 1 ข้อ)', 'textarea', 3000, false],
+            ], [['image', 'รูปภาพ', 'upload_image', 500, false], ['image_alt', 'คำอธิบายรูป', 'alt', 300, false]]],
+            'entrance' => [[['title', 'ชื่อทางเข้า–ออก', 'text', 500, true]], []],
+            'spot'     => [[['title', 'ชื่อจุด', 'text', 500, true]], []],
+            'market'   => [[['title', 'ชื่อตลาดและที่ตั้ง', 'text', 500, true]], []],
+            'research' => [[['title', 'ชื่อประเด็น', 'text', 500, true], ['description', 'คำสำคัญ', 'textarea', 1000, false], ['note', 'ผลที่ได้', 'text', 500, false]], []],
+            'example'  => [[['title', 'ชื่อขั้นตอน', 'text', 500, true]], []],
+            'teacher'  => [[['title', 'หัวข้อ', 'text', 500, true], ['description', 'รายละเอียด', 'textarea', 2000, false]], []],
+            'extra'    => [[['title', 'ชื่อกิจกรรม', 'text', 500, true], ['value', 'วันที่', 'text', 100, false], ['theme', 'เวลา', 'text', 100, false], ['subtitle', 'สถานที่หรือรายละเอียด', 'text', 500, false]], []],
+        ],
+    ],
 ];
 
 /** เมนูเดิมที่รวมเป็น "กิจกรรม" แล้ว: ลิงก์เก่า e=schedule ฯลฯ พาไปหน้ารายการที่กรองประเภทนั้น */
@@ -256,6 +337,23 @@ function admin_entity(string $key): ?array
 {
     $e = ADMIN_ENTITIES[$key] ?? null;
     return $e === null ? null : admin_expand_i18n($e);
+}
+
+/** ฟอร์มของรายการที่ช่องต่างกันตามประเภท (มี 'forms'): คืนนิยามที่เหลือเฉพาะช่องของประเภทนั้น */
+function admin_entity_form(string $key, string $type, string $code = ''): array
+{
+    $e = ADMIN_ENTITIES[$key];
+    [$translated, $plain] = $e['forms'][$type . '-' . $code] ?? $e['forms'][$type];
+    $e['i18n'] = array_column($translated, 0);
+    $e['fields'] = array_merge($translated, $plain);
+    $e['top_fields'] = [];
+    return admin_expand_i18n($e);
+}
+
+/** ประเภทที่ห้ามเพิ่ม ลบ และเลื่อนลำดับ */
+function admin_type_fixed(array $ent, string $type): bool
+{
+    return in_array($type, $ent['type_fixed'] ?? [], true);
 }
 
 /**
