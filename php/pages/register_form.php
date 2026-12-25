@@ -30,12 +30,28 @@ $regFormAttrs = ' data-reg-validate'
     . ' data-msg-password="' . e(t('รหัสผ่านต้องมีอย่างน้อย 12 ตัวอักษร', 'Password must contain at least 12 characters')) . '"'
     . ' data-msg-password-match="' . e(t('รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน', 'Passwords do not match')) . '"'
     . ' data-msg-members="' . e(t('กรุณาเพิ่มรายชื่อสมาชิกอย่างน้อย 1 คน', 'Please add at least one member')) . '"'
+    . ' data-msg-ack="' . e(t('กรุณาทำเครื่องหมายรับทราบประกาศความเป็นส่วนตัว', 'Please acknowledge the privacy notice')) . '"'
     . ' data-msg-summary="' . e(t('กรอกข้อมูลยังไม่ครบหรือไม่ถูกต้อง {n} ช่อง กรุณาตรวจสอบช่องที่มีกรอบสีแดง', '{n} field(s) are missing or invalid — please check the fields marked in red')) . '"'
     . ' data-confirm-title="' . e(t('ตรวจสอบข้อมูลก่อนยืนยัน', 'Check your details')) . '"'
     . ' data-confirm-desc="' . e(t('ข้อมูลที่กรอกครบถ้วนและถูกต้องหรือไม่?', 'Are all of these details complete and correct?')) . '"'
     . ' data-confirm-edit="' . e(t('แก้ไขข้อมูล', 'Edit')) . '"'
     . ' data-confirm-ok="' . e(t('ถูกต้อง ยืนยันการลงทะเบียน', 'Yes, confirm registration')) . '"'
     . ' data-members-label="' . e(t('รายชื่อสมาชิก', 'Members')) . '"';
+
+$registrationPolicyFields = static function () use ($flow, $policyText): string {
+    $notice = static fn (string $class): string => '<div class="' . $class . '" tabindex="0">' . e($policyText) . '</div>';
+    if (registration_flow_acknowledged($flow ?? [])) {
+        return '<details class="reg-span-2 mt-2"><summary class="reg-form-sub cursor-pointer">'
+            . e(t('แสดงประกาศความเป็นส่วนตัวฉบับที่รับทราบ', 'Show the acknowledged privacy notice')) . '</summary>'
+            . $notice('reg-start-policy-copy mt-3') . '</details>';
+    }
+    return '<div class="service-field reg-span-2 mt-2"><h3 class="reg-form-section">'
+        . e(t('ประกาศความเป็นส่วนตัว', 'Privacy notice')) . '</h3>'
+        . $notice('reg-start-policy-copy')
+        . '<label class="reg-policy-ack mt-3"><input type="checkbox" name="ack_privacy" value="1" required><span>'
+        . e(t('ข้าพเจ้าได้อ่านและรับทราบประกาศความเป็นส่วนตัวสำหรับการลงทะเบียนแล้ว', 'I have read and acknowledge the registration privacy notice.'))
+        . ' <b class="service-req">*</b></span></label></div>';
+};
 
 $registrationAccountFields = static function () use ($method): string {
     if ($method !== 'create') {
@@ -144,10 +160,7 @@ $registrationAccountFields = static function () use ($method): string {
             <input type="text" name="province" maxlength="100" autocomplete="address-level1" value="<?= e($registrationValue('province')) ?>" placeholder="<?= e(t('เช่น นครราชสีมา', 'e.g. Nakhon Ratchasima')) ?>" class="<?= FIELD_CLASS ?> reg-input">
           </label>
           <?= $registrationAccountFields() ?>
-          <details class="reg-span-2 mt-2">
-            <summary class="reg-form-sub cursor-pointer"><?= e(t('แสดงประกาศความเป็นส่วนตัวฉบับที่รับทราบ', 'Show the acknowledged privacy notice')) ?></summary>
-            <div style="white-space:pre-wrap; line-height:1.8; max-height:24rem; overflow:auto; padding:1rem; margin-top:.75rem; border:1px solid rgba(190,160,100,.35); border-radius:1rem; background:rgba(255,255,255,.72)"><?= e($policyText) ?></div>
-          </details>
+          <?= $registrationPolicyFields() ?>
           <div class="reg-form-actions">
             <button type="submit" class="service-login-submit reg-submit"><span><?= e(t('ยืนยันการลงทะเบียน', 'Confirm registration')) ?></span><span class="service-login-submit-icon"><?= render_icon('arrow', 16) ?></span></button>
             <button type="reset" class="reg-reset"><?= e(t('ล้างข้อมูล', 'Clear')) ?></button>

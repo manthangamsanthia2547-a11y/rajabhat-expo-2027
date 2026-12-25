@@ -110,10 +110,7 @@ $memberCount = min(200, max(1, count($memberNames), count($memberTitles), count(
       <template data-member-template><?= $memberRow(0, '', '', '') ?></template>
     </div>
 
-    <details class="reg-span-2 mt-2">
-      <summary class="reg-form-sub cursor-pointer"><?= e(t('แสดงประกาศความเป็นส่วนตัวฉบับที่รับทราบ', 'Show the acknowledged privacy notice')) ?></summary>
-      <div style="white-space:pre-wrap; line-height:1.8; max-height:24rem; overflow:auto; padding:1rem; margin-top:.75rem; border:1px solid rgba(190,160,100,.35); border-radius:1rem; background:rgba(255,255,255,.72)"><?= e($policyText) ?></div>
-    </details>
+    <?= $registrationPolicyFields() ?>
 
     <div class="reg-form-actions reg-span-2">
       <button type="submit" class="service-login-submit reg-submit"><span><?= e(t('ยืนยันการลงทะเบียนกลุ่ม', 'Confirm group registration')) ?></span><span class="service-login-submit-icon"><?= render_icon('arrow', 16) ?></span></button>
