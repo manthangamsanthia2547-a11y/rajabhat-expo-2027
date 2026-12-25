@@ -295,6 +295,33 @@ function site_menu(): array
     );
 }
 
+/**
+ * ช่องทางติดต่อที่มี QR Code สำหรับส่วนท้ายเว็บ (แก้ที่หลังบ้าน เมนู "ช่องทางติดต่อ (QR)")
+ * @return list<array{title: string, url: string, image: string, alt: string}>
+ */
+function site_channels(): array
+{
+    if (!db_content_ready()) {
+        return [];
+    }
+    $lg = content_lang();
+    $out = [];
+    try {
+        foreach (db_all('SELECT * FROM contact_channels WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
+            $image = resolve_media((string) $r['image']);
+            if ($image === '' || (!preg_match('#^https?://#i', $image) && !is_file(dirname(__DIR__) . '/' . ltrim($image, '/')))) {
+                continue;   // ไม่มีไฟล์รูป: ไม่แสดงกรอบ QR ว่าง
+            }
+            $title = content_pick($r, 'title', $lg);
+            $alt = $lg === 'th' ? trim((string) $r['image_alt']) : '';
+            $out[] = ['title' => $title, 'url' => trim((string) $r['url']), 'image' => $image, 'alt' => $alt !== '' ? $alt : 'QR Code ' . $title];
+        }
+    } catch (Throwable $e) {
+        error_log('[expo] site_channels: ' . $e->getMessage());
+    }
+    return $out;
+}
+
 /** แพลตฟอร์มวิดีโอ: key => [ชื่อ, ตัวอย่างลิงก์] */
 const VIDEO_PLATFORMS = [
     'youtube'  => ['YouTube', 'https://www.youtube.com/watch?v=...'],

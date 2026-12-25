@@ -408,8 +408,25 @@ if ($isPost) {
     }
 
     if ($action === 'settings_save') {
+        // รูปในหน้าตั้งค่า: ใช้ไฟล์ที่เพิ่งอัป หรือค่าที่บันทึกไว้เท่านั้น (ไม่เชื่อ path ที่ส่งมาจากฟอร์ม)
+        $upErrs = [];
+        $imageKeys = array_keys(array_filter(settings_fields(), static fn (array $f): bool => $f[1] === 'image'));
+        foreach ($imageKeys as $k) {
+            $_POST[$k] = settings_stored()[$k] ?? '';
+            [$v, $err] = field_from_post([$k, settings_fields()[$k][0], 'upload_image', 500, false], $_POST);
+            if ($err !== null) {
+                $upErrs[$k] = $err;
+            } else {
+                $_POST[$k] = $v;
+            }
+        }
         [$vals, $errors] = settings_from_post($_POST);
+        $errors += $upErrs;
         if ($errors !== []) {
+            upload_delete_unused(upload_request_files());   // บันทึกไม่ผ่าน: ไม่ทิ้งไฟล์ที่เพิ่งอัปค้างไว้
+            foreach ($imageKeys as $k) {
+                $_POST[$k] = settings_stored()[$k] ?? '';
+            }
             $_SESSION['form_old'] = $_POST;
             $_SESSION['form_errors'] = $errors;
             flash_set('error', 'บันทึกไม่สำเร็จ: มีข้อมูลไม่ถูกต้อง ' . count($errors) . ' ช่อง กรุณาตรวจช่องที่มีกรอบสีแดง');
@@ -422,9 +439,14 @@ if ($isPost) {
             if ($newKeys !== []) {
                 audit_log('update', 'settings', null, '', $oldSettings, implode(', ', array_unique(array_map(static fn ($k) => settings_fields()[preg_replace('/_(en|zh)$/', '', $k)][0] ?? (str_starts_with($k, 'venue') || $k === 'map_url' ? 'สถานที่จัดงาน' : 'วันจัดงาน'), $newKeys))));
             }
+            upload_delete_unused(upload_images_in($oldSettings));   // รูปเดิมที่ถูกเปลี่ยน
             flash_set('ok', 'บันทึกการตั้งค่าเว็บไซต์แล้ว');
         } catch (Throwable $e) {
             error_log('[expo-admin] settings: ' . $e->getMessage());
+            upload_delete_unused(upload_request_files());
+            foreach ($imageKeys as $k) {
+                $_POST[$k] = settings_stored(true)[$k] ?? '';
+            }
             $_SESSION['form_old'] = $_POST;
             flash_set('error', 'บันทึกไม่สำเร็จ กรุณาลองใหม่');
         }
@@ -588,9 +610,12 @@ if ($action === 'list') {
         foreach ($ent['columns'] as [$col, , $kind]) {
             $v = (string) $r[$col];
             switch ($kind) {
+                case 'link':
+                    echo '<td title="' . e($v) . '">' . e($v !== '' ? mb_strimwidth((string) preg_replace('~^https?://(www\.)?~i', '', $v), 0, 28, '…', 'UTF-8') : '—') . '</td>';
+                    break;
                 case 'thumb':
                     $src = admin_thumb_src($v);
-                    echo '<td class="c">' . ($src !== '' ? '<img class="thumb" src="' . e($src) . '" alt="" loading="lazy">' : '<span class="thumb none">—</span>') . '</td>';
+                    echo '<td class="c">' . ($src !== '' ? '<img class="thumb' . ($key === 'channels' ? ' fit' : '') . '" src="' . e($src) . '" alt="" loading="lazy">' : '<span class="thumb none">—</span>') . '</td>';
                     break;
                 case 'yt':
                     $yid = youtube_id($v);
@@ -745,21 +770,7 @@ if ($action === 'edit') {
                 . '<option value="1"' . ($on ? ' selected' : '') . '>แสดง</option><option value="0"' . ($on ? '' : ' selected') . '>ไม่แสดง</option></select></div></div>';
         }
         if ($type === 'upload_image' || $type === 'upload_file') {
-            $kind = $type === 'upload_image' ? 'image' : 'doc';
-            $isImg = $kind === 'image' || preg_match('/\.(jpe?g|png|webp|gif)$/i', $val);
-            $h .= '<input type="hidden" name="' . e($col) . '" value="' . e($val) . '">';
-            if ($val !== '') {
-                $h .= $isImg && admin_thumb_src($val) !== ''
-                    ? '<img class="cover-prev" alt="" data-prev-for="' . e($col) . '" src="' . e(admin_thumb_src($val)) . '">'
-                    : '<p class="cur-file" data-prev-for="' . e($col) . '">' . ui_icon('file', 16) . e(basename($val)) . '</p>';
-                if (!$required) {
-                    $h .= '<label class="chk"><input type="checkbox" name="' . e($col) . '__clear" value="1"> ลบไฟล์ปัจจุบัน</label>';
-                }
-            } elseif ($isImg) {
-                $h .= '<img class="cover-prev empty" alt="" data-prev-for="' . e($col) . '" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">';
-            }
-            $h .= '<input class="filein" type="file" id="f_' . e($col) . '" name="' . e($col) . '__file" accept="' . e(upload_accept_attr($kind)) . '"' . ($isImg ? ' data-preview="' . e($col) . '"' : '') . ($kind === 'image' ? ' data-max="' . upload_max_bytes('image') . '"' : '') . '>'
-                . '<small class="hint">' . ($val !== '' ? 'เลือกไฟล์ใหม่เพื่อเปลี่ยน · ' : '') . ($kind === 'image' ? 'รูป JPG, PNG, WebP' : 'เลือกไฟล์ได้เลย ระบบใส่ชนิดและขนาดไฟล์ให้ ·') . ' ' . upload_limit_text($kind) . '</small>';
+            $h .= ui_upload_field('f_' . $col, $col, $val, $type === 'upload_image' ? 'image' : 'doc', $req);
             return $h . '</div></div>';
         }
         if ($type === 'upload_images') {
@@ -1047,7 +1058,7 @@ if ($action === 'settings') {
     };
 
     admin_layout_start('ตั้งค่าเว็บไซต์', $user, 'settings');
-    echo '<form method="post" class="form settings" novalidate action="' . e(a_url(['a' => 'settings_save'])) . '">' . csrf_field();
+    echo '<form method="post" class="form settings" novalidate enctype="multipart/form-data" action="' . e(a_url(['a' => 'settings_save'])) . '">' . csrf_field();
     foreach (SETTINGS_GROUPS as $gk => $g) {
         // ข้อมูลการจัดงานเปิดไว้เสมอ หมวดอื่นไม่บังคับ พับไว้ กดเปิดเมื่อต้องการแก้ (เปิดเองถ้ามีช่องผิด)
         $main = $gk === 'event';
@@ -1084,6 +1095,9 @@ if ($action === 'settings') {
                     echo '<div class="lt"><span class="lt-b" title="' . e($lname) . '">' . $badge . '</span>' . $input($k . $suf, $type, $max, false, $label . ' (' . $lname . ')') . '</div>';
                 }
                 echo '</div><small class="hint">เว้นว่าง = แสดงภาษาไทย</small></details>';
+            } elseif ($type === 'image') {
+                echo ui_upload_field('s_' . $k, $k, $valOf($k), 'image', $req, $k === 'mascot_image' ? MASCOT_DEFAULT : '')
+                    . (isset($errs[$k]) ? '<p class="ferr" role="alert">' . e($errs[$k]) . '</p>' : '') . '<small class="hint">' . e($hint) . '</small>';
             } else {
                 echo $input($k, $type, $max, $req, $label) . ($hint !== '' ? '<small class="hint">' . e($hint) . '</small>' : '');
             }

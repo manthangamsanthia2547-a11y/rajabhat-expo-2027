@@ -38,6 +38,18 @@ declare(strict_types=1);
         <h2 class="text-gold-champagne mb-3 font-bold"><?= e(t('ติดต่อเรา', 'Contact Us')) ?></h2>
         <p class="text-pearl-soft text-sm"><?= e(t('มีคำถามเกี่ยวกับงาน ส่งข้อความถึงทีมงานได้ที่หน้าติดต่อเรา', 'Questions about the expo? Send the team a message.')) ?></p>
         <a class="footer-link mt-1 inline-flex min-h-9 items-center text-sm" href="<?= e(page_url('contact')) ?>"><?= e(t('ติดต่อทีมงาน', 'Contact the team')) ?></a>
+        <?php if (($channels = site_channels()) !== []): ?>
+        <ul class="qr-list" aria-label="<?= e(t('QR Code ช่องทางติดต่อ', 'Contact QR codes')) ?>">
+          <?php foreach ($channels as $c): ?>
+          <li>
+            <a class="qr-item" href="<?= e($c['image']) ?>" target="_blank" rel="noopener" data-qr data-qr-title="<?= e($c['title']) ?>" data-qr-url="<?= e($c['url']) ?>" data-qr-open="<?= e(t('เปิดลิงก์', 'Open link')) ?>" data-qr-close="<?= e(t('ปิด', 'Close')) ?>" title="<?= e(t('ดู QR Code ขนาดใหญ่', 'View larger QR code')) ?>">
+              <img src="<?= e($c['image']) ?>" alt="<?= e($c['alt']) ?>" loading="lazy" decoding="async">
+              <span><?= e($c['title']) ?></span>
+            </a>
+          </li>
+          <?php endforeach; ?>
+        </ul>
+        <?php endif; ?>
       </div>
     </div>
     <div class="<?= WRAP_CLASS ?> footer-bottom-bar relative flex flex-wrap items-center justify-between gap-x-4 py-3.5 text-sm">
@@ -57,7 +69,7 @@ declare(strict_types=1);
       <a href="<?= e(page_url('register')) ?>" class="mascot-cta"><?= e(t('ลงทะเบียนเลย →', 'Register now →')) ?></a>
     </div>
     <button type="button" class="mascot-figure" aria-label="<?= e(t('ทักทายน้อง', 'Say hi')) ?>">
-      <img src="<?= e(asset_url('assets/media/brand/mascot.webp')) ?>" alt="" width="399" height="640" loading="lazy" decoding="async">
+      <img src="<?= e(asset_url(($mascot = site_mascot())['src'])) ?>" alt="" width="<?= $mascot['w'] ?>" height="<?= $mascot['h'] ?>" loading="lazy" decoding="async">
       <span class="mascot-shadow" aria-hidden="true"></span>
       <span class="mascot-hello" aria-hidden="true">สวัสดีครับ 👋</span>
     </button>

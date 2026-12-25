@@ -1,6 +1,7 @@
 /* ==========================================================================
    Mascot "น้องราชภัฏ" — Floating character on the right edge (Royal Blue & Gold)
    ========================================================================== */
+:root { --mascot-w: clamp(80px, 6.4vw, 104px); }
 .site-mascot {
   position: fixed;
   left: auto;
@@ -22,7 +23,7 @@
   pointer-events: auto;
   position: relative;
   display: block;
-  width: clamp(116px, 9.2vw, 154px);
+  width: var(--mascot-w);
   padding: 0;
   border: 0;
   background: none;
@@ -33,6 +34,9 @@
   display: block;
   width: 100%;
   height: auto;
+  max-height: 170px;
+  object-fit: contain;
+  object-position: 50% 100%;
   position: relative;
   z-index: 1;
   transform-origin: 50% 100%;
@@ -119,21 +123,24 @@
 
 @media (min-width: 768px) {
   body.has-mascot .back-to-top {
-    right: calc(clamp(8px, 1.4vw, 20px) + clamp(116px, 9.2vw, 154px) + 0.75rem);
+    right: calc(clamp(8px, 1.4vw, 20px) + var(--mascot-w) + 0.75rem);
   }
 }
 
 @media (max-width: 767px) {
+  :root { --mascot-w: 56px; }
   .site-mascot { display: flex; right: 6px; }
+  /* scrolling down to read: step aside so no content is covered; scrolling up brings it back */
+  .site-mascot.is-tucked { transform: translateY(110%); visibility: hidden; transition: transform 0.3s ease, visibility 0s 0.3s; }
   .site-mascot[hidden] { display: none; }
-  .mascot-figure { width: 86px; margin-bottom: 4px; }
+  .mascot-figure { margin-bottom: 4px; }
   .mascot-bubble { max-width: 170px; font-size: 0.78rem; padding: 0.6rem 1.7rem 0.65rem 0.8rem; }
-  body.has-mascot .back-to-top { right: calc(6px + 86px + 0.5rem); bottom: 1rem; }
+  body.has-mascot .back-to-top { right: calc(6px + var(--mascot-w) + 0.5rem); bottom: 1rem; }
 }
 
 .mascot-hello {
   position: absolute;
-  left: 50%;
+  right: 0;
   bottom: calc(100% + 6px);
   z-index: 2;
   white-space: nowrap;
@@ -147,27 +154,27 @@
   border: 1.5px solid rgba(214, 173, 104, 0.72);
   box-shadow: 0 8px 20px -8px rgba(11, 47, 131, 0.38);
   opacity: 0;
-  transform: translate(-50%, 8px) scale(0.8);
-  transform-origin: 50% 100%;
+  transform: translateY(8px) scale(0.8);
+  transform-origin: 100% 100%;
   pointer-events: none;
   transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 .mascot-hello::after {
   content: "";
   position: absolute;
-  left: 50%;
+  right: calc(var(--mascot-w) / 2 - 5px);
   top: 100%;
   width: 10px;
   height: 10px;
   background: #ffffff;
   border-right: 1.5px solid rgba(214, 173, 104, 0.72);
   border-bottom: 1.5px solid rgba(214, 173, 104, 0.72);
-  transform: translate(-50%, -5px) rotate(45deg);
+  transform: translateY(-5px) rotate(45deg);
 }
 .mascot-figure:hover .mascot-hello,
 .mascot-figure:focus-visible .mascot-hello {
   opacity: 1;
-  transform: translate(-50%, 0) scale(1);
+  transform: none;
 }
 .site-mascot.is-talking .mascot-hello { opacity: 0; }
 @media (max-width: 767px) {

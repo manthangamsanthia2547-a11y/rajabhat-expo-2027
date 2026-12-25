@@ -269,6 +269,25 @@ const ADMIN_ENTITIES = [
             ['url',   'ลิงก์', 'link', 500, false],
         ],
     ],
+    'channels' => [
+        'label'     => 'ช่องทางติดต่อ (QR)',
+        'icon'      => 'qr',
+        'singular'  => 'ช่องทาง',
+        'sub'       => 'QR Code ในส่วนท้ายเว็บ เช่น LINE, Facebook · ผู้ชมกดที่ QR เพื่อดูภาพขยาย',
+        'search'    => ['title', 'title_en', 'title_zh'],
+        'table'     => 'contact_channels',
+        'new_order' => 'bottom',
+        'order_by'  => 'sort_order ASC, id ASC',
+        'columns'   => [['image', 'QR Code', 'thumb'], ['title', 'ชื่อช่องทาง', 'text'], ['url', 'ลิงก์', 'link'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
+        'preview'   => [null, null],
+        'i18n'      => ['title'],
+        'fields'    => [
+            ['title',     'ชื่อช่องทาง',         'text',         100, true],
+            ['image',     'รูป QR Code',       'upload_image', 500, true],
+            ['image_alt', 'คำอธิบายรูป',        'alt',          300, false],
+            ['url',       'ลิงก์ (ไม่บังคับ)',    'url',          500, false],
+        ],
+    ],
     // หน้าเกี่ยวกับงาน: เลือกส่วนจาก dropdown แล้วฟอร์มแสดงเฉพาะช่องที่ส่วนนั้นใช้ (forms)
     'about' => [
         'label'        => 'เกี่ยวกับงาน',

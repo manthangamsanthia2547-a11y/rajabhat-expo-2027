@@ -81,7 +81,7 @@ function db_value(string $sql, array $params = [])
     return $v === false ? null : $v;
 }
 
-const DB_SCHEMA_VERSION = '15';
+const DB_SCHEMA_VERSION = '16';
 
 /** แบบฟอร์มลงทะเบียนตามลำดับการ์ดเดิม (ต้องตรงกับ registration_card_types()) */
 const REGISTRATION_FORM_CODES = ['presenter', 'individual', 'group', 'booth'];
@@ -313,6 +313,19 @@ function db_extra_tables(): array
             sort_order INT NOT NULL DEFAULT 0,
             updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             KEY idx_section_sort (section, sort_order)) $tail",
+        // v16: ช่องทางติดต่อพร้อม QR Code ที่ส่วนท้ายเว็บ
+        'contact_channels' => "CREATE TABLE IF NOT EXISTS contact_channels (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(100) NOT NULL,
+            title_en VARCHAR(100) NOT NULL DEFAULT '',
+            title_zh VARCHAR(100) NOT NULL DEFAULT '',
+            url VARCHAR(500) NOT NULL DEFAULT '',
+            image VARCHAR(500) NOT NULL DEFAULT '',
+            image_alt VARCHAR(500) NOT NULL DEFAULT '',
+            published TINYINT(1) NOT NULL DEFAULT 1,
+            sort_order INT NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            KEY idx_sort (sort_order)) $tail",
     ];
 }
 
