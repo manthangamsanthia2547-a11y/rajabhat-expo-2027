@@ -48,8 +48,11 @@ const NAV_ITEMS = [
     ['profile', 'โปรไฟล์', 'Profile'],
     ['register', 'ลงทะเบียน', 'Register'],
     ['statistics', 'สถิติผู้เข้าร่วมงาน', 'Event Statistics'],
-    ['contact', 'ติดต่อเรา', 'Contact'],   // ไม่แสดงในเมนูหลัก ใช้ลิงก์ตรงแทน
+    ['contact', 'ติดต่อเรา', 'Contact'],
 ];
+
+/** จำนวนรายการแรกของ NAV_ITEMS ที่เป็นเมนูตั้งต้น (เมนูจริงอยู่ในตาราง menu_items ดู site_menu()) */
+const NAV_MENU_COUNT = 12;
 
 const WRAP_CLASS  = 'mx-auto w-full max-w-[1376px] px-5 sm:px-8 lg:px-12';
 const FIELD_CLASS = 'field-soft';

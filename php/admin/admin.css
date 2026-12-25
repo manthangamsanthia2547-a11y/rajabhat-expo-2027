@@ -121,6 +121,7 @@ a.pg:hover{background:#e9eef6}
 
 /* ---------- ฟอร์ม ---------- */
 .form{padding:1.2rem 1.4rem}
+.frow[hidden],.btn[hidden]{display:none!important}
 .frow{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem;margin-bottom:1rem;min-width:0}
 .frow>label{font-weight:700;color:var(--navy)}
 .frow>div{min-width:0}

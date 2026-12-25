@@ -307,7 +307,8 @@ function member_auth_oauth_callback(): never
                 'policy_hash' => registration_policy_hash(),
                 'policy_text' => registration_policy_text(),
                 'policy_locale' => $oauthLang !== '' ? $oauthLang : 'th',
-                'acknowledged_at' => date('Y-m-d H:i:s'),
+                // ทางนี้ไม่ผ่านหน้า register-start ผู้สมัครจึงยังไม่ได้กดรับทราบ: ให้ติ๊กในแบบฟอร์มแทน
+                'acknowledged_at' => '',
                 'created_at' => time(),
                 'lang' => $oauthLang,
             ];

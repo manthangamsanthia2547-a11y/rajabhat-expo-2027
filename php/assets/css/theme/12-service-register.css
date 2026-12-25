@@ -745,6 +745,7 @@ select.reg-input { cursor: pointer; }
   line-height: 1.65;
 }
 .reg-policy-ack input { flex: none; width: 1.12rem; height: 1.12rem; margin-top: 0.2rem; accent-color: #a67c36; }
+.reg-policy-ack:has(.is-invalid) { border-color: #d93025; background: #fff7f6; }
 .reg-provider-panel {
   padding: 1.15rem;
   border: 1px solid rgba(172, 142, 81, 0.34);

@@ -194,6 +194,12 @@ function registration_flow(): ?array
     return $flow;
 }
 
+/** ผู้สมัครกดรับทราบประกาศความเป็นส่วนตัวแล้วหรือยัง (คนที่มาจากหน้า login ด้วย Google จะยังไม่ได้กด) */
+function registration_flow_acknowledged(array $flow): bool
+{
+    return (string) ($flow['acknowledged_at'] ?? '') !== '';
+}
+
 function registration_form_value(string $key, array $old, array $identity, string $default = ''): string
 {
     if (array_key_exists($key, $old) && is_string($old[$key])) {
@@ -690,6 +696,15 @@ function registration_submit(): never
         $old[$key] = $value;
         return $value;
     };
+    if (!registration_flow_acknowledged($flow)) {
+        if (post_str('ack_privacy') === '1' && hash_equals((string) ($flow['policy_hash'] ?? ''), post_str('policy_hash'))) {
+            // บันทึกเวลาที่กดรับทราบจริง และจำไว้ถ้าต้องกลับไปแก้ช่องอื่น
+            $flow['acknowledged_at'] = date('Y-m-d H:i:s');
+            $_SESSION['registration_flow'] = $flow;
+        } else {
+            $errors[] = 'กรุณาอ่านและทำเครื่องหมายรับทราบประกาศความเป็นส่วนตัวก่อนลงทะเบียน';
+        }
+    }
     $title = $read('title', 30);
     $firstTh = $read('first_name_th', 100);
     $lastTh = $read('last_name_th', 100);
@@ -808,7 +823,7 @@ function registration_submit(): never
                 $firstTh, $lastTh, $firstEn, $lastEn, $phone, (string) $flow['participant_type'], $participantCategory,
                 $expectedMode === 'group' ? $memberType : '', $day, $organization, $province, $policyHash,
                 (string) ($flow['policy_locale'] ?? 'th'), $policyText,
-                (string) ($flow['acknowledged_at'] ?? date('Y-m-d H:i:s')),
+                (string) $flow['acknowledged_at'],
             ]
         );
         $id = (int) $pdo->lastInsertId();

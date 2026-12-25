@@ -31,6 +31,7 @@
   }
 
   function checkField(field, d) {
+    if (field.type === 'checkbox') return field.required && !field.checked ? d.msgAck : '';
     var v = field.type === 'password' ? (field.value || '') : (field.value || '').trim();
     if (field.required && v === '') {
       return (field.tagName === 'SELECT' ? d.msgSelect : d.msgRequired).replace('{field}', labelOf(field));
@@ -70,7 +71,7 @@
     var rows = [];
     form.querySelectorAll('.service-field').forEach(function (wrap) {
       var f = wrap.querySelector('input, select, textarea');
-      if (!f || f.type === 'hidden' || f.type === 'password') return;
+      if (!f || f.type === 'hidden' || f.type === 'password' || f.type === 'checkbox') return;
       var v = (f.value || '').trim();
       if (v !== '') rows.push([labelOf(f), v]);
     });

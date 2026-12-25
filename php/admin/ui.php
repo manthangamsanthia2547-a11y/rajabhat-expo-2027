@@ -106,6 +106,7 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
     ];
     $groups = [
         ''                    => [''],
+        'โครงสร้างเว็บไซต์'     => ['menu', 'about'],
         'หน้าแรก'             => ['banners', 'highlights', 'videos'],
         'ข่าวประชาสัมพันธ์'      => ['news', 'categories'],
         'กิจกรรมในงาน'         => ['events', 'speakers', 'themes'],

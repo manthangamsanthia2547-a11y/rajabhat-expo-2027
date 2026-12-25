@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * ข้อมูลการจัดงาน Rajabhat Expo 2027 (จากเอกสาร "นำเสนอการจัดงาน")
  * ทุกข้อความเก็บเป็นคู่ [ภาษาไทย, English] แล้วแสดงผลด้วย tr()
- * แก้ไข/เพิ่มข้อมูลได้ที่ไฟล์นี้ไฟล์เดียว
+ * แก้ไข/เพิ่มข้อมูลที่หลังบ้าน เมนู "เกี่ยวกับงาน" (ไฟล์นี้เป็นค่าตั้งต้นและค่าสำรองเมื่อใช้ฐานข้อมูลไม่ได้)
  */
 
 function tr(array $pair): string
@@ -12,7 +12,8 @@ function tr(array $pair): string
     return t((string) ($pair[0] ?? ''), (string) ($pair[1] ?? ($pair[0] ?? '')));
 }
 
-function event_info(): array
+/** ข้อความตั้งต้นเท่านั้น — ข้อมูลจริงอยู่ในตาราง about_items (อ่านด้วย event_info() ใน lib/about.php) */
+function event_info_defaults(): array
 {
     return [
         'overview' => [
