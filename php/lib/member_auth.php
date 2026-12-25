@@ -140,6 +140,7 @@ function member_auth_login_submit(): never
             'authenticated_at' => time(),
             'last_activity' => time(),
             'auth_provider' => 'create',
+            'pw_key' => hash('sha256', $storedHash),   // รหัสผ่านถูกเปลี่ยน = session นี้หลุด
         ];
         $_SESSION['member_auth_message'] = 'signed_in';
         header('Location: ' . page_url('profile'));
@@ -354,11 +355,12 @@ function member_auth_current_user(): ?array
     }
     try {
         $row = db_row(
-            'SELECT id, auth_provider, provider_subject, (password_hash IS NOT NULL AND password_hash <> \'\') AS has_password, email, title_code, first_name_th, last_name_th, first_name_en, last_name_en, phone, participant_type, participant_category, attendance_day, registration_mode, organization, province, created_at FROM event_registrations WHERE id = ? LIMIT 1',
+            'SELECT id, auth_provider, provider_subject, (password_hash IS NOT NULL AND password_hash <> \'\') AS has_password, SHA2(COALESCE(password_hash, \'\'), 256) AS pw_key, email, title_code, first_name_th, last_name_th, first_name_en, last_name_en, phone, participant_type, participant_category, attendance_day, registration_mode, organization, province, created_at FROM event_registrations WHERE id = ? LIMIT 1',
             [$id]
         );
         $provider = (string) ($row['auth_provider'] ?? '');
-        $validCreateAccount = $provider === 'create' && (int) ($row['has_password'] ?? 0) === 1;
+        $validCreateAccount = $provider === 'create' && (int) ($row['has_password'] ?? 0) === 1
+            && hash_equals((string) $row['pw_key'], (string) ($_SESSION['member_auth']['pw_key'] ?? ''));
         $validOAuthAccount = in_array($provider, ['google', 'microsoft'], true)
             && is_string($row['provider_subject'] ?? null)
             && trim($row['provider_subject']) !== '';
@@ -367,6 +369,7 @@ function member_auth_current_user(): ?array
             $_SESSION['member_auth_message'] = 'signed_out';
             return null;
         }
+        unset($row['pw_key']);
         return $row;
     } catch (Throwable $e) {
         error_log('[expo] member session lookup failed: ' . $e->getMessage());
