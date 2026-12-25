@@ -94,6 +94,30 @@
     msg.hidden = true;
     bar.insertAdjacentElement('afterend', msg);
 
+    // คำอธิบายรูป (alt): เปิดเองหลังอัปรูป หรือเมื่อคลิกรูปในเนื้อหา · พิมพ์แล้วบันทึกลงรูปทันที
+    var altbar = document.createElement('div');
+    altbar.className = 'rte-linkbar rte-altbar';
+    altbar.hidden = true;
+    altbar.innerHTML = '<label>คำอธิบายรูป<input type="text" maxlength="200" placeholder="บอกสั้นๆ ว่าในรูปมีอะไร · เว้นว่างได้ ระบบใช้ชื่อข่าวแทน"></label><button type="button" class="mini gold">เสร็จ</button>';
+    msg.insertAdjacentElement('afterend', altbar);
+    var altInput = altbar.querySelector('input');
+    var altImg = null;
+    function openAlt(img, focus) {
+      altImg = img;
+      altInput.value = img.getAttribute('alt') || '';
+      altbar.hidden = false;
+      if (focus) { altInput.focus(); }
+    }
+    function closeAlt() { altbar.hidden = true; altImg = null; }
+    altInput.addEventListener('input', function () { if (altImg) { altImg.setAttribute('alt', altInput.value.trim()); } });
+    altInput.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeAlt(); restoreRange(); }
+    });
+    altbar.querySelector('button').addEventListener('click', function () { closeAlt(); restoreRange(); });
+    area.addEventListener('click', function (ev) {
+      if (ev.target.tagName === 'IMG') { openAlt(ev.target, false); } else { closeAlt(); }
+    });
+
     function showMsg(text, kind) {
       msg.textContent = text;
       msg.className = 'rte-msg ' + (kind || '');
@@ -118,6 +142,7 @@
       root.classList.add('rte-busy');
       showMsg('กำลังอัปโหลดรูป ' + files.length + ' ไฟล์…', 'busy');
       var errors = [];
+      var lastUrl = '';
       var chain = Promise.resolve();
       files.forEach(function (file) {
         chain = chain.then(function () {
@@ -126,6 +151,7 @@
               restoreRange();
               exec('insertHTML', '<img src="' + esc(res.url) + '" alt=""><p><br></p>');
               saveRange();
+              lastUrl = res.url;
             } else {
               errors.push(file.name + ': ' + ((res && res.error) || 'อัปโหลดไม่สำเร็จ'));
             }
@@ -135,11 +161,14 @@
       chain.then(function () {
         root.classList.remove('rte-busy');
         if (errors.length) { showMsg(errors.join(' / '), 'error'); } else { showMsg('', ''); }
+        var added = Array.prototype.filter.call(area.querySelectorAll('img'), function (im) { return lastUrl && im.getAttribute('src') === lastUrl; }).pop();
+        if (added) { openAlt(added, true); }
       });
     });
 
     function setCodeMode(on) {
       if (on === codeMode) { return; }
+      closeAlt();
       if (on) {
         source.value = area.innerHTML;
         area.hidden = true;

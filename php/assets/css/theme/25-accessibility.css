@@ -1,0 +1,85 @@
+/* ==========================================================
+   Accessibility menu, tooltips and display modes
+   Settings are classes on <html>: a11y-size-1..3, a11y-contrast, a11y-gray, a11y-links, a11y-still
+   ========================================================== */
+.a11y { position: fixed; left: clamp(8px, 1.4vw, 20px); bottom: calc(1rem + var(--ck-h, 0px)); z-index: 46; }
+/* phones: step aside while scrolling down, like the mascot; keyboard focus always brings it back */
+@media (max-width: 767px) {
+  .a11y { transition: transform .3s ease; }
+  .a11y.is-tucked:not(:focus-within) { transform: translateX(-160%); }
+}
+.a11y[hidden], .a11y-panel[hidden], .tip[hidden] { display: none; }
+.a11y-btn {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
+  border: 2px solid #fff; background: #0b2f83; color: #fff; box-shadow: 0 10px 24px -8px rgba(7, 23, 61, .6);
+}
+.a11y-btn:hover { background: #1e4fb8; }
+.a11y-panel {
+  position: absolute; left: 0; bottom: calc(100% + 10px); width: min(290px, calc(100vw - 24px)); max-height: min(70vh, 480px); overflow: auto;
+  padding: 1rem; border: 1px solid rgba(214, 173, 104, .6); border-radius: 20px; background: #fff; color: #07173d;
+  box-shadow: 0 24px 60px -18px rgba(7, 23, 61, .55);
+}
+.a11y-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+.a11y-head h2 { font-size: 1.1rem; font-weight: 800; }
+.a11y-x { width: 44px; height: 44px; margin: -.4rem -.4rem -.4rem 0; border-radius: 50%; font-size: 1.5rem; line-height: 1; color: #0b2f83; cursor: pointer; }
+.a11y-x:hover { background: #eef3fc; }
+.a11y-size { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .4rem; padding: .35rem; border-radius: 14px; background: #eef3fc; }
+.a11y-size button { min-width: 52px; height: 44px; border-radius: 10px; background: #0b2f83; color: #fff; font-weight: 800; cursor: pointer; }
+.a11y-size button[aria-disabled="true"] { background: #c3cde2; color: #33415f; cursor: default; }
+.a11y-size span { font-weight: 700; }
+.a11y-opt { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0 .5rem; border-radius: 10px; text-align: left; font-weight: 600; cursor: pointer; }
+.a11y-opt:hover { background: #f3f6fc; }
+.a11y-opt i, .ck-switch { position: relative; flex: none; width: 44px; height: 26px; border-radius: 999px; background: #7a869f; transition: background .15s; }
+.a11y-opt i::after, .ck-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.a11y-opt[aria-checked="true"] i, .ck-switch:checked { background: #0b2f83; }
+.a11y-opt[aria-checked="true"] i::after, .ck-switch:checked::after { transform: translateX(18px); }
+.a11y-reset { width: 100%; min-height: 44px; margin-top: .6rem; border: 1.5px solid #0b2f83; border-radius: 999px; color: #0b2f83; font-weight: 700; cursor: pointer; }
+.a11y-reset:hover { background: #0b2f83; color: #fff; }
+.a11y :focus-visible, .a11y-btn:focus-visible { outline: 3px solid #d6ad68; outline-offset: 2px; }
+
+.tip {
+  position: fixed; z-index: 90; width: max-content; max-width: min(260px, calc(100vw - 12px)); padding: .4rem .75rem; border-radius: 10px;
+  background: #07173d; color: #fff; font-size: .85rem; font-weight: 600; line-height: 1.4; box-shadow: 0 8px 20px -8px rgba(7, 23, 61, .7);
+}
+
+/* Text size: zoom also scales the many sizes set in px */
+.a11y-size-1 body { zoom: 1.1; }
+.a11y-size-2 body { zoom: 1.2; }
+.a11y-size-3 body { zoom: 1.3; }
+@media (min-width: 1024px) {
+  .a11y-size-2 body { zoom: 1.25; }
+  .a11y-size-3 body { zoom: 1.5; }
+}
+
+/* On <html> a filter does not break position: fixed */
+html.a11y-gray { filter: grayscale(1); }
+html.a11y-links body a { text-decoration: underline !important; text-underline-offset: .2em; }
+
+/* Stop animations: jump straight to the final state so nothing stays hidden */
+html.a11y-still { scroll-behavior: auto !important; }
+html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after {
+  animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+}
+html.a11y-still .reveal-item { opacity: 1 !important; transform: none !important; }
+
+/* High contrast: black page, white text, yellow links. ":not(#z)" only raises specificity above the theme's own !important rules */
+html.a11y-contrast, html.a11y-contrast:not(#z) body { background: #000 !important; }
+html.a11y-contrast:not(#z) body *, html.a11y-contrast:not(#z) body *::before, html.a11y-contrast:not(#z) body *::after {
+  background-color: transparent !important; background-image: none !important; color: #fff !important; -webkit-text-fill-color: currentColor !important;
+  border-color: #fff !important; box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important;
+}
+html.a11y-contrast:not(#z) body a, html.a11y-contrast:not(#z) body a * { color: #ff0 !important; }
+html.a11y-contrast:not(#z) body :is(button, [class*="btn"], input, select, textarea, dialog, .header-bar, [id="mobile-nav"], .a11y-panel, .ck-bar, .tip, .mascot-bubble, .mascot-hello, .back-to-top, [class*="badge"], .hero-cta-overlay > a) { background-color: #000 !important; }
+html.a11y-contrast:not(#z) body :is(button, input, select, textarea, [class*="btn"], .tip, .a11y-panel, .ck-bar, .mascot-bubble) { border: 1px solid #fff !important; }
+html.a11y-contrast:not(#z) body .mascot-figure { border: 0 !important; background-color: transparent !important; }
+html.a11y-contrast:not(#z) body :is(.qr-item img, .qr-dlg-img, .header-logo-expo, .header-logo-seal) { background-color: #fff !important; }
+html.a11y-contrast:not(#z) body :is(canvas, .tilt-glare, .fx-ring, .fx-shine) { display: none !important; }
+html.a11y-contrast:not(#z) body :is(.a11y-opt i, .ck-switch) { border: 2px solid #fff !important; background-color: #000 !important; }
+html.a11y-contrast:not(#z) body :is(.a11y-opt i, .ck-switch)::after { top: 1px; left: 1px; background-color: #fff !important; }
+html.a11y-contrast:not(#z) body :is(.a11y-opt[aria-checked="true"] i, .ck-switch:checked), html.a11y-contrast:not(#z) body .hero-dots .hero-dot.is-active { background-color: #ff0 !important; }
+html.a11y-contrast:not(#z) body :is(.a11y-opt[aria-checked="true"] i, .ck-switch:checked)::after { background-color: #000 !important; }
+html.a11y-contrast:not(#z) body :is([aria-current="page"], [aria-current="true"], .lang-pill-active) { outline: 2px solid #ff0 !important; outline-offset: -2px; }
+html.a11y-contrast:not(#z) body :focus-visible { outline: 3px solid #0ff !important; outline-offset: 2px; }
+
+@media print { .a11y, .tip { display: none !important; } }

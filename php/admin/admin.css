@@ -223,6 +223,9 @@ meter::-moz-meter-bar{background:var(--blue);border-radius:8px}
 .rte-reset{grid-column:1/-1;border:1px solid #c8d3e5;border-radius:8px;background:#f3f6fb;color:var(--navy);font:inherit;font-size:.82rem;padding:.25rem;cursor:pointer}
 .rte-linkbar{display:flex;gap:.5rem;align-items:center;padding:.55rem .7rem;background:#fbf6e8;border-bottom:1px solid #e8d4a4}
 .rte-linkbar[hidden]{display:none}
+.rte-altbar label{display:flex;flex:1;align-items:center;gap:.6rem;margin:0;font-weight:700;color:var(--navy);white-space:nowrap}
+.rte-altbar input{flex:1;min-width:0;padding:.45rem .7rem;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:400}
+@media(max-width:640px){.rte-altbar label{flex-direction:column;align-items:stretch;gap:.3rem}}
 .rte-url{flex:1;min-width:0}
 .rte-area,.rte-source{display:block;width:100%;min-height:380px;max-height:70vh;overflow:auto;padding:1rem 1.2rem;border:0;border-radius:0 0 13px 13px;background:#fff;color:var(--ink);line-height:1.75;font-size:1rem}
 .rte-area[hidden],.rte-source[hidden]{display:none}

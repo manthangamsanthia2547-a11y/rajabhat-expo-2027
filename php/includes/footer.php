@@ -54,7 +54,11 @@ declare(strict_types=1);
     </div>
     <div class="<?= WRAP_CLASS ?> footer-bottom-bar relative flex flex-wrap items-center justify-between gap-x-4 py-3.5 text-sm">
       <span>© 2027 Rajabhat Expo · NRRU</span>
-      <a href="<?= e(page_url('design-system')) ?>" class="footer-link inline-flex min-h-11 items-center">Design System</a>
+      <div class="footer-cookie">
+        <a href="<?= e(page_url('cookie-policy')) ?>" class="footer-link inline-flex min-h-11 items-center"><?= e(t('นโยบายคุกกี้', 'Cookie policy')) ?></a>
+        <button type="button" class="footer-link min-h-11 items-center" data-cookie-settings hidden><?= e(t('ตั้งค่าคุกกี้', 'Cookie settings')) ?></button>
+        <a href="<?= e(page_url('design-system')) ?>" class="footer-link inline-flex min-h-11 items-center">Design System</a>
+      </div>
     </div>
   </footer>
   <div id="scroll-progress" class="scroll-progress-bar" aria-hidden="true"></div>
@@ -69,11 +73,14 @@ declare(strict_types=1);
       <a href="<?= e(page_url('register')) ?>" class="mascot-cta"><?= e(t('ลงทะเบียนเลย →', 'Register now →')) ?></a>
     </div>
     <button type="button" class="mascot-figure" aria-label="<?= e(t('ทักทายน้อง', 'Say hi')) ?>">
-      <img src="<?= e(asset_url(($mascot = site_mascot())['src'])) ?>" alt="" width="<?= $mascot['w'] ?>" height="<?= $mascot['h'] ?>" loading="lazy" decoding="async">
+      <img src="<?= e(asset_url(($mascot = site_mascot())['src'])) ?>" alt="<?= e(t('มาสคอตงาน Rajabhat Expo 2027', 'Rajabhat Expo 2027 mascot')) ?>" width="<?= $mascot['w'] ?>" height="<?= $mascot['h'] ?>" loading="lazy" decoding="async">
       <span class="mascot-shadow" aria-hidden="true"></span>
       <span class="mascot-hello" aria-hidden="true">สวัสดีครับ 👋</span>
     </button>
   </div>
+  <?php require __DIR__ . '/accessibility.php'; ?>
+  <script defer src="<?= e(asset_url('assets/js/cookie-consent.js')) ?>"></script>
+  <script defer src="<?= e(asset_url('assets/js/accessibility.js')) ?>"></script>
   <script defer src="<?= e(asset_url('assets/js/thai-digits.js')) ?>"></script>
   <script defer src="<?= e(asset_url('assets/js/interactions.js')) ?>"></script>
 </body>

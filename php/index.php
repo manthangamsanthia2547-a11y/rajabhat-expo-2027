@@ -8,6 +8,7 @@ require_once __DIR__ . '/lib/assets.php';
 require_once __DIR__ . '/lib/db.php';
 require_once __DIR__ . '/lib/content.php';
 require_once __DIR__ . '/lib/security.php';
+require_once __DIR__ . '/lib/consent.php';
 require_once __DIR__ . '/lib/tracking.php';
 require_once __DIR__ . '/lib/contact.php';
 require_once __DIR__ . '/lib/richtext.php';
@@ -46,6 +47,7 @@ $routes = [
     'register-oauth' => __DIR__ . '/pages/register_oauth.php',
     'statistics'    => __DIR__ . '/pages/statistics.php',
     'contact'       => __DIR__ . '/pages/contact.php',
+    'cookie-policy' => __DIR__ . '/pages/cookie_policy.php',
     'design-system' => __DIR__ . '/pages/design-system.php',
 ];
 
@@ -157,6 +159,7 @@ if ($page === 'contact') {
     }
 }
 
+consent_drop_analytics_cookies();
 if (!$notFound) {
     track_page_view($page);
     if ($page === 'news') {
