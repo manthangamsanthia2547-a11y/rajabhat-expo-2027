@@ -695,6 +695,42 @@ function registration_submit_fail(array $flow, array $errors, array $old): never
     registration_redirect_form($flow);
 }
 
+/**
+ * ตรวจข้อมูลผู้สมัคร ใช้ร่วมกันทั้งตอนลงทะเบียนและตอนแก้ไขที่หน้าโปรไฟล์ (ตรวจอีเมลเฉพาะเมื่อมีคีย์ email)
+ *
+ * @param array<string, string> $v
+ * @return list<string>
+ */
+function registration_person_errors(array $v, bool $isGroup): array
+{
+    $errors = [];
+    if ($v['title'] === '') {
+        $errors[] = 'กรุณากรอกคำนำหน้า';
+    }
+    if (!array_key_exists($v['participant_category'], registration_participant_categories())) {
+        $errors[] = 'กรุณาเลือกประเภทผู้เข้าร่วม';
+    }
+    foreach (['first_name_th' => 'ชื่อภาษาไทย', 'last_name_th' => 'นามสกุลภาษาไทย', 'first_name_en' => 'ชื่อภาษาอังกฤษ', 'last_name_en' => 'นามสกุลภาษาอังกฤษ'] as $key => $label) {
+        if ($v[$key] === '') {
+            $errors[] = 'กรุณากรอก' . $label;
+        }
+    }
+    if (array_key_exists('email', $v) && !filter_var($v['email'], FILTER_VALIDATE_EMAIL)) {
+        $errors[] = 'กรุณากรอกอีเมลที่ถูกต้อง';
+    }
+    $digits = preg_replace('/\D/', '', $v['phone']) ?? '';
+    if (!preg_match('/^[0-9+() .-]{8,30}$/', $v['phone']) || strlen($digits) < 9 || strlen($digits) > 12) {
+        $errors[] = 'กรุณากรอกเบอร์โทรศัพท์ที่มีตัวเลข 9–12 หลัก';
+    }
+    if (!array_key_exists($v['day'], registration_day_options())) {
+        $errors[] = 'กรุณาเลือกวันที่เข้าร่วม';
+    }
+    if ($isGroup && $v['org'] === '') {
+        $errors[] = 'กรุณากรอกสถานศึกษา/หน่วยงาน';
+    }
+    return $errors;
+}
+
 function registration_submit(): never
 {
     $flow = registration_flow();
@@ -756,30 +792,7 @@ function registration_submit(): never
     $participantCategory = $read('participant_category', 60);
     $memberType = $read('member_type', 60);
 
-    if ($title === '') {
-        $errors[] = 'กรุณากรอกคำนำหน้า';
-    }
-    if (!array_key_exists($participantCategory, registration_participant_categories())) {
-        $errors[] = 'กรุณาเลือกประเภทผู้เข้าร่วม';
-    }
-    foreach ([[$firstTh, 'ชื่อภาษาไทย'], [$lastTh, 'นามสกุลภาษาไทย'], [$firstEn, 'ชื่อภาษาอังกฤษ'], [$lastEn, 'นามสกุลภาษาอังกฤษ']] as [$value, $label]) {
-        if ($value === '') {
-            $errors[] = 'กรุณากรอก' . $label;
-        }
-    }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'กรุณากรอกอีเมลที่ถูกต้อง';
-    }
-    $digits = preg_replace('/\D/', '', $phone) ?? '';
-    if (!preg_match('/^[0-9+() .-]{8,30}$/', $phone) || strlen($digits) < 9 || strlen($digits) > 12) {
-        $errors[] = 'กรุณากรอกเบอร์โทรศัพท์ที่มีตัวเลข 9–12 หลัก';
-    }
-    if (!array_key_exists($day, registration_day_options())) {
-        $errors[] = 'กรุณาเลือกวันที่เข้าร่วม';
-    }
-    if ($expectedMode === 'group' && $organization === '') {
-        $errors[] = 'กรุณากรอกสถานศึกษา/หน่วยงาน';
-    }
+    array_push($errors, ...registration_person_errors(array_replace($old, ['email' => $email]), $expectedMode === 'group'));
     $memberTypeOptions = ['student', 'university', 'teacher', 'general'];
     if ($expectedMode === 'group' && !in_array($memberType, $memberTypeOptions, true)) {
         $errors[] = 'กรุณาเลือกประเภทสมาชิก';
