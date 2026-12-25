@@ -10,7 +10,7 @@ if ($spId !== null && isset($speakers[$spId])) {
     echo render_page_start('speakers', t('ประวัติและหัวข้อบรรยายของวิทยากรผู้ทรงคุณวุฒิ', 'Speaker biography and session topic.'));
     ?>
     <article class="<?= PANEL_CLASS ?> speaker-detail-card mx-auto max-w-4xl overflow-hidden">
-      <?= render_img($sp['img'] ?? '', $sp['name'] ?? '', 'aspect-[1.15] h-full w-full bg-[#f0f1f4] object-cover object-[center_20%]') ?>
+      <?= render_img($sp['img'] ?? '', $sp['alt'] ?? $sp['name'] ?? '', 'aspect-[1.15] h-full w-full bg-[#f0f1f4] object-cover object-[center_20%]') ?>
       <div class="speaker-detail-body">
         <span class="badge-gold-soft mb-3 inline-block rounded-full px-3 py-1 text-xs font-bold">
           <?= e(t('วิทยากรผู้ทรงคุณวุฒิ', 'Keynote Speaker')) ?>
@@ -60,7 +60,7 @@ echo render_page_start('speakers', t('ผู้ทรงคุณวุฒิแ
     <?php foreach ($filtered as $idx => $sp): ?>
       <article class="<?= PANEL_CLASS ?> card-soft-hover flex flex-col overflow-hidden">
         <a href="<?= e(page_url('speakers', ['id' => $idx])) ?>" class="media-zoom-frame block bg-[#f0f1f4]">
-          <?= render_img($sp['img'] ?? '', $sp['name'] ?? '', 'aspect-[1.18] w-full object-cover object-[center_22%]') ?>
+          <?= render_img($sp['img'] ?? '', $sp['alt'] ?? $sp['name'] ?? '', 'aspect-[1.18] w-full object-cover object-[center_22%]') ?>
         </a>
         <div class="flex flex-1 flex-col p-5">
           <h2 class="text-royal-ink text-lg font-bold"><?= e($sp['name'] ?? '') ?></h2>

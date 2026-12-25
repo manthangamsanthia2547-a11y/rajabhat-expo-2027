@@ -100,6 +100,7 @@ if ($isPost) {
             $vals[$f[0]] = $v;
         }
         if ($errors !== []) {
+            upload_delete_unused(upload_request_files());   // บันทึกไม่ผ่าน: ไม่ทิ้งไฟล์ที่เพิ่งอัปค้างไว้
             $_SESSION['form_old'] = $_POST;
             $_SESSION['form_errors'] = $errors;   // แสดงใต้ช่องที่ผิด
             flash_set('error', 'บันทึกไม่สำเร็จ ' . count($errors) . ' ช่อง: ' . implode(' / ', $errors));
@@ -143,6 +144,7 @@ if ($isPost) {
                 if ($changed !== []) {
                     audit_log('update', $key, $id, audit_row_label($cur), $cur, implode(', ', $changed));
                 }
+                upload_delete_unused(upload_images_in($cur));   // รูปเดิมที่ถูกเปลี่ยนหรือลบออก
                 flash_set('ok', 'บันทึกการแก้ไขแล้ว');
             } else {
                 $vals['sort_order'] = next_sort_order($ent, $vals);
@@ -167,6 +169,7 @@ if ($isPost) {
             unset($_SESSION['form_old']);
         } catch (Throwable $e) {
             error_log('[expo-admin] save: ' . $e->getMessage());
+            upload_delete_unused(upload_request_files());
             $_SESSION['form_old'] = $_POST;
             $dup = $e instanceof PDOException && $e->getCode() === '23000';
             if ($dup && isset($vals['name'])) {
@@ -265,7 +268,7 @@ if ($isPost) {
             if ((int) $file['error'] === UPLOAD_ERR_NO_FILE) {
                 continue;
             }
-            [$path, $upErr] = upload_store($file, 'doc');
+            [$path, $upErr] = upload_store($file, 'doc', true);
             if ($upErr !== null) {
                 $errs[] = mb_substr((string) $file['name'], 0, 60) . ': ' . $upErr;
             } else {
@@ -329,7 +332,9 @@ if ($isPost) {
                 array_merge([$id], isset($ent['type']) ? [$ent['type']] : [])
             );
             audit_log('delete', $key, $id, audit_row_label($old), $old);
-            flash_set('ok', 'ลบรายการแล้ว · กู้คืนได้ที่เมนู "ประวัติการแก้ไข"');
+            $oldImages = upload_images_in($old);
+            upload_delete_unused($oldImages);
+            flash_set('ok', 'ลบรายการแล้ว · กู้คืน' . ($oldImages !== [] ? 'ข้อความ (ไม่รวมรูป) ' : '') . 'ได้ที่เมนู "ประวัติการแก้ไข"');
             a_redirect(['a' => 'list', 'e' => $key]);
         }
         a_redirect();
@@ -474,6 +479,12 @@ if ($action === 'list') {
         $searchCols = (array) $ent['search'];
         $where[] = '(' . implode(' OR ', array_map(fn ($c) => "$c LIKE ?", $searchCols)) . ')';
         array_push($params, ...array_fill(0, count($searchCols), $like));
+        // เนื้อหาเดิมบางส่วนเป็นเลขไทย: คำค้นที่มีตัวเลขให้หาทั้งสองแบบ
+        $likeTh = strtr($like, ['0' => '๐', '1' => '๑', '2' => '๒', '3' => '๓', '4' => '๔', '5' => '๕', '6' => '๖', '7' => '๗', '8' => '๘', '9' => '๙']);
+        if ($likeTh !== $like) {
+            $where[array_key_last($where)] = '(' . $where[array_key_last($where)] . ' OR ' . implode(' OR ', array_map(fn ($c) => "$c LIKE ?", $searchCols)) . ')';
+            array_push($params, ...array_fill(0, count($searchCols), $likeTh));
+        }
     }
     $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
     $total = (int) db_value("SELECT COUNT(*) FROM {$ent['table']}$whereSql", $params);
@@ -699,8 +710,8 @@ if ($action === 'edit') {
             } elseif ($isImg) {
                 $h .= '<img class="cover-prev empty" alt="" data-prev-for="' . e($col) . '" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">';
             }
-            $h .= '<input class="filein" type="file" id="f_' . e($col) . '" name="' . e($col) . '__file" accept="' . e(upload_accept_attr($kind)) . '"' . ($isImg ? ' data-preview="' . e($col) . '"' : '') . '>'
-                . '<small class="hint">' . ($val !== '' ? 'เลือกไฟล์ใหม่เพื่อเปลี่ยน · ' : '') . ($kind === 'image' ? 'รูป JPG, PNG, WebP, GIF' : 'เลือกไฟล์ได้เลย ระบบใส่ชนิดและขนาดไฟล์ให้ ·') . ' ' . upload_limit_text() . '</small>';
+            $h .= '<input class="filein" type="file" id="f_' . e($col) . '" name="' . e($col) . '__file" accept="' . e(upload_accept_attr($kind)) . '"' . ($isImg ? ' data-preview="' . e($col) . '"' : '') . ($kind === 'image' ? ' data-max="' . upload_max_bytes('image') . '"' : '') . '>'
+                . '<small class="hint">' . ($val !== '' ? 'เลือกไฟล์ใหม่เพื่อเปลี่ยน · ' : '') . ($kind === 'image' ? 'รูป JPG, PNG, WebP' : 'เลือกไฟล์ได้เลย ระบบใส่ชนิดและขนาดไฟล์ให้ ·') . ' ' . upload_limit_text($kind) . '</small>';
             return $h . '</div></div>';
         }
         if ($type === 'upload_images') {
@@ -711,7 +722,7 @@ if ($action === 'edit') {
                     . ($src !== '' ? '<img alt="" src="' . e($src) . '">' : '<span class="thumb none">—</span>') . '<span>เก็บรูปนี้</span></label>';
             }
             $h .= '</div><input class="filein" type="file" id="f_' . e($col) . '" name="' . e($col) . '__files[]" accept="' . e(upload_accept_attr('image')) . '" multiple>'
-                . '<small class="hint">เลือกได้หลายรูปพร้อมกัน · เอาเครื่องหมายถูกออกเพื่อลบรูปเดิม · ' . upload_limit_text() . ' ต่อรูป</small>';
+                . '<small class="hint">เลือกได้หลายรูปพร้อมกัน · เอาเครื่องหมายถูกออกเพื่อลบรูปเดิม · ' . upload_limit_text('image') . ' ต่อรูป</small>';
             return $h . '</div></div>';
         }
         if ($type === 'category') {
@@ -740,6 +751,10 @@ if ($action === 'edit') {
                 $h .= '<option value="' . e((string) $c) . '"></option>';
             }
             return $h . '</datalist><small class="hint">เลือกจากหมวดที่มีอยู่ (' . count($existing) . ' หมวด) หรือพิมพ์ชื่อหมวดใหม่</small></div></div>';
+        }
+        if ($type === 'alt') {
+            return $h . '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" maxlength="' . (int) $max . '">'
+                . '<small class="hint">บอกสั้นๆ ว่าในรูปมีอะไร ให้ผู้พิการทางสายตาฟัง · เว้นว่างได้ ระบบใช้ชื่อแทน</small></div></div>';
         }
         if ($type === 'link') {
             $h .= '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" maxlength="' . (int) $max . '" placeholder="https://... หรือ index.php?page=news&amp;id=1"' . ($req ? ' required' : '') . '>'
@@ -883,7 +898,7 @@ if ($action === 'files') {
     echo '<section class="panel">' . ui_band('upload', 'อัปโหลดไฟล์', 'คลังไฟล์ของเว็บไซต์ — อัปโหลดแล้วคัดลอกลิงก์ไปใช้ได้ทุกที่')
         . '<form method="post" class="dropzone" enctype="multipart/form-data" action="' . e(a_url(['a' => 'file_upload'])) . '">' . csrf_field()
         . '<div class="dz-ic">' . ui_icon('upload', 34) . '</div><div class="dz-t"><b>เลือกไฟล์ที่ต้องการอัปโหลด</b>'
-        . '<small>เลือกได้หลายไฟล์ · เอกสาร รูป วิดีโอ เสียง หรือไฟล์บีบอัด · ' . e(upload_limit_text()) . ' ต่อไฟล์</small></div>'
+        . '<small>เลือกได้หลายไฟล์ · เอกสาร รูป วิดีโอ เสียง หรือไฟล์บีบอัด · ' . e(upload_limit_text()) . ' ต่อไฟล์ (รูป JPG, PNG, WebP ' . e(upload_limit_text('image')) . ')</small></div>'
         . '<input class="filein" type="file" name="files[]" multiple required accept="' . e(upload_accept_attr('doc')) . '">'
         . '<button class="btn navy" type="submit" data-busy="กำลังอัปโหลด…">' . ui_icon('upload', 17) . 'อัปโหลด</button></form>';
     if ($rows === []) {

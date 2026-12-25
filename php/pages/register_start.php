@@ -6,6 +6,7 @@ $cardTypes = registration_card_types();
 if (!array_key_exists($cardIndex, $cardTypes)) {
     $cardIndex = -1;
 }
+$closed = $cardIndex >= 0 && !registration_type_is_open($cardIndex);
 $notice = $_SESSION['registration_notice'] ?? null;
 unset($_SESSION['registration_notice']);
 $noticeText = is_array($notice) && is_string($notice[1] ?? null) ? $notice[1] : '';
@@ -43,12 +44,12 @@ if (db() !== null) {
   <div class="<?= WRAP_CLASS ?> relative z-10 py-10 lg:py-13">
     <?php if ($noticeText !== ''): ?><div class="reg-form-alert mb-5" role="alert"><?= e($noticeText) ?></div><?php endif; ?>
 
-    <?php if ($cardIndex < 0): ?>
+    <?php if ($cardIndex < 0 || $closed): ?>
       <section class="reg-form-card">
         <div class="reg-form-head">
           <span class="reg-form-head-icon"><?= render_icon('people', 22) ?></span>
           <div>
-            <h2 class="reg-form-title"><?= e(t('กรุณาเลือกประเภทการเข้าร่วมก่อน', 'Choose a participation type first')) ?></h2>
+            <h2 class="reg-form-title"><?= e($closed ? t('ประเภทนี้ปิดรับสมัครแล้ว', 'Registration for this type is closed') : t('กรุณาเลือกประเภทการเข้าร่วมก่อน', 'Choose a participation type first')) ?></h2>
             <p class="reg-form-sub"><?= e(t('กลับไปเลือกประเภทการลงทะเบียนที่ต้องการ', 'Return to the registration page and choose a registration type.')) ?></p>
           </div>
         </div>

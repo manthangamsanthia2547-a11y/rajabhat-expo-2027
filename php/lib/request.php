@@ -11,7 +11,7 @@ function query_str(string $key, string $default = ''): string
 
 function query_int(string $key, int $default = 0): int
 {
-    return isset($_GET[$key]) && is_scalar($_GET[$key]) ? (int) $_GET[$key] : $default;
+    return isset($_GET[$key]) && is_scalar($_GET[$key]) ? (int) thai_digits((string) $_GET[$key]) : $default;
 }
 
 function unique_cats(array $items): array
@@ -26,7 +26,7 @@ function unique_cats(array $items): array
  */
 function post_str(string $key, string $default = ''): string
 {
-    return isset($_POST[$key]) && is_string($_POST[$key]) ? trim($_POST[$key]) : $default;
+    return isset($_POST[$key]) && is_string($_POST[$key]) ? thai_digits(trim($_POST[$key])) : $default;
 }
 
 /**
@@ -41,7 +41,7 @@ function post_list(string $key): array
         return [];
     }
     return array_values(array_map(
-        fn ($x) => is_string($x) ? trim($x) : '',
+        fn ($x) => is_string($x) ? thai_digits(trim($x)) : '',
         $v
     ));
 }

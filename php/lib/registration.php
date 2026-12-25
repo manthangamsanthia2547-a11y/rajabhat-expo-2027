@@ -148,8 +148,14 @@ function registration_type_is_open(int $cardIndex): bool
     }
     $content = expo_data();
     $items = is_array($content['registration'] ?? null) ? $content['registration'] : [];
-    $item = $items[$cardIndex] ?? null;
-    return is_array($item) && trim((string) ($item['url'] ?? '')) !== '';
+    foreach (array_values($items) as $i => $item) {
+        // slot = แบบฟอร์มที่ผูกกับการ์ด · ข้อมูลสำรองจาก JSON ไม่มี slot จึงใช้ลำดับ
+        $slot = is_array($item) && array_key_exists('slot', $item) ? $item['slot'] : $i;
+        if ($slot === $cardIndex && is_array($item) && trim((string) ($item['url'] ?? '')) !== '') {
+            return true;
+        }
+    }
+    return false;
 }
 
 function registration_rate_limit_allows(string $stage): bool

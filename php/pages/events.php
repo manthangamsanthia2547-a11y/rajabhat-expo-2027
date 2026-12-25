@@ -88,6 +88,9 @@ foreach ($dayOptions as $dOpt) {
                 </span>
               </div>
               <div class="event-card-body">
+                <?php if (!empty($item['img'])): ?>
+                  <?= render_img($item['img'], (string) ($item['alt'] ?? $item['title'] ?? ''), 'event-card-photo') ?>
+                <?php endif; ?>
                 <span class="event-cat-badge" data-cat="<?= e($rawCat) ?>">
                   <?= e(cat_label($rawCat)) ?>
                 </span>

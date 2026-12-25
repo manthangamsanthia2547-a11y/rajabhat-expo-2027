@@ -5,7 +5,7 @@ declare(strict_types=1);
  * นิยามเนื้อหาที่แอดมินจัดการได้ — ชื่อตาราง/คอลัมน์ทั้งหมดมาจากไฟล์นี้เท่านั้น (ไม่รับจากผู้ใช้)
  * type ของฟิลด์ (ดู field_from_post ใน app.php): text | textarea | number | url | link (https หรือหน้าในเว็บ)
  *   | rich | category (เลือกจากหมวดหมู่ข่าว) | category_free (พิมพ์หรือเลือกจากค่าที่มีอยู่) | eventday
- *   | upload_image | upload_file | youtube | statvalue | statrows | switch
+ *   | upload_image | alt (คำอธิบายรูป ไม่บังคับ) | upload_file | youtube | statvalue | statrows | switch
  */
 
 const ADMIN_ENTITIES = [
@@ -27,6 +27,7 @@ const ADMIN_ENTITIES = [
             ['title',       'หัวข้อข่าว',                 'text',     500, true],
             ['category',    'หมวดหมู่',                   'category', 100, false],
             ['image',       'รูปหน้าปก',                  'upload_image', 500, false],
+            ['image_alt',   'คำอธิบายรูป',                'alt',          300, false],
             ['body',        'เนื้อหาข่าว',                 'rich',     60000, false],
         ],
     ],
@@ -58,10 +59,10 @@ const ADMIN_ENTITIES = [
         'order_by'  => 'sort_order ASC, id ASC',
         'columns'   => [['image', 'ภาพ', 'thumb'], ['link_url', 'ลิงก์', 'text'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
         'preview'   => [null, null],
-        // คำอธิบายภาพ (alt) ใช้ชื่องานให้อัตโนมัติ (site_banners) · ไม่มีภาพมือถือแยก (ภาพเดียว responsive)
-        'insert_defaults' => ['title' => ''],
+        // คำอธิบายรูป (alt) เก็บในคอลัมน์ title ว่าง = ใช้ชื่องาน (site_banners) · ไม่มีภาพมือถือแยก (ภาพเดียว responsive)
         'fields'    => [
             ['image',        'ภาพแบนเนอร์',                    'upload_image', 500, true],
+            ['title',   'คำอธิบายรูป',                'alt',          300, false],
             ['link_url',     'ลิงก์เมื่อคลิกแบนเนอร์ (ไม่บังคับ)', 'link',         500, false],
         ],
     ],
@@ -87,7 +88,7 @@ const ADMIN_ENTITIES = [
         'label'     => 'ประเภทการลงทะเบียน',
         'icon'      => 'ticket',
         'singular'  => 'ประเภทการลงทะเบียน',
-        'sub'       => 'การ์ดประเภทการลงทะเบียนบนหน้าแรกและหน้าลงทะเบียน · ลำดับที่ 1–4 ผูกกับตัวเลือกในแบบฟอร์มลงทะเบียน',
+        'sub'       => 'การ์ดประเภทการลงทะเบียนบนหน้าแรกและหน้าลงทะเบียน · เลื่อนลำดับหรือซ่อนการ์ดได้ แต่ละการ์ดเปิดแบบฟอร์มที่เลือกไว้เสมอ',
         'search'    => ['title', 'description'],
         'table'     => 'content_items',
         'type'      => 'registration',
@@ -99,6 +100,7 @@ const ADMIN_ENTITIES = [
         'fields'    => [
             ['title',       'ชื่อประเภท', 'text',     300, true],
             ['description', 'คำอธิบาย',   'textarea', 1000, false],
+            ['code',        'แบบฟอร์มที่เปิด', 'select', ['individual' => 'ผู้เข้าร่วม (รายบุคคล)', 'group' => 'ผู้เข้าร่วม (แบบกลุ่ม)', 'presenter' => 'ผู้นำเสนอผลงาน / ผู้ประกวด', 'booth' => 'ผู้จัดบูธ / นิทรรศการ'], true],
             ['url',         'สถานะรับสมัคร', 'openclose', 500, true],
         ],
     ],
@@ -121,6 +123,7 @@ const ADMIN_ENTITIES = [
             ['topic',        'หัวข้อบรรยาย',     'textarea', 1000, false],
             ['bio',          'ประวัติ',           'textarea', 5000, false],
             ['image',        'รูปวิทยากร',        'upload_image', 500, false],
+            ['image_alt',   'คำอธิบายรูป',                'alt',          300, false],
         ],
     ],
     'documents' => [
@@ -157,7 +160,7 @@ const ADMIN_ENTITIES = [
         'new_order'    => 'bottom',
         'order_by'     => "FIELD(type, 'schedule', 'exhibition', 'conference'), sort_order ASC, id ASC",
         'search'       => ['title', 'venue'],
-        'columns'      => [['type', 'ประเภท', 'opt'], ['day', 'วัน', 'day'], ['time_text', 'เวลา', 'time'], ['title', 'หัวข้อ', 'text'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
+        'columns'      => [['image', 'รูป', 'thumb'], ['type', 'ประเภท', 'opt'], ['day', 'วัน', 'day'], ['time_text', 'เวลา', 'time'], ['title', 'หัวข้อ', 'text'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
         'preview'      => [null, null],
         'i18n'         => ['title', 'venue', 'description'],
         'fields'       => [
@@ -167,6 +170,8 @@ const ADMIN_ENTITIES = [
             ['title',       'ชื่อกิจกรรม',             'text',      600, true],
             ['venue',       'สถานที่',                'text',      500, false],
             ['description', 'รายละเอียด',             'textarea',  2000, false],
+            ['image',       'รูปกิจกรรม',              'upload_image', 500, false],
+            ['image_alt',   'คำอธิบายรูป',                'alt',          300, false],
         ],
     ],
     'themes' => [
