@@ -20,7 +20,6 @@ $policyText = registration_policy_text();
 
 $methodName = match ($method) {
     'google' => 'Google',
-    'microsoft' => 'Microsoft',
     default => t('สร้างบัญชีเอง', 'Create an account'),
 };
 $regFormAttrs = ' data-reg-validate'
@@ -41,7 +40,7 @@ $regFormAttrs = ' data-reg-validate'
 $registrationAccountFields = static function () use ($method): string {
     if ($method !== 'create') {
         return '<div class="reg-form-sub reg-span-2" role="note">'
-            . e(t('ยืนยันตัวตนผ่าน ', 'Authenticated with ') . ($method === 'google' ? 'Google' : 'Microsoft'))
+            . e(t('ยืนยันตัวตนผ่าน Google', 'Authenticated with Google'))
             . ' · ' . e(t('ข้อมูลจากผู้ให้บริการเป็นเพียงข้อมูลช่วยกรอก กรุณาตรวจสอบทุกช่อง', 'Provider details are suggestions; please review every field.'))
             . '</div>';
     }

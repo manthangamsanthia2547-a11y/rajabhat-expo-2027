@@ -77,7 +77,7 @@ function db_value(string $sql, array $params = [])
     return $v === false ? null : $v;
 }
 
-const DB_SCHEMA_VERSION = '12';
+const DB_SCHEMA_VERSION = '13';
 
 /**
  * คอลัมน์ที่เพิ่มหลังสร้างตารางครั้งแรก: สถานะเผยแพร่ + เนื้อหา 3 ภาษา (ไทยเป็นค่าหลัก, en/zh เว้นว่างได้)
@@ -250,6 +250,12 @@ function db_extra_tables(): array
             created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
             KEY idx_member_login_ip_created (ip, created_at),
             KEY idx_member_login_account_created (account_key, created_at)) $tail",
+        'event_registration_rate_limits' => "CREATE TABLE IF NOT EXISTS event_registration_rate_limits (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            ip_hash CHAR(64) NOT NULL,
+            stage VARCHAR(12) NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_reg_rate_ip_stage_created (ip_hash, stage, created_at)) $tail",
     ];
 }
 

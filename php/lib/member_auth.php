@@ -165,7 +165,7 @@ function member_auth_oauth_redirect(string $message): never
 
 function member_auth_oauth_begin(string $provider): never
 {
-    if (!in_array($provider, ['google', 'microsoft'], true) || !registration_oauth_ready($provider)) {
+    if ($provider !== 'google' || !registration_oauth_ready($provider)) {
         throw new RuntimeException('OAuth provider is not configured for the current callback URL');
     }
     $config = registration_oauth_config()[$provider];
@@ -180,18 +180,13 @@ function member_auth_oauth_begin(string $provider): never
         'created_at' => time(),
     ];
 
-    if ($provider === 'google') {
-        $endpoint = 'https://accounts.google.com/o/oauth2/v2/auth';
-    } else {
-        $tenant = (string) ($config['tenant'] ?? 'common');
-        $endpoint = 'https://login.microsoftonline.com/' . rawurlencode($tenant) . '/oauth2/v2.0/authorize';
-    }
+    $endpoint = 'https://accounts.google.com/o/oauth2/v2/auth';
     $query = [
         'client_id' => (string) $config['client_id'],
         'redirect_uri' => (string) $config['redirect_uri'],
         'response_type' => 'code',
         'response_mode' => 'query',
-        'scope' => 'openid profile email phone',
+        'scope' => 'openid profile email',
         'state' => $state,
         'nonce' => $nonce,
         'code_challenge' => registration_base64url_encode(hash('sha256', $verifier, true)),
@@ -207,7 +202,7 @@ function member_auth_oauth_callback(): never
     $provider = query_str('provider');
     $oauth = $_SESSION['member_oauth'] ?? null;
     if (!is_array($oauth)
-        || !in_array($provider, ['google', 'microsoft'], true)
+        || $provider !== 'google'
         || ($oauth['provider'] ?? '') !== $provider
         || !is_string($oauth['state'] ?? null)
         || !is_string($oauth['nonce'] ?? null)
