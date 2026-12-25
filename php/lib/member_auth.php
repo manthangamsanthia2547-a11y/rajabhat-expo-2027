@@ -172,11 +172,13 @@ function member_auth_oauth_begin(string $provider): never
     $state = registration_random_token(32);
     $nonce = registration_random_token(32);
     $verifier = registration_random_token(48);
+    $lang = in_array(content_lang(), ['en', 'zh'], true) ? content_lang() : '';
     $_SESSION['member_oauth'] = [
         'provider' => $provider,
         'state' => $state,
         'nonce' => $nonce,
         'verifier' => $verifier,
+        'lang' => $lang,
         'created_at' => time(),
     ];
 
@@ -257,7 +259,73 @@ function member_auth_oauth_callback(): never
             [$provider, (string) $claims['sub']]
         );
         if ($row === null || ($row['auth_provider'] ?? '') !== $provider || !is_string($row['provider_subject'] ?? null)) {
-            member_auth_oauth_redirect('oauth_account_missing');
+            $cardTypes = registration_card_types();
+            $cardIndex = -1;
+            foreach ([1, 0, 2, 3] as $candidate) {
+                if (array_key_exists($candidate, $cardTypes) && registration_type_is_open($candidate)) {
+                    $cardIndex = $candidate;
+                    break;
+                }
+            }
+            if ($cardIndex < 0) {
+                unset($_SESSION['member_oauth']);
+                registration_notice_set(t(
+                    'ยังไม่พบบัญชี Google นี้ในระบบ และขณะนี้ปิดรับลงทะเบียนทุกประเภทแล้ว',
+                    'No registered account was found for this Google account, and all registration types are currently closed.'
+                ));
+                header('Location: ' . page_url('register'));
+                exit;
+            }
+
+            $email = trim((string) ($claims['email'] ?? ''));
+            $givenName = clean_text($claims['given_name'] ?? '', 100);
+            $familyName = clean_text($claims['family_name'] ?? '', 100);
+            if (($givenName === '' || $familyName === '') && is_string($claims['name'] ?? null)) {
+                $displayName = trim(clean_text($claims['name'], 201));
+                $splitAt = strrpos($displayName, ' ');
+                if ($splitAt !== false) {
+                    $givenName = $givenName !== '' ? $givenName : clean_text(substr($displayName, 0, $splitAt), 100);
+                    $familyName = $familyName !== '' ? $familyName : clean_text(substr($displayName, $splitAt + 1), 100);
+                } elseif ($givenName === '') {
+                    $givenName = clean_text($displayName, 100);
+                }
+            }
+
+            $oauthLang = is_string($oauth['lang'] ?? null) && in_array($oauth['lang'], ['en', 'zh'], true) ? $oauth['lang'] : '';
+            session_regenerate_id(true);
+            unset(
+                $_SESSION['_csrf'],
+                $_SESSION['member_oauth'],
+                $_SESSION['registration_oauth'],
+                $_SESSION['registration_form_old'],
+                $_SESSION['registration_form_errors']
+            );
+            $_SESSION['registration_flow'] = [
+                'card_index' => $cardIndex,
+                'participant_type' => $cardTypes[$cardIndex],
+                'method' => $provider,
+                'policy_hash' => registration_policy_hash(),
+                'policy_text' => registration_policy_text(),
+                'policy_locale' => $oauthLang !== '' ? $oauthLang : 'th',
+                'acknowledged_at' => date('Y-m-d H:i:s'),
+                'created_at' => time(),
+                'lang' => $oauthLang,
+            ];
+            $_SESSION['registration_identity'] = [
+                'provider' => $provider,
+                'subject' => (string) $claims['sub'],
+                'email' => filter_var($email, FILTER_VALIDATE_EMAIL) ? mb_substr($email, 0, 190, 'UTF-8') : '',
+                'email_verified' => ($claims['email_verified'] ?? false) === true,
+                'first_name_en' => $givenName,
+                'last_name_en' => $familyName,
+                'phone' => clean_text($claims['phone_number'] ?? '', 30),
+                'org' => clean_text($claims['organization'] ?? '', 255),
+            ];
+            registration_notice_set(t(
+                'ยังไม่พบบัญชี Google นี้ในระบบ กรุณากรอกข้อมูลด้านล่างเพื่อลงทะเบียนให้เสร็จสิ้น (หากต้องการเปลี่ยนประเภท สามารถกดเมนู "ลงทะเบียน" ด้านบนได้)',
+                'No registered account was found for this Google account. Please complete the form below to register (or click "Register" above to choose a different type).'
+            ));
+            registration_redirect_form($_SESSION['registration_flow']);
         }
 
         session_regenerate_id(true);
