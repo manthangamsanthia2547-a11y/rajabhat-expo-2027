@@ -347,6 +347,39 @@ function registration_oauth_begin(string $provider): never
     exit;
 }
 
+function registration_ca_bundle(): ?string
+{
+    $candidates = [];
+    $config = registration_oauth_config();
+    $configured = $config['ca_bundle'] ?? ($config['google']['ca_bundle'] ?? '');
+    if (is_string($configured) && trim($configured) !== '') {
+        $candidates[] = trim($configured);
+    }
+    $candidates[] = dirname(__DIR__) . '/config/cacert.pem';
+
+    foreach ([ini_get('curl.cainfo'), ini_get('openssl.cafile')] as $iniPath) {
+        if (is_string($iniPath) && trim($iniPath) !== '') {
+            $candidates[] = trim($iniPath);
+        }
+    }
+    foreach ([
+        '/etc/ssl/certs/ca-certificates.crt',
+        '/etc/pki/tls/certs/ca-bundle.crt',
+        '/etc/ssl/ca-bundle.pem',
+        '/etc/ssl/cert.pem',
+        '/usr/local/etc/openssl/cert.pem',
+    ] as $systemBundle) {
+        $candidates[] = $systemBundle;
+    }
+
+    foreach ($candidates as $path) {
+        if (is_file($path) && is_readable($path)) {
+            return $path;
+        }
+    }
+    return null;
+}
+
 function registration_http_json(string $url, string $method = 'GET', array $post = []): array
 {
     if (!extension_loaded('curl') || !str_starts_with($url, 'https://')) {
@@ -356,7 +389,7 @@ function registration_http_json(string $url, string $method = 'GET', array $post
     if ($ch === false) {
         throw new RuntimeException('ไม่สามารถเชื่อมต่อผู้ให้บริการได้');
     }
-    curl_setopt_array($ch, [
+    $options = [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_CONNECTTIMEOUT => 8,
@@ -365,7 +398,12 @@ function registration_http_json(string $url, string $method = 'GET', array $post
         CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
         CURLOPT_HTTPHEADER => ['Accept: application/json'],
-    ]);
+    ];
+    $caBundle = registration_ca_bundle();
+    if ($caBundle !== null) {
+        $options[CURLOPT_CAINFO] = $caBundle;
+    }
+    curl_setopt_array($ch, $options);
     if ($method === 'POST') {
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($post, '', '&', PHP_QUERY_RFC3986));
