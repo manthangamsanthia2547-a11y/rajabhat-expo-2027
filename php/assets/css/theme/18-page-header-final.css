@@ -95,12 +95,8 @@
 /* Inner pages: drop the filled wedge behind the kanok corner (its straight edges read as a grey box) */
 .inner-page-surface > .thai-corner > path:first-child{display:none}
 
-/* Register page: center the hero cover/content and the single participation card */
+/* Register pages: center the hero cover and the single participation card */
 .page-header-banner.page-header-banner.page-header-register{background-position:center,center,center}
-.page-header-banner.page-header-register .page-header-content{text-align:center}
-.page-header-banner.page-header-register .page-header-content nav{justify-content:center}
-.page-header-banner.page-header-register .page-header-content > p{justify-content:center;margin-inline:auto}
-.page-header-banner.page-header-register .page-header-content h1::after{margin-inline:auto}
 .inner-page-register .reg-grid > article:only-child{
   grid-column:1 / -1;justify-self:center;width:min(100%,17rem)
 }
