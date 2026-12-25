@@ -46,8 +46,9 @@ foreach (site_menu() as ['page' => $id, 'label' => $menuLabel, 'href' => $menuHr
         || ($id === 'profile' && !$memberSignedIn)) {
         continue;
     }
-    $active = ($page === $id);
-    $aria = ($active ? ' aria-current="page"' : '') . ($menuExternal ? ' target="_blank" rel="noopener"' : '');
+    // หน้าย่อยของการลงทะเบียน (register-start, register-form, ...) ให้เมนูลงทะเบียนค้างไว้ด้วย
+    $active = ($page === $id) || ($id === 'register' && str_starts_with($page, 'register-'));
+    $aria = ($active ? ' aria-current="' . ($page === $id ? 'page' : 'true') . '"' : '') . ($menuExternal ? ' target="_blank" rel="noopener"' : '');
     if ($id === 'profile') {
         $profileLabel = $menuLabel;
         $cls = 'nav-link-item inline-flex size-10 items-center justify-center rounded-full border border-[#d6ad68]/50 text-[#061b4d] transition-colors hover:border-[#d6ad68] hover:bg-[#faf7f5] '

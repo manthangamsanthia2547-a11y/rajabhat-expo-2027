@@ -37,7 +37,8 @@
   opacity: 0;
 }
 
-/* hover = keyboard focus: solid blue with white text (.header-bar beats the colour utilities) */
+/* current page = hover = keyboard focus: solid blue with white text (.header-bar beats the colour utilities) */
+.header-bar .nav-link-active,
 .header-bar .nav-link-item:hover,
 .header-bar .nav-link-item:focus-visible {
   background-color: #0b2f83;
@@ -65,10 +66,7 @@
   }
 }
 
-.nav-link-active {
-  color: var(--royal-deep-purple);
-  font-weight: 700;
-}
+.nav-link-active { font-weight: 700; }
 
 .nav-link-active::after {
   transform: translateX(-50%) scaleX(1) !important;
