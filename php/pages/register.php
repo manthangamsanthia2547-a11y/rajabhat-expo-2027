@@ -7,11 +7,18 @@ $steps = [
     ['cal',    t('ตรวจสอบและเข้าร่วมงาน', 'Check and attend'), t('เข้าสู่ระบบสมาชิกเพื่อตรวจสอบสถานะ แล้วมาร่วมงานตามวันที่กำหนด', 'Sign in to the member portal to check your status, then join us on the event days.')],
 ];
 
+$notice = $_SESSION['registration_notice'] ?? null;
+unset($_SESSION['registration_notice']);
+$noticeText = is_array($notice) && is_string($notice[1] ?? null) ? $notice[1] : '';
+
 echo render_page_start(
     'register',
     t('เลือกประเภทการเข้าร่วมงาน แล้วกดไปยังแบบฟอร์มลงทะเบียน', 'Choose how you want to take part, then open the registration form.')
 );
 ?>
+<?php if ($noticeText !== ''): ?>
+  <div class="reg-form-alert mb-5" role="alert"><?= e($noticeText) ?></div>
+<?php endif; ?>
 <div class="reg-section-head">
   <p class="kicker-gold"><?= e(t('ประเภทการลงทะเบียน', 'Registration types')) ?></p>
   <h2 class="reg-section-title"><?= e(t('รูปแบบการเข้าร่วมงาน', 'Ways to take part')) ?></h2>
