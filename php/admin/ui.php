@@ -23,6 +23,7 @@ function ui_icon(string $name, int $size = 20): string
         'edit'     => '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
         'trash'    => '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
         'eye'      => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+        'qr'       => '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>',
         'power'    => '<path d="M12 3v9"/><path d="M6.5 6.5a8 8 0 1011 0"/>',
         'menu'     => '<path d="M4 7h16M4 12h16M4 17h16"/>',
         'save'     => '<path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M10 13l11-10"/>',
@@ -106,7 +107,7 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
     ];
     $groups = [
         ''                    => [''],
-        'โครงสร้างเว็บไซต์'     => ['menu', 'about'],
+        'โครงสร้างเว็บไซต์'     => ['menu', 'about', 'channels'],
         'หน้าแรก'             => ['banners', 'highlights', 'videos'],
         'ข่าวประชาสัมพันธ์'      => ['news', 'categories'],
         'กิจกรรมในงาน'         => ['events', 'speakers', 'themes'],
@@ -283,6 +284,30 @@ function admin_thumb_src(string $path): string
         return $path;
     }
     return '../' . resolve_media($path);
+}
+
+/**
+ * ช่องเลือกไฟล์: รูปปัจจุบัน + ลากไฟล์มาวางหรือคลิกเลือก (admin.js แสดงตัวอย่างก่อนบันทึก)
+ * $fallback = รูปที่ระบบใช้เมื่อยังไม่ได้อัป (แสดงเป็นตัวอย่างแทน)
+ */
+function ui_upload_field(string $id, string $col, string $val, string $kind, bool $required, string $fallback = ''): string
+{
+    $shown = $val !== '' ? $val : $fallback;
+    $isImg = $kind === 'image' || preg_match('/\.(jpe?g|png|webp|gif)$/i', $val);
+    $h = '<input type="hidden" name="' . e($col) . '" value="' . e($val) . '">';
+    if ($shown !== '') {
+        $h .= $isImg && admin_thumb_src($shown) !== ''
+            ? '<img class="cover-prev" alt="" data-prev-for="' . e($col) . '" src="' . e(admin_thumb_src($shown)) . '">'
+            : '<p class="cur-file" data-prev-for="' . e($col) . '">' . ui_icon('file', 16) . e(basename($shown)) . '</p>';
+        if ($val !== '' && !$required) {
+            $h .= '<label class="chk"><input type="checkbox" name="' . e($col) . '__clear" value="1"> ' . ($fallback !== '' ? 'กลับไปใช้รูปเดิมของเว็บ' : 'ลบไฟล์ปัจจุบัน') . '</label>';
+        }
+    } elseif ($isImg) {
+        $h .= '<img class="cover-prev empty" alt="" data-prev-for="' . e($col) . '" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">';
+    }
+    return $h . '<div class="dropz" data-dropz><span class="dropz-t">' . ui_icon('upload', 20) . 'ลากไฟล์มาวางที่นี่ หรือกดเลือกไฟล์</span>'
+        . '<input class="filein" type="file" id="' . e($id) . '" name="' . e($col) . '__file" accept="' . e(upload_accept_attr($kind)) . '"' . ($isImg ? ' data-preview="' . e($col) . '"' : '') . ($kind === 'image' ? ' data-max="' . upload_max_bytes('image') . '"' : '') . '></div>'
+        . '<small class="hint">' . ($shown !== '' ? 'เลือกไฟล์ใหม่เพื่อเปลี่ยน · ' : '') . ($kind === 'image' ? 'รูป JPG, PNG, WebP' : 'เลือกไฟล์ได้เลย ระบบใส่ชนิดและขนาดไฟล์ให้ ·') . ' ' . upload_limit_text($kind) . '</small>';
 }
 
 /** ตัวแก้ไขข้อความ (rich text) — ทำงานร่วมกับ editor.js; ถ้าไม่มี JS จะเป็น textarea ธรรมดา */

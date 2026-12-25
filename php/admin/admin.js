@@ -27,6 +27,38 @@
     reader.readAsDataURL(file);
   });
 
+  // ลากไฟล์มาวางในช่องเลือกไฟล์ (ทำงานเหมือนกดเลือกไฟล์ จึงใช้ตัวอย่างและการตรวจเดียวกัน)
+  var hasFiles = function (ev) { return ev.dataTransfer && Array.prototype.indexOf.call(ev.dataTransfer.types, 'Files') >= 0; };
+  document.querySelectorAll('[data-dropz]').forEach(function (zone) {
+    var input = zone.querySelector('input[type=file]');
+    zone.addEventListener('dragover', function (ev) {
+      if (!hasFiles(ev)) { return; }
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = 'copy';
+      zone.classList.add('over');
+    });
+    zone.addEventListener('dragleave', function (ev) {
+      if (!zone.contains(ev.relatedTarget)) { zone.classList.remove('over'); }
+    });
+    zone.addEventListener('drop', function (ev) {
+      zone.classList.remove('over');
+      if (!hasFiles(ev) || !ev.dataTransfer.files.length) { return; }
+      ev.preventDefault();
+      var dt = new DataTransfer();
+      dt.items.add(ev.dataTransfer.files[0]);
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+  // วางไฟล์พลาดนอกช่อง: ไม่ให้เบราว์เซอร์เปิดไฟล์แทนหน้านี้ (ข้อมูลที่กรอกไว้จะหาย)
+  if (document.querySelector('[data-dropz]')) {
+    ['dragover', 'drop'].forEach(function (type) {
+      document.addEventListener(type, function (ev) {
+        if (hasFiles(ev) && !ev.defaultPrevented && !(ev.target.closest && ev.target.closest('.rte-area'))) { ev.preventDefault(); }
+      });
+    });
+  }
+
   // ตัวอย่างลิงก์วิดีโอตามแพลตฟอร์มที่เลือก
   document.querySelectorAll('input[data-ph-from]').forEach(function (input) {
     var sel = document.getElementById(input.getAttribute('data-ph-from'));

@@ -15,7 +15,7 @@ $links = [
     <div class="nf-figure" aria-hidden="true">
       <span class="nf-glow"></span>
       <span class="nf-bubble"><?= e(t('หาไม่เจอครับ…', 'Can’t find it…')) ?> 🔍</span>
-      <img src="<?= e(asset_url('assets/media/brand/mascot.webp')) ?>" alt="" width="399" height="640" decoding="async">
+      <img src="<?= e(asset_url(($mascot = site_mascot())['src'])) ?>" alt="" width="<?= $mascot['w'] ?>" height="<?= $mascot['h'] ?>" decoding="async">
       <span class="nf-shadow"></span>
     </div>
     <div class="nf-text">

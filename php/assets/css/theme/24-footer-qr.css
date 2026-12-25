@@ -1,0 +1,32 @@
+/* ==========================================================
+   Footer: contact QR codes + enlarged view
+   ========================================================== */
+.qr-list { display: flex; flex-wrap: wrap; gap: .75rem; margin: .9rem 0 0; padding: 0; list-style: none; }
+.qr-item { display: block; width: 84px; color: #fff; text-align: center; text-decoration: none; font-size: .8rem; line-height: 1.35; }
+/* white margin around the code is what phone cameras need to read it */
+.qr-item img {
+  display: block; width: 84px; height: 84px; padding: 6px; margin-bottom: .35rem;
+  object-fit: contain; background: #fff; border-radius: 12px; border: 1px solid rgba(214, 173, 104, .7);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.qr-item span { display: block; overflow-wrap: anywhere; }
+.qr-item:hover img { transform: translateY(-2px); box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .6); }
+.qr-item:focus-visible { outline: 2px solid #d6ad68; outline-offset: 4px; border-radius: 12px; }
+
+.qr-dlg {
+  width: min(420px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); margin: auto; padding: 1.5rem;
+  overflow: auto; border: 1px solid rgba(214, 173, 104, .6); border-radius: 22px;
+  background: #fff; color: #07173d; text-align: center; box-shadow: 0 30px 70px -20px rgba(7, 23, 61, .6);
+}
+.qr-dlg::backdrop { background: rgba(7, 23, 61, .65); }
+.qr-dlg-title { margin: 0 2.5rem .9rem; font-size: 1.15rem; font-weight: 800; overflow-wrap: anywhere; }
+.qr-dlg-img { display: block; width: 100%; max-height: 65vh; padding: 12px; object-fit: contain; background: #fff; }
+.qr-dlg-x {
+  position: absolute; top: .75rem; right: .75rem; display: grid; place-items: center; width: 44px; height: 44px;
+  border: 0; border-radius: 50%; background: #eef3fc; color: #0b2f83; font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+.qr-dlg-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: .75rem; padding: 0 1.4rem; border-radius: 9999px; background: #0b2f83; color: #fff; font-weight: 700; }
+.qr-dlg-x:hover { background: #dbe6fb; }
+.qr-dlg-link:hover { background: #1e4fb8; }
+.qr-dlg-x:focus-visible, .qr-dlg-link:focus-visible { outline: 2px solid #d6ad68; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .qr-item img { transition: none; } }

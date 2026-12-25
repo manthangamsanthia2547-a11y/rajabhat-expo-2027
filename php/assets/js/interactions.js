@@ -570,9 +570,19 @@
     if (ms) talkTimer = setTimeout(function () { root.classList.remove('is-talking'); }, ms);
   }
   setTimeout(function () { root.classList.add('is-in'); }, 600);
+  // Phones: no pop-up greeting, and step aside while the reader scrolls down
+  var phone = window.matchMedia('(max-width: 767px)');
+  var lastY = window.scrollY;
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    if (!phone.matches) { root.classList.remove('is-tucked'); lastY = y; return; }
+    if (Math.abs(y - lastY) < 8) return;
+    root.classList.toggle('is-tucked', y > lastY && y > 40);
+    lastY = y;
+  }, { passive: true });
   var greeted = false;
   try { greeted = sessionStorage.getItem('mascotGreeted') === '1'; } catch (e) {}
-  if (!greeted) {
+  if (!greeted && !phone.matches) {
     setTimeout(function () { talk(6000); }, 1500);
     try { sessionStorage.setItem('mascotGreeted', '1'); } catch (e) {}
   }
@@ -583,6 +593,64 @@
   closeBtn.addEventListener('click', function () {
     root.classList.remove('is-talking');
     clearTimeout(talkTimer);
+  });
+})();
+
+/* Header: if the menu is too long for the screen, switch to the hamburger instead of overflowing */
+(function () {
+  var bar = document.querySelector('header.header-bar');
+  var pill = bar && bar.querySelector('.nav-pill-shell');
+  if (!pill) return;
+  function fit() {
+    bar.classList.remove('nav-compact');
+    if (pill.offsetWidth > pill.parentNode.clientWidth + 1) bar.classList.add('nav-compact');
+  }
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  window.addEventListener('load', fit);
+  window.addEventListener('resize', fit);
+})();
+
+/* Footer QR codes: click to enlarge. Without JS the link simply opens the image. */
+(function () {
+  var links = document.querySelectorAll('a[data-qr]');
+  if (!links.length || typeof HTMLDialogElement === 'undefined') return;
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+  links.forEach(function (link) {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', function (ev) {
+      if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      ev.preventDefault();
+      var d = link.dataset;
+      var small = link.querySelector('img');
+      var dlg = el('dialog', 'qr-dlg');
+      dlg.setAttribute('aria-label', small.alt);
+      var x = el('button', 'qr-dlg-x', '×');
+      x.type = 'button';
+      x.setAttribute('aria-label', d.qrClose);
+      x.title = d.qrClose;
+      var img = el('img', 'qr-dlg-img');
+      img.src = link.href;
+      img.alt = small.alt;
+      dlg.append(x, el('p', 'qr-dlg-title', d.qrTitle), img);
+      if (/^https?:\/\//i.test(d.qrUrl)) {
+        var go = el('a', 'qr-dlg-link', d.qrOpen);
+        go.href = d.qrUrl;
+        go.target = '_blank';
+        go.rel = 'noopener';
+        dlg.append(go);
+      }
+      x.addEventListener('click', function () { dlg.close(); });
+      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener('close', function () { dlg.remove(); link.focus(); });
+      document.body.append(dlg);
+      dlg.showModal();
+    });
   });
 })();
 

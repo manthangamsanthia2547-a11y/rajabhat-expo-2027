@@ -37,11 +37,26 @@
   opacity: 0;
 }
 
-.nav-link-item:hover {
-  background-color: var(--purple-100);
-  color: var(--purple-800);
-  box-shadow: inset 0 0 0 1px var(--purple-200);
+/* hover = keyboard focus: solid blue with white text (.header-bar beats the colour utilities) */
+.header-bar .nav-link-item:hover,
+.header-bar .nav-link-item:focus-visible {
+  background-color: #0b2f83;
+  color: #ffffff;
+  box-shadow: none;
 }
+.header-bar .nav-link-item:focus-visible { outline: 2px solid #d6ad68; outline-offset: 2px; }
+
+/* 1280-1535px: tighter links so the default menu fits on one line */
+@media (min-width: 1280px) and (max-width: 1535px) {
+  .header-bar .nav-pill-shell > nav { gap: 0; }
+  .header-bar .nav-pill-shell > nav .nav-link-item:not(.size-10) { padding-inline: 0.5rem; font-size: 14px; }
+}
+/* Menu still too long for the screen (interactions.js): use the hamburger instead of overflowing */
+.header-bar.nav-compact .nav-pill-shell > nav { display: none; }
+.header-bar.nav-compact #mobile-menu-btn { display: grid; }
+.header-bar.nav-compact #mobile-nav:not(.hidden) { display: block; }
+/* Menu items are wide here: keep the gold line under the text, not in the middle of the row */
+#mobile-nav .nav-link-item::after { left: calc(0.875rem + 11px); }
 
 @media (hover: hover) {
   .nav-link-item:hover::after {

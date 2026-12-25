@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 /**
  * นิยามฟิลด์: key => [ป้ายกำกับ, ชนิด, ความยาวสูงสุด, จำเป็น, หลายภาษา, ค่าเริ่มต้น [th, en], คำแนะนำ]
- * ชนิด: text | textarea | url (https เท่านั้น) | link (https หรือ path ภายในเว็บ) | email | phone | date (YYYY-MM-DD)
+ * ชนิด: text | textarea | image (ไฟล์ที่อัปผ่านหลังบ้าน) | url (https เท่านั้น) | link (https หรือ path ภายในเว็บ) | email | phone | date (YYYY-MM-DD)
  */
 const PRIVACY_POLICY_DEFAULT_TH = <<<'THAI'
 ประกาศความเป็นส่วนตัวสำหรับการลงทะเบียน Rajabhat Expo 2027
@@ -104,6 +104,13 @@ const SETTINGS_GROUPS = [
             'contact_line'     => ['LINE Official Account', 'url', 500, false, false, ['', ''], 'ลิงก์ เช่น https://lin.ee/...'],
             'contact_website'  => ['เว็บไซต์หน่วยงาน', 'url', 500, false, false, ['', ''], ''],
             'office_hours'     => ['เวลาทำการ', 'text', 200, false, true, ['', ''], 'เช่น จันทร์–ศุกร์ 08.30–16.30 น.'],
+        ],
+    ],
+    'mascot' => [
+        'label'  => 'มาสคอต',
+        'icon'   => 'image',
+        'fields' => [
+            'mascot_image' => ['รูปมาสคอต', 'image', 500, false, false, ['', ''], 'แนะนำรูป PNG หรือ WebP พื้นหลังโปร่งใส แนวตั้ง · ใช้ทั้งมุมจอและหน้า "ไม่พบหน้าที่ต้องการ"'],
         ],
     ],
     'privacy' => [
@@ -244,6 +251,20 @@ function setting(string $key, string $lang = 'th'): string
         }
     }
     return $get($key);
+}
+
+/** รูปมาสคอตที่มากับเว็บ ใช้เมื่อยังไม่ได้อัปรูปใหม่ */
+const MASCOT_DEFAULT = 'assets/media/brand/mascot.webp';
+
+/** รูปมาสคอตที่ใช้อยู่ พร้อมขนาดจริงของรูป @return array{src: string, w: int, h: int} */
+function site_mascot(): array
+{
+    $root = dirname(__DIR__) . '/';
+    $src = setting('mascot_image');
+    $size = $src !== '' && is_file($root . $src) ? @getimagesize($root . $src) : false;
+    return $size !== false
+        ? ['src' => $src, 'w' => (int) $size[0], 'h' => (int) $size[1]]
+        : ['src' => MASCOT_DEFAULT, 'w' => 399, 'h' => 640];
 }
 
 /** ค่าในภาษาที่ผู้เข้าชมเลือกอยู่ */
@@ -423,6 +444,11 @@ function settings_from_post(array $post): array
                         if (!preg_match('#^https://[^\s<>"\']+$#i', $v)
                             && !(preg_match('#^[A-Za-z0-9_./?=&%-]+$#', $v) && !str_contains($v, '..') && !str_starts_with($v, '//'))) {
                             $err = "$label ต้องขึ้นต้นด้วย https:// หรือเป็นหน้าภายในเว็บ เช่น index.php?page=news";
+                        }
+                        break;
+                    case 'image':
+                        if (!preg_match('#^uploads/\d{4}/\d{2}/[a-f0-9]{16}\.(?:jpg|png|webp)$#', $v)) {
+                            $err = "$label ไม่ถูกต้อง";
                         }
                         break;
                     case 'email':

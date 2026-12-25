@@ -73,6 +73,13 @@ function audit_restore(int $logId): array
 
     if ($log['entity'] === 'settings') {
         $now = settings_stored(true);
+        // รูปที่ถูกลบไปแล้วกู้ไม่ได้: คงรูปปัจจุบันไว้
+        $lost = array_filter(upload_images_in($before), static fn ($p) => !is_file(UPLOAD_DIR . substr($p, strlen('uploads'))));
+        foreach ($before as $k => $v) {
+            if (in_array($v, $lost, true)) {
+                $before[$k] = $now[$k] ?? '';
+            }
+        }
         $pdo = db();
         $pdo->beginTransaction();
         try {
@@ -85,8 +92,10 @@ function audit_restore(int $logId): array
             $pdo->rollBack();
             throw $e;
         }
+        settings_stored(true);
         audit_log('restore', 'settings', null, '', $now);
-        return ['ok', 'ย้อนการตั้งค่ากลับแล้ว'];
+        upload_delete_unused(upload_images_in($now));
+        return ['ok', 'ย้อนการตั้งค่ากลับแล้ว' . ($lost !== [] ? ' · รูปเดิมถูกลบไปแล้ว จึงใช้รูปปัจจุบัน' : '')];
     }
 
     // ชื่อตารางมาจาก entities.php และใช้เฉพาะคอลัมน์ที่มีอยู่จริงในตาราง

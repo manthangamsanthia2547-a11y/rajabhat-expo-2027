@@ -157,7 +157,6 @@
   box-shadow:0 0 0 1px rgba(214,173,104,.32),inset 0 1px 0 rgba(255,255,255,.95),0 16px 36px -14px rgba(6,27,77,.32);
 }
 .header-bar .lang-switch-shell{background:rgba(255,255,255,.4);border-color:rgba(214,173,104,.35)}
-.header-bar .nav-link-item:hover{background-color:rgba(255,255,255,.55)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .header-bar .nav-pill-shell.border-gradient-gold{background:rgba(255,255,255,.94)}
 }
