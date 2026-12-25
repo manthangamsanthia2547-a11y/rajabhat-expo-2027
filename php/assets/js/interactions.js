@@ -5,7 +5,9 @@
 (function () {
   'use strict';
 
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // includes "stop animations" from the accessibility menu (a11y-init.js)
+  var still = window.expoA11y ? window.expoA11y.still : function () { return false; };
+  var reduceMotion = still();
 
   /* 1. Mobile Navigation Drawer (click, ESC, outside-click) */
   var menuBtn = document.getElementById('mobile-menu-btn');
@@ -107,7 +109,7 @@
 
       var startAuto = function () {
         stopAuto();
-        if (userPaused || isHovering || document.hidden) return;
+        if (userPaused || isHovering || document.hidden || document.documentElement.classList.contains('a11y-still')) return;
         timer = setInterval(function () {
           goTo(current + 1);
         }, intervalMs);
@@ -187,6 +189,7 @@
         else startAuto();
       });
 
+      document.addEventListener('expo:a11y', startAuto);
       updatePauseUI();
       startAuto();
     }
@@ -215,7 +218,7 @@
       topBtn.classList.toggle('is-shown', y > 360);
     }
 
-    if (!reduceMotion && heroViewport && y < 900) {
+    if (!still() && heroViewport && y < 900) {
       var activeImg = heroViewport.querySelector('.hero-slide.is-active .hero-slide-img');
       if (activeImg) {
         var shift = Math.min(20, y * 0.06);
@@ -244,7 +247,7 @@
 
   if (topBtn) {
     topBtn.addEventListener('click', function () {
-      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
     });
   }
 
@@ -266,7 +269,7 @@
     if (link.origin && link.origin !== window.location.origin) return;
 
     if (loader) loader.classList.add('is-loading');
-    if (!reduceMotion && mainEl) mainEl.classList.add('is-leaving');
+    if (!still() && mainEl) mainEl.classList.add('is-leaving');
   });
 
   if (reduceMotion || !('IntersectionObserver' in window)) {
@@ -404,7 +407,8 @@
    3D TECH LAYER: card tilt + stats-band particle network
    ========================================================== */
 (function () {
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var still = window.expoA11y ? window.expoA11y.still : function () { return false; };
+  var reduceMotion = still();
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var wide = function () { return window.innerWidth >= 1024; };
   if (reduceMotion) return;
@@ -428,7 +432,7 @@
 
       var raf = 0;
       card.addEventListener('mousemove', function (ev) {
-        if (!wide()) return;
+        if (!wide() || still()) return;
         var r = card.getBoundingClientRect();
         var px = (ev.clientX - r.left) / r.width;   // 0..1
         var py = (ev.clientY - r.top) / r.height;   // 0..1
@@ -528,7 +532,7 @@
       requestAnimationFrame(frame);
     }
 
-    function start() { if (!running && visible && !document.hidden) { running = true; requestAnimationFrame(frame); } }
+    function start() { if (!running && visible && !document.hidden && !still()) { running = true; requestAnimationFrame(frame); } }
     function stop() { running = false; }
 
     resize();
@@ -544,6 +548,7 @@
     var resizeT = 0;
     window.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(resize, 200); });
     document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+    document.addEventListener('expo:a11y', function () { still() ? stop() : start(); });
 
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
@@ -603,7 +608,7 @@
   if (!pill) return;
   function fit() {
     bar.classList.remove('nav-compact');
-    if (pill.offsetWidth > pill.parentNode.clientWidth + 1) bar.classList.add('nav-compact');
+    if (pill.offsetWidth > pill.parentNode.clientWidth + 1 || pill.scrollWidth > pill.clientWidth + 1) bar.classList.add('nav-compact');
   }
   fit();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);

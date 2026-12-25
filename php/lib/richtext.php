@@ -121,7 +121,8 @@ function rich_clean_node(DOMNode $node, DOMDocument $doc): void
     }
 }
 
-function sanitize_html(string $html, int $maxLen = 60000): string
+/** $imgAlt = ข้อความสำหรับรูปที่ยังไม่มีคำอธิบาย (ใช้ตอนแสดงผลเท่านั้น ไม่ใส่ตอนบันทึก) */
+function sanitize_html(string $html, int $maxLen = 60000, string $imgAlt = ''): string
 {
     $html = trim(str_replace("\0", '', $html));
     if ($html === '') {
@@ -143,6 +144,13 @@ function sanitize_html(string $html, int $maxLen = 60000): string
         return '';
     }
     rich_clean_node($root, $doc);
+    if ($imgAlt !== '') {
+        foreach ($root->getElementsByTagName('img') as $img) {
+            if (trim($img->getAttribute('alt')) === '') {
+                $img->setAttribute('alt', $imgAlt);
+            }
+        }
+    }
 
     $out = '';
     foreach ($root->childNodes as $n) {
@@ -171,8 +179,8 @@ function rich_to_editor_html(string $body): string
     return implode('', array_map(fn ($p) => '<p>' . nl2br(htmlspecialchars($p, ENT_QUOTES, 'UTF-8'), false) . '</p>', $paras));
 }
 
-/** แสดงเนื้อหาข่าวบนหน้าเว็บ */
-function render_rich_body(string $body): string
+/** แสดงเนื้อหาข่าวบนหน้าเว็บ · $imgAlt = คำอธิบายสำหรับรูปที่แอดมินไม่ได้ใส่คำอธิบายไว้ */
+function render_rich_body(string $body, string $imgAlt = ''): string
 {
     if (!rich_looks_like_html($body)) {
         return nl2br(htmlspecialchars($body, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
@@ -196,5 +204,5 @@ function render_rich_body(string $body): string
             . '.rich-body pre{overflow:auto;padding:.8rem;background:rgba(0,0,0,.05);border-radius:8px}'
             . '</style>';
     }
-    return $style . '<div class="rich-body">' . sanitize_html($body) . '</div>';
+    return $style . '<div class="rich-body">' . sanitize_html($body, 60000, $imgAlt) . '</div>';
 }

@@ -18,13 +18,18 @@ function track_is_human_view(): bool
 /**
  * ยอดเข้าชมข่าว: +1 เมื่อมีคนเปิดอ่านข่าวที่เผยแพร่อยู่ · เบราว์เซอร์เดิมกดรีเฟรชซ้ำภายใน 6 ชั่วโมงไม่นับเพิ่ม
  * (จำ id ที่อ่านแล้วไว้ในคุกกี้ ไม่เก็บ IP) — ต้องเรียกก่อนส่ง HTML เพราะตั้งคุกกี้
+ * คุกกี้นี้ใช้เมื่อผู้ชมยินยอมเท่านั้น (lib/consent.php) · ถ้าไม่ยินยอม ยังนับยอดรวม แต่ข้ามการกดรีเฟรชจาก header ของเบราว์เซอร์แทน
  */
 function track_news_view(int $id): void
 {
     if ($id <= 0 || !track_is_human_view()) {
         return;
     }
-    $seen = array_values(array_filter(
+    $remember = consent_analytics();
+    if (!$remember && preg_match('/max-age=0|no-cache/i', (string) ($_SERVER['HTTP_CACHE_CONTROL'] ?? ''))) {
+        return;   // รีเฟรชหน้าเดิม
+    }
+    $seen = !$remember ? [] : array_values(array_filter(
         explode('.', (string) ($_COOKIE['expo_nv'] ?? '')),
         fn ($v) => ctype_digit($v)
     ));
@@ -38,6 +43,9 @@ function track_news_view(int $id): void
         }
     } catch (Throwable $e) {
         error_log('[expo] track_news_view: ' . $e->getMessage());
+        return;
+    }
+    if (!$remember) {
         return;
     }
     $seen[] = (string) $id;

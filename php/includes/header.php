@@ -31,11 +31,11 @@ if (!headers_sent()) {
 $navItem = find_nav_item($page);
 $pageTitle = ($page === 'not-found'
     ? t('ไม่พบหน้าที่ต้องการ', 'Page not found')
-    : ($navItem ? t($navItem[1], $navItem[2]) : 'Design System')) . ' | Rajabhat Expo 2027';
+    : ($page === 'cookie-policy' ? t('นโยบายคุกกี้', 'Cookie Policy') : ($navItem ? t($navItem[1], $navItem[2]) : 'Design System'))) . ' | Rajabhat Expo 2027';
 
 $langSwitchHtml = '<div class="lang-switch-shell ml-2 flex shrink-0 items-center gap-0.5 rounded-full p-1" aria-label="' . e(t('ภาษา', 'Language')) . '">'
-    . '<a href="' . e(lang_url('th')) . '" aria-current="' . (!$isEn ? 'true' : 'false') . '" class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full px-3 text-[13px] font-bold transition-all duration-200 ' . (!$isEn ? 'lang-pill-active' : 'text-[#061b4d]/75 hover:text-[#061b4d]') . '">TH</a>'
-    . '<a href="' . e(lang_url('en')) . '" aria-current="' . ($isEn ? 'true' : 'false') . '" class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full px-3 text-[13px] font-bold transition-all duration-200 ' . ($isEn ? 'lang-pill-active' : 'text-[#061b4d]/75 hover:text-[#061b4d]') . '">EN</a>'
+    . '<a href="' . e(lang_url('th')) . '" title="ภาษาไทย" aria-current="' . (!$isEn ? 'true' : 'false') . '" class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full px-3 text-[13px] font-bold transition-all duration-200 ' . (!$isEn ? 'lang-pill-active' : 'text-[#061b4d]/75 hover:text-[#061b4d]') . '">TH</a>'
+    . '<a href="' . e(lang_url('en')) . '" title="English" aria-current="' . ($isEn ? 'true' : 'false') . '" class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full px-3 text-[13px] font-bold transition-all duration-200 ' . ($isEn ? 'lang-pill-active' : 'text-[#061b4d]/75 hover:text-[#061b4d]') . '">EN</a>'
     . '</div>';
 
 $desktopLinksHtml = '';
@@ -77,9 +77,12 @@ foreach (site_menu() as ['page' => $id, 'label' => $menuLabel, 'href' => $menuHr
   foreach ($themeCss as $cssFile): ?>
   <link rel="stylesheet" href="<?= e(asset_url('assets/css/theme/' . basename($cssFile))) ?>">
 <?php endforeach; ?>
+  <?php /* no defer: applies saved text size/contrast before the page is drawn */ ?>
+  <script src="<?= e(asset_url('assets/js/a11y-init.js')) ?>"></script>
 </head>
 <body class="bg-pearl text-[#061b4d]">
   <div id="page-loader" class="page-loader-bar" aria-hidden="true"></div>
+  <?php require __DIR__ . '/consent.php'; ?>
   <header class="header-bar sticky top-0 z-30 px-3 py-2.5 sm:px-6 lg:px-8">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-[#061b4d] focus:px-4 focus:py-2.5 focus:text-white">
       <?= e(t('ข้ามไปยังเนื้อหา', 'Skip to content')) ?>

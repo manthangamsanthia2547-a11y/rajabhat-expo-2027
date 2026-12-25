@@ -26,7 +26,7 @@ if ($newsId !== '') {
               <?= e((string) ($current['desc'] ?? '')) ?>
             </p>
             <div class="highlight-desc mt-5 whitespace-pre-line [overflow-wrap:anywhere]">
-              <?= render_rich_body((string) ($current['body'] ?? '')) ?>
+              <?= render_rich_body((string) ($current['body'] ?? ''), t('ภาพประกอบ: ', 'Image: ') . $current['title']) ?>
             </div>
             <?php foreach ($current['links'] ?? [] as $lnk): if (is_legacy_url((string) ($lnk['url'] ?? ''))) { continue; } ?>
               <a href="<?= e($lnk['url'] ?? '#') ?>" target="_blank" rel="noopener" class="text-imperial mt-3 block break-all text-sm font-semibold underline">
@@ -34,7 +34,7 @@ if ($newsId !== '') {
               </a>
             <?php endforeach; ?>
             <?php foreach ($current['images'] ?? [] as $extraImg): ?>
-              <?= render_img($extraImg, '', 'mt-4 w-full rounded-[18px]') ?>
+              <?= render_img($extraImg, t('ภาพประกอบ: ', 'Image: ') . $current['title'], 'mt-4 w-full rounded-[18px]') ?>
             <?php endforeach; ?>
             <div class="mt-7 flex flex-wrap gap-3">
               <?= render_btn(page_url('news'), t('กลับหน้าข่าวสาร', 'Back to news'), 'outline', 'left') ?>

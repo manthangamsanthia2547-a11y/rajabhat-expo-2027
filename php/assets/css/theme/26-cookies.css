@@ -1,0 +1,55 @@
+/* ==========================================================
+   Cookie banner + cookie policy page
+   ========================================================== */
+.ck-bar { position: fixed; inset: auto 0 0; z-index: 50; padding: 0 clamp(8px, 1.4vw, 20px) clamp(8px, 1.4vw, 16px); pointer-events: none; }
+.ck-bar[hidden], .ck-bar [hidden] { display: none !important; }
+.ck-in {
+  pointer-events: auto; display: grid; gap: .9rem 1.5rem; align-items: center; max-width: 1080px; max-height: 80vh; margin: 0 auto; padding: 1.1rem 1.3rem; overflow: auto;
+  border: 1px solid rgba(214, 173, 104, .7); border-radius: 22px; background: #fff; color: #07173d; box-shadow: 0 -10px 50px -12px rgba(7, 23, 61, .45);
+}
+.ck-text h2 { margin-bottom: .2rem; font-size: 1.1rem; font-weight: 800; }
+.ck-text p { font-size: .93rem; line-height: 1.6; }
+.ck-bar a, .ck-policy a { color: #0b2f83; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.ck-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+.ck-btn { min-height: 46px; padding: 0 1.3rem; border: 1.5px solid #0b2f83; border-radius: 999px; background: #0b2f83; color: #fff; font-weight: 700; cursor: pointer; }
+.ck-btn:hover { background: #1e4fb8; }
+.ck-line { background: #fff; color: #0b2f83; }
+.ck-line:hover { background: #eef3fc; }
+.ck-bar :focus-visible, .ck-policy :focus-visible { outline: 3px solid #d6ad68; outline-offset: 2px; }
+.ck-bar:focus { outline: none; }
+.ck-panel { display: grid; gap: .5rem; }
+.ck-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem .9rem; border-radius: 14px; background: #f1f4fb; }
+label.ck-row { cursor: pointer; }
+.ck-row p, .ck-desc { display: block; font-size: .88rem; line-height: 1.5; color: #3a4767; }
+.ck-always { flex: none; font-size: .88rem; font-weight: 700; color: #0c6028; }
+.ck-switch { appearance: none; margin: 0; cursor: pointer; }
+/* the mascot and the "top" button would sit on top of the banner */
+.has-cookie-bar :is(.site-mascot, .back-to-top) { visibility: hidden; }
+@media (min-width: 900px) {
+  .ck-in { grid-template-columns: 1fr auto; }
+  .ck-panel { grid-column: 1 / -1; grid-row: 2; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 639px) {
+  .ck-in { padding: 1rem; }
+  .ck-btns { display: grid; grid-template-columns: 1fr 1fr; }
+  .ck-btns .ck-line { grid-column: 1 / -1; }
+}
+
+.footer-cookie { display: inline-flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.footer-cookie button { cursor: pointer; }
+.ck-policy { max-width: 860px; margin: 0 auto; padding: clamp(1.2rem, 3vw, 2.4rem); border: 1px solid rgba(214, 173, 104, .45); border-radius: 24px; background: #fff; color: #07173d; line-height: 1.75; }
+.ck-policy section + section { margin-top: 1.8rem; }
+.ck-policy h2 { margin-bottom: .35rem; font-size: 1.25rem; font-weight: 800; }
+.ck-policy table { width: 100%; margin-top: .8rem; border-collapse: collapse; font-size: .95rem; }
+.ck-policy th, .ck-policy td { padding: .65rem .8rem; border: 1px solid #dbe3f2; text-align: left; vertical-align: top; }
+.ck-policy thead th { background: #0b2f83; color: #fff; }
+.ck-policy tbody th { font-weight: 600; }
+.ck-policy .ck-btn { margin: .8rem 0; }
+@media (max-width: 639px) {
+  .ck-policy thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ck-policy tr { display: block; margin-bottom: .7rem; border: 1px solid #dbe3f2; border-radius: 12px; overflow: hidden; }
+  .ck-policy tbody th, .ck-policy td { display: block; border: 0; }
+  .ck-policy tbody th { background: #f1f4fb; }
+  .ck-policy td::before { content: attr(data-h) ": "; font-weight: 700; }
+}
+@media print { .ck-bar { display: none; } }
