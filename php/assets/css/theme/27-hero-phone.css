@@ -1,0 +1,68 @@
+/* ==========================================================
+   Home banner on phones (portrait): fills the whole screen.
+   The banner is a wide picture, so it is shown whole (never cropped) over a blurred copy of itself,
+   with the event name, date and venues as readable text below. min-height lets long content grow and scroll.
+   ========================================================== */
+.hero-slide-back, .hero-info { display: none; }
+
+/* tablets and sideways phones: same shape as the banner pictures, so their edges are not cut off */
+@media (max-width: 1024px) { .hero-carousel-viewport { aspect-ratio: 2.45 / 1; } }
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .hero-stage { --hero-top: 5rem; --hero-pic: calc(54vw / var(--hero-zoom, 1)); margin-top: calc(-1 * var(--hero-top)); } /* the glass header floats over the banner */
+  /* the accessibility text sizes zoom <body> (25-accessibility.css), which also enlarges vw and dvh: divide it out */
+  .a11y-size-1 .hero-stage { --hero-zoom: 1.1; }
+  .a11y-size-2 .hero-stage { --hero-zoom: 1.2; }
+  .a11y-size-3 .hero-stage { --hero-zoom: 1.3; }
+  .hero-carousel {
+    display: flex; flex-direction: column; gap: 1rem; box-sizing: border-box;
+    min-height: calc(100vh / var(--hero-zoom, 1)); min-height: calc(100dvh / var(--hero-zoom, 1));
+    padding: calc(var(--hero-top) + var(--hero-pic) + 52px) 1rem 1.25rem; /* 52px = row with the arrows and dots */
+  }
+  .hero-carousel-viewport { position: absolute; inset: 0; min-height: 0; aspect-ratio: auto; }
+
+  .hero-slide-back {
+    /* blurred at 1/10 size, then enlarged: looks the same as a full-size blur with less work for the phone */
+    display: block; position: absolute; top: -9%; left: -9%; z-index: 0; width: 11.8%; max-width: none; height: 11.8%;
+    object-fit: cover; filter: blur(2.5px) saturate(1.15); transform: scale(10); transform-origin: 0 0; will-change: transform;
+  }
+  .hero-slide::after {
+    content: ''; position: absolute; inset: 0; z-index: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .2) 45%, rgba(7, 23, 61, .5) 100%);
+  }
+  .hero-slide picture { position: absolute; inset: var(--hero-top) 0 auto; z-index: 1; height: var(--hero-pic); }
+  .hero-slide-img { object-fit: contain; filter: drop-shadow(0 12px 22px rgba(7, 23, 61, .28)); }
+  /* arrows and dots in one row under the picture, so nothing covers its text */
+  .hero-nav-btn { top: calc(var(--hero-top) + var(--hero-pic) + 24px); width: 44px; height: 44px; }
+  .hero-nav-prev { left: max(.4rem, calc(50% - 122px)); }
+  .hero-nav-next { right: max(.4rem, calc(50% - 122px)); }
+  .hero-carousel-controls { top: calc(var(--hero-top) + var(--hero-pic) + 2px); bottom: auto; min-height: 44px; }
+  .hero-dot { position: relative; }
+  .hero-dot::before { content: ''; position: absolute; inset: -16px -5px; } /* finger-sized target */
+
+  .hero-info {
+    position: relative; z-index: 5; display: grid; gap: 1rem; margin-block: auto;
+    padding: 1.35rem 1.15rem; border: 1px solid rgba(214, 173, 104, .75); border-radius: 24px;
+    background: rgba(255, 255, 255, .93); color: #07173d; box-shadow: 0 22px 44px -20px rgba(7, 23, 61, .55);
+  }
+  .hero-info-title { font-size: clamp(1.6rem, 8vw, 2.3rem); font-weight: 800; line-height: 1.3; text-align: center; color: #0b2f83; }
+  .hero-info-title span { display: block; font-size: .62em; font-weight: 700; color: #07173d; }
+  .hero-info-date {
+    display: flex; align-items: center; justify-content: center; gap: .55rem; padding: .6rem .9rem; border-radius: 14px;
+    background: linear-gradient(100deg, #d6ad68 0%, #f5dfae 55%, #d6ad68 100%); font-size: 1.12rem; font-weight: 800;
+  }
+  .hero-info-venues { display: grid; gap: .75rem; }
+  .hero-info-venues li { display: flex; gap: .6rem; }
+  .hero-info svg { flex: none; }
+  .hero-info-venues svg { margin-top: .2rem; color: #9a6f22; }
+  .hero-info span { min-width: 0; overflow-wrap: anywhere; }
+  .hero-info-venues strong, .hero-info-venues small { display: block; line-height: 1.5; }
+  .hero-info-venues strong { font-size: 1.05rem; }
+  .hero-info-venues small { font-size: .92rem; color: #33466f; }
+
+  .hero-cta-overlay { position: relative; left: auto; bottom: auto; z-index: 5; display: grid; gap: .65rem; width: 100%; max-width: none; transform: none; }
+  .hero-cta-overlay .btn-soft { width: 100%; min-height: 48px; justify-content: center; font-size: 1rem; }
+  .hero-cta-overlay .btn-soft.btn-white { background: rgba(255, 255, 255, .92) !important; }
+
+  html.a11y-contrast .hero-slide-back { display: none; }
+}

@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 $banners = site_banners();
 $bannerCount = count($banners);
+$heroTitle = explode(' · ', t(SITE['titleTH'], SITE['titleEN']), 2);
+$heroVenues = site_venues();
 ?>
 <section aria-label="<?= e(t('แบนเนอร์หน้าแรก', 'Homepage banner')) ?>" class="hero-stage bg-pearl relative">
   <div class="hero-ambient-orb hero-ambient-purple" aria-hidden="true"></div>
@@ -33,6 +35,8 @@ $bannerCount = count($banners);
             aria-label="<?= e(t('ภาพที่ ' . ($idx + 1) . ' จาก ' . $bannerCount, 'Slide ' . ($idx + 1) . ' of ' . $bannerCount)) ?>"
             aria-hidden="<?= $isActive ? 'false' : 'true' ?>"
           >
+            <?php /* phones only: blurred copy fills the screen behind the uncropped banner */ ?>
+            <img src="<?= e($slide['src']) ?>" alt="" aria-hidden="true" loading="lazy" decoding="async" class="hero-slide-back">
             <picture>
               <?php if ($mobileSrc !== ''): ?>
                 <source media="(max-width: 640px)" srcset="<?= e($mobileSrc) ?>">
@@ -48,6 +52,19 @@ $bannerCount = count($banners);
             </picture>
           </div>
         <?php endforeach; ?>
+      </div>
+
+      <?php /* phones only: the banner's small print as real, readable text (27-hero-phone.css) */ ?>
+      <div class="hero-info">
+        <p class="hero-info-title"><?= e($heroTitle[0]) ?><?php if (isset($heroTitle[1])): ?><span><?= e($heroTitle[1]) ?></span><?php endif; ?></p>
+        <p class="hero-info-date"><?= render_icon('cal', 20) ?><span><?= e(t(SITE['dateTH'], SITE['dateEN'])) ?></span></p>
+        <?php if ($heroVenues !== []): ?>
+          <ul class="hero-info-venues">
+            <?php foreach ($heroVenues as $venue): ?>
+              <li><?= render_icon('pin', 20) ?><span><strong><?= e($venue['name']) ?></strong><?php if ($venue['org'] !== ''): ?><small><?= e($venue['org']) ?></small><?php endif; ?></span></li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
       </div>
 
       <?php if ($bannerCount > 1): ?>
