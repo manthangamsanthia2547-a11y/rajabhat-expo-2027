@@ -6,14 +6,22 @@ $cardTypes = registration_card_types();
 if (!array_key_exists($cardIndex, $cardTypes)) {
     $cardIndex = -1;
 }
+$closed = $cardIndex >= 0 && !registration_type_is_open($cardIndex);
 $notice = $_SESSION['registration_notice'] ?? null;
 unset($_SESSION['registration_notice']);
 $noticeText = is_array($notice) && is_string($notice[1] ?? null) ? $notice[1] : '';
 $policy = registration_policy_text();
 $policyHash = registration_policy_hash();
 $googleReady = registration_oauth_ready('google');
-$microsoftReady = registration_oauth_ready('microsoft');
-$dbReady = db() !== null;
+$dbReady = false;
+if (db() !== null) {
+    try {
+        registration_ensure_schema();
+        $dbReady = true;
+    } catch (Throwable $e) {
+        error_log('[expo] registration storage initialization failed: ' . $e->getMessage());
+    }
+}
 ?>
 <section class="page-header-banner page-header-register bg-royal-band thai-lattice-royal relative overflow-hidden text-white">
   <?= render_kanok_corners('gold', true) ?>
@@ -36,12 +44,12 @@ $dbReady = db() !== null;
   <div class="<?= WRAP_CLASS ?> relative z-10 py-10 lg:py-13">
     <?php if ($noticeText !== ''): ?><div class="reg-form-alert mb-5" role="alert"><?= e($noticeText) ?></div><?php endif; ?>
 
-    <?php if ($cardIndex < 0): ?>
+    <?php if ($cardIndex < 0 || $closed): ?>
       <section class="reg-form-card">
         <div class="reg-form-head">
           <span class="reg-form-head-icon"><?= render_icon('people', 22) ?></span>
           <div>
-            <h2 class="reg-form-title"><?= e(t('กรุณาเลือกประเภทการเข้าร่วมก่อน', 'Choose a participation type first')) ?></h2>
+            <h2 class="reg-form-title"><?= e($closed ? t('ประเภทนี้ปิดรับสมัครแล้ว', 'Registration for this type is closed') : t('กรุณาเลือกประเภทการเข้าร่วมก่อน', 'Choose a participation type first')) ?></h2>
             <p class="reg-form-sub"><?= e(t('กลับไปเลือกประเภทการลงทะเบียนที่ต้องการ', 'Return to the registration page and choose a registration type.')) ?></p>
           </div>
         </div>
@@ -78,15 +86,15 @@ $dbReady = db() !== null;
 
           <label class="reg-policy-ack">
             <input type="checkbox" name="ack_privacy" value="1" required>
-            <span><?= e(t('ข้าพเจ้าได้อ่านและรับทราบประกาศความเป็นส่วนตัวสำหรับการลงทะเบียนแล้ว', 'I have read and acknowledge the registration privacy notice.')) ?> <b class="service-req">*</b></span>
+            <span><?= e(t('ข้าพเจ้าได้อ่านและรับทราบประกาศความเป็นส่วนตัวสำหรับการลงทะเบียนแล้ว (ต้องทำเครื่องหมายก่อนกดสมัคร)', 'I have read and acknowledge the registration privacy notice (check this box before continuing).')) ?> <b class="service-req">*</b></span>
           </label>
 
           <section class="reg-provider-panel" aria-labelledby="reg-provider-title">
             <div class="reg-start-section-title reg-provider-heading">
               <span class="reg-start-section-icon"><?= render_icon('people', 18) ?></span>
               <div>
-                <h3 id="reg-provider-title"><?= e(t('สมัครด้วยบัญชีผู้ให้บริการ', 'Continue with a provider account')) ?></h3>
-                <p><?= e(t('เลือก Google หรือ Microsoft', 'Choose Google or Microsoft')) ?></p>
+                <h3 id="reg-provider-title"><?= e(t('สมัครด้วยบัญชี Google', 'Continue with Google')) ?></h3>
+                <p><?= e(t('ใช้ข้อมูลโปรไฟล์ Google เพื่อช่วยกรอกแบบฟอร์ม', 'Use available Google profile details to prefill the form')) ?></p>
               </div>
             </div>
             <div class="reg-provider-list">
@@ -97,16 +105,9 @@ $dbReady = db() !== null;
                 <span class="reg-provider-copy"><strong><?= e(t('สมัครด้วย Google', 'Sign up with Google')) ?></strong><small><?= e(t('ใช้ข้อมูลโปรไฟล์ที่มีเพื่อช่วยกรอกแบบฟอร์ม', 'Use available profile details to prefill the form')) ?></small></span>
                 <span class="reg-provider-arrow" aria-hidden="true"><?= render_icon('arrow', 18) ?></span>
               </button>
-              <button type="submit" name="method" value="microsoft" class="reg-provider-button"<?= ($microsoftReady && $dbReady) ? '' : ' disabled aria-disabled="true"' ?>>
-                <span class="reg-provider-brand" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" role="img" focusable="false"><path fill="#F25022" d="M1 1h10v10H1z"/><path fill="#7FBA00" d="M13 1h10v10H13z"/><path fill="#00A4EF" d="M1 13h10v10H1z"/><path fill="#FFB900" d="M13 13h10v10H13z"/></svg>
-                </span>
-                <span class="reg-provider-copy"><strong><?= e(t('สมัครด้วย Microsoft', 'Sign up with Microsoft')) ?></strong><small><?= e(t('ใช้ข้อมูลโปรไฟล์ที่มีเพื่อช่วยกรอกแบบฟอร์ม', 'Use available profile details to prefill the form')) ?></small></span>
-                <span class="reg-provider-arrow" aria-hidden="true"><?= render_icon('arrow', 18) ?></span>
-              </button>
             </div>
-            <?php if (!$googleReady || !$microsoftReady): ?>
-              <p class="reg-provider-hint" role="note"><?= e(t('Google/Microsoft จะเปิดใช้งานเมื่อผู้ดูแลตั้งค่า OAuth Client ID, Client Secret และ Callback URL ของเว็บไซต์นี้แล้ว', 'Google/Microsoft sign-up will be enabled after the administrator configures the OAuth client credentials and callback URLs for this site.')) ?></p>
+            <?php if (!$googleReady): ?>
+              <p class="reg-provider-hint" role="note"><?= e(t('Google จะเปิดใช้งานเมื่อผู้ดูแลตั้งค่า OAuth Client ID, Client Secret และ Callback URL ของเว็บไซต์นี้แล้ว', 'Google sign-up will be enabled after the administrator configures its OAuth client credentials and callback URL for this site.')) ?></p>
             <?php endif; ?>
           </section>
 

@@ -18,7 +18,7 @@ if (!headers_sent()) {
         "media-src 'self'",
         "connect-src 'self'",
         'frame-src https://www.youtube.com https://www.youtube-nocookie.com https://www.facebook.com https://www.tiktok.com https://player.vimeo.com',
-        "form-action 'self'",
+        "form-action 'self' https://accounts.google.com",
         "frame-ancestors 'self'",
         "base-uri 'self'",
         "object-src 'none'",

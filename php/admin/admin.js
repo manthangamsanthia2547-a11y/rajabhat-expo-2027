@@ -9,6 +9,15 @@
     if (!input.matches || !input.matches('input[type=file][data-preview]')) { return; }
     var file = input.files && input.files[0];
     var img = document.querySelector('img[data-prev-for="' + input.getAttribute('data-preview') + '"]');
+    // รูปผิดชนิดหรือใหญ่เกิน: บอกทันทีและไม่ให้ส่งฟอร์ม (เซิร์ฟเวอร์ตรวจซ้ำอีกครั้ง)
+    var max = Number(input.getAttribute('data-max'));
+    var bad = '';
+    if (file && max) {
+      if (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) < 0) { bad = 'ใช้ได้เฉพาะรูป JPG, PNG หรือ WebP'; }
+      else if (file.size > max) { bad = 'รูปใหญ่เกินไป ต้องไม่เกิน ' + Math.floor(max / 1048576) + ' MB'; }
+    }
+    input.setCustomValidity(bad);
+    if (bad) { input.reportValidity(); return; }
     if (!file || !img || !/^image\//.test(file.type)) { return; }
     var reader = new FileReader();
     reader.onload = function () {

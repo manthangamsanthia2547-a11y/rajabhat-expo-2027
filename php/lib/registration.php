@@ -130,6 +130,53 @@ function registration_ensure_schema(): void
         KEY idx_registration_members (registration_id),
         CONSTRAINT fk_registration_members_parent FOREIGN KEY (registration_id) REFERENCES event_registrations(id) ON DELETE CASCADE
     ) $tail");
+    db_query("CREATE TABLE IF NOT EXISTS event_registration_rate_limits (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        ip_hash CHAR(64) NOT NULL,
+        stage VARCHAR(12) NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_reg_rate_ip_stage_created (ip_hash, stage, created_at)
+    ) $tail");
+}
+
+const REGISTRATION_RATE_LIMIT_PER_IP_PER_HOUR = 1200;
+
+function registration_type_is_open(int $cardIndex): bool
+{
+    if (!array_key_exists($cardIndex, registration_card_types())) {
+        return false;
+    }
+    $content = expo_data();
+    $items = is_array($content['registration'] ?? null) ? $content['registration'] : [];
+    foreach (array_values($items) as $i => $item) {
+        // slot = แบบฟอร์มที่ผูกกับการ์ด · ข้อมูลสำรองจาก JSON ไม่มี slot จึงใช้ลำดับ
+        $slot = is_array($item) && array_key_exists('slot', $item) ? $item['slot'] : $i;
+        if ($slot === $cardIndex && is_array($item) && trim((string) ($item['url'] ?? '')) !== '') {
+            return true;
+        }
+    }
+    return false;
+}
+
+function registration_rate_limit_allows(string $stage): bool
+{
+    if (!in_array($stage, ['start', 'submit'], true)) {
+        throw new InvalidArgumentException('invalid registration rate-limit stage');
+    }
+    if (db() === null) {
+        throw new RuntimeException('database unavailable');
+    }
+    $ipHash = hash('sha256', client_ip());
+    $recent = (int) db_value(
+        'SELECT COUNT(*) FROM event_registration_rate_limits WHERE ip_hash = ? AND stage = ? AND created_at >= (NOW() - INTERVAL 1 HOUR)',
+        [$ipHash, $stage]
+    );
+    if ($recent >= REGISTRATION_RATE_LIMIT_PER_IP_PER_HOUR) {
+        return false;
+    }
+    db_query('INSERT INTO event_registration_rate_limits (ip_hash, stage) VALUES (?, ?)', [$ipHash, $stage]);
+    db_query('DELETE FROM event_registration_rate_limits WHERE created_at < (NOW() - INTERVAL 1 DAY)');
+    return true;
 }
 
 function registration_flow(): ?array
@@ -216,7 +263,7 @@ function registration_oauth_config(): array
 
 function registration_oauth_ready(string $provider): bool
 {
-    if (!in_array($provider, ['google', 'microsoft'], true)) {
+    if ($provider !== 'google') {
         return false;
     }
     $item = registration_oauth_config()[$provider] ?? null;
@@ -239,12 +286,7 @@ function registration_oauth_ready(string $provider): bool
     if (!hash_equals(registration_current_callback_uri($provider), $uri)) {
         return false;
     }
-    if ($provider === 'microsoft') {
-        $tenant = (string) ($item['tenant'] ?? 'common');
-        if (!preg_match('/^[A-Za-z0-9.-]{1,128}$/', $tenant)) {
-            return false;
-        }
-    }
+
     return true;
 }
 
@@ -288,18 +330,13 @@ function registration_oauth_begin(string $provider): never
         'verifier' => $verifier,
         'created_at' => time(),
     ];
-    if ($provider === 'google') {
-        $endpoint = 'https://accounts.google.com/o/oauth2/v2/auth';
-    } else {
-        $tenant = (string) ($config['tenant'] ?? 'common');
-        $endpoint = 'https://login.microsoftonline.com/' . rawurlencode($tenant) . '/oauth2/v2.0/authorize';
-    }
+    $endpoint = 'https://accounts.google.com/o/oauth2/v2/auth';
     $query = [
         'client_id' => (string) $config['client_id'],
         'redirect_uri' => (string) $config['redirect_uri'],
         'response_type' => 'code',
         'response_mode' => 'query',
-        'scope' => 'openid profile email phone',
+        'scope' => 'openid profile email',
         'state' => $state,
         'nonce' => $nonce,
         'code_challenge' => registration_base64url_encode(hash('sha256', $verifier, true)),
@@ -396,30 +433,26 @@ function registration_jwk_pem(array $jwk): string
 
 function registration_oidc_discovery(string $provider, array $config): array
 {
-    if ($provider === 'google') {
-        return registration_http_json('https://accounts.google.com/.well-known/openid-configuration');
+    if ($provider !== 'google') {
+        throw new RuntimeException('OAuth provider is not supported');
     }
-    $tenant = (string) ($config['tenant'] ?? 'common');
-    if (!preg_match('/^[A-Za-z0-9.-]{1,128}$/', $tenant)) {
-        throw new RuntimeException('Microsoft tenant ตั้งค่าไม่ถูกต้อง');
-    }
-    return registration_http_json('https://login.microsoftonline.com/' . rawurlencode($tenant) . '/v2.0/.well-known/openid-configuration');
+    return registration_http_json('https://accounts.google.com/.well-known/openid-configuration');
 }
 
 function registration_provider_url_allowed(string $provider, string $url): bool
 {
-    if (!str_starts_with($url, 'https://')) {
+    if ($provider !== 'google' || !str_starts_with($url, 'https://')) {
         return false;
     }
     $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-    if ($provider === 'google') {
-        return in_array($host, ['accounts.google.com', 'oauth2.googleapis.com', 'www.googleapis.com', 'openidconnect.googleapis.com'], true);
-    }
-    return $host === 'login.microsoftonline.com';
+    return in_array($host, ['accounts.google.com', 'oauth2.googleapis.com', 'www.googleapis.com', 'openidconnect.googleapis.com'], true);
 }
 
 function registration_validate_id_token(string $provider, string $idToken, array $metadata, string $clientId, string $nonce): array
 {
+    if ($provider !== 'google') {
+        throw new RuntimeException('OAuth provider is not supported');
+    }
     if (strlen($idToken) > 20000) {
         throw new RuntimeException('ID token มีขนาดไม่ถูกต้อง');
     }
@@ -466,20 +499,8 @@ function registration_validate_id_token(string $provider, string $idToken, array
     if (!is_string($claims['nonce'] ?? null) || !hash_equals($nonce, $claims['nonce'])) {
         throw new RuntimeException('nonce ของ ID token ไม่ตรงกับคำขอ');
     }
-    if ($provider === 'google') {
-        if (!in_array((string) ($claims['iss'] ?? ''), ['https://accounts.google.com', 'accounts.google.com'], true)) {
-            throw new RuntimeException('ผู้ออก ID token ของ Google ไม่ถูกต้อง');
-        }
-    } else {
-        $tenantId = strtolower((string) ($claims['tid'] ?? ''));
-        if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $tenantId)) {
-            throw new RuntimeException('Microsoft tenant claim ไม่ถูกต้อง');
-        }
-        $issuerTemplate = (string) ($metadata['issuer'] ?? '');
-        $expectedIssuer = str_replace('{tenantid}', $tenantId, $issuerTemplate);
-        if ($expectedIssuer === '' || !hash_equals($expectedIssuer, (string) ($claims['iss'] ?? ''))) {
-            throw new RuntimeException('ผู้ออก ID token ของ Microsoft ไม่ถูกต้อง');
-        }
+    if (!in_array((string) ($claims['iss'] ?? ''), ['https://accounts.google.com', 'accounts.google.com'], true)) {
+        throw new RuntimeException('ผู้ออก ID token ของ Google ไม่ถูกต้อง');
     }
     if (!is_string($claims['sub'] ?? null) || trim($claims['sub']) === '') {
         throw new RuntimeException('ไม่พบรหัสผู้ใช้จากผู้ให้บริการ');
@@ -492,7 +513,7 @@ function registration_oauth_callback(): never
     $provider = query_str('provider');
     $oauth = $_SESSION['registration_oauth'] ?? null;
     $flow = registration_flow();
-    if (!is_array($oauth) || $flow === null || !in_array($provider, ['google', 'microsoft'], true)
+    if (!is_array($oauth) || $flow === null || $provider !== 'google'
         || ($oauth['provider'] ?? '') !== $provider || ($flow['method'] ?? '') !== $provider
         || (int) ($oauth['created_at'] ?? 0) < time() - 600) {
         registration_notice_set('ขั้นตอนเชื่อมต่อหมดอายุหรือไม่ตรงกัน กรุณาเลือกวิธีลงทะเบียนใหม่');
@@ -532,12 +553,7 @@ function registration_oauth_callback(): never
     }
     $claims = registration_validate_id_token($provider, $idToken, $metadata, (string) $config['client_id'], (string) $oauth['nonce']);
     $email = trim((string) ($claims['email'] ?? ''));
-    if ($email === '' && $provider === 'microsoft') {
-        $hint = trim((string) ($claims['preferred_username'] ?? ''));
-        if (filter_var($hint, FILTER_VALIDATE_EMAIL)) {
-            $email = $hint;
-        }
-    }
+
     $givenName = clean_text($claims['given_name'] ?? '', 100);
     $familyName = clean_text($claims['family_name'] ?? '', 100);
     if (($givenName === '' || $familyName === '') && is_string($claims['name'] ?? null)) {
@@ -581,6 +597,10 @@ function registration_start_from_post(): never
         header('Location: ' . page_url('register'));
         exit;
     }
+    if (!registration_type_is_open($cardIndex)) {
+        registration_notice_set('ขออภัย ประเภทการลงทะเบียนนี้ปิดรับสมัครแล้ว');
+        registration_redirect_start($cardIndex, $lang);
+    }
     if (post_str('ack_privacy') !== '1' || !hash_equals(registration_policy_hash(), post_str('policy_hash'))) {
         registration_notice_set('กรุณาอ่านและรับทราบประกาศความเป็นส่วนตัวฉบับปัจจุบันก่อนดำเนินการ');
         registration_redirect_start($cardIndex, $lang);
@@ -593,8 +613,12 @@ function registration_start_from_post(): never
         registration_redirect_start($cardIndex, $lang);
     }
     $method = post_str('method');
-    if (!in_array($method, ['create', 'google', 'microsoft'], true)) {
+    if (!in_array($method, ['create', 'google'], true)) {
         registration_notice_set('กรุณาเลือกวิธีลงทะเบียน');
+        registration_redirect_start($cardIndex, $lang);
+    }
+    if (!registration_rate_limit_allows('start')) {
+        registration_notice_set('มีคำขอลงทะเบียนจากเครือข่ายนี้จำนวนมากเกินไป กรุณารอสักครู่ก่อนลองใหม่');
         registration_redirect_start($cardIndex, $lang);
     }
     $_SESSION['registration_flow'] = [
@@ -614,7 +638,7 @@ function registration_start_from_post(): never
     }
     if (!registration_oauth_ready($method)) {
         unset($_SESSION['registration_flow']);
-        registration_notice_set('Google/Microsoft ยังไม่พร้อมใช้งาน: ผู้ดูแลระบบต้องตั้งค่า OAuth Client ID, Client Secret และ Callback URL ก่อน');
+        registration_notice_set('Google ยังไม่พร้อมใช้งาน: ผู้ดูแลระบบต้องตั้งค่า OAuth Client ID, Client Secret และ Callback URL ก่อน');
         registration_redirect_start($cardIndex, $lang);
     }
     registration_oauth_begin($method);
@@ -637,6 +661,12 @@ function registration_submit(): never
     if (!csrf_valid()) {
         registration_submit_fail($flow, ['คำขอหมดอายุหรือไม่ถูกต้อง กรุณาตรวจสอบข้อมูลแล้วส่งอีกครั้ง'], []);
     }
+    $cardIndex = (int) ($flow['card_index'] ?? -1);
+    if (!registration_type_is_open($cardIndex)) {
+        unset($_SESSION['registration_flow'], $_SESSION['registration_identity'], $_SESSION['registration_oauth']);
+        registration_notice_set('ขออภัย ประเภทการลงทะเบียนนี้ปิดรับสมัครแล้ว');
+        registration_redirect_start($cardIndex, (string) ($flow['lang'] ?? ''));
+    }
     if (!hash_equals((string) ($flow['policy_hash'] ?? ''), registration_policy_hash())) {
         unset($_SESSION['registration_flow'], $_SESSION['registration_identity']);
         registration_notice_set('นโยบายมีการปรับปรุง กรุณาอ่านและรับทราบฉบับปัจจุบันอีกครั้ง');
@@ -648,7 +678,7 @@ function registration_submit(): never
     }
     $identity = is_array($_SESSION['registration_identity'] ?? null) ? $_SESSION['registration_identity'] : [];
     $method = (string) ($flow['method'] ?? '');
-    if (!in_array($method, ['create', 'google', 'microsoft'], true)
+    if (!in_array($method, ['create', 'google'], true)
         || ($method !== 'create' && ($identity['provider'] ?? '') !== $method)) {
         registration_submit_fail($flow, ['ไม่พบข้อมูลยืนยันตัวตน กรุณาเริ่มลงทะเบียนใหม่'], []);
     }
@@ -731,8 +761,8 @@ function registration_submit(): never
 
     $passwordHash = null;
     if ($method === 'create') {
-        $password = post_str('password');
-        $passwordConfirm = post_str('password_confirm');
+        $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+        $passwordConfirm = is_string($_POST['password_confirm'] ?? null) ? $_POST['password_confirm'] : '';
         if (mb_strlen($password, 'UTF-8') < 12 || strlen($password) > 72) {
             $errors[] = 'รหัสผ่านต้องมีอย่างน้อย 12 ตัวอักษรและไม่เกิน 72 ไบต์';
         }
@@ -763,6 +793,9 @@ function registration_submit(): never
 
     try {
         registration_ensure_schema();
+        if (!registration_rate_limit_allows('submit')) {
+            registration_submit_fail($flow, ['มีคำขอลงทะเบียนจากเครือข่ายนี้จำนวนมากเกินไป กรุณารอสักครู่ก่อนลองใหม่'], $old);
+        }
         $pdo = db();
         if ($pdo === null) {
             throw new RuntimeException('database unavailable');

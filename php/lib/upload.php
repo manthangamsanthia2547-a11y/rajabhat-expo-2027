@@ -8,6 +8,8 @@ declare(strict_types=1);
  */
 
 const UPLOAD_DIR = __DIR__ . '/../uploads';
+const UPLOAD_IMAGE_EXT = ['jpg', 'jpeg', 'png', 'webp'];
+const UPLOAD_IMAGE_MAX = 5 * 1048576;   // รูปไม่เกิน 5 MB (เอกสารใช้เพดานของเซิร์ฟเวอร์)
 
 /** @return array<string, string[]> นามสกุล => MIME ที่ยอมรับ */
 function upload_allowed(string $kind): array
@@ -17,7 +19,6 @@ function upload_allowed(string $kind): array
         'jpeg' => ['image/jpeg'],
         'png'  => ['image/png'],
         'webp' => ['image/webp'],
-        'gif'  => ['image/gif'],
     ];
     if ($kind === 'image') {
         return $images;
@@ -41,9 +42,6 @@ function upload_allowed(string $kind): array
         'zip'  => ['application/zip', 'application/x-zip-compressed'],
         'rar'  => ['application/x-rar', 'application/vnd.rar', 'application/x-rar-compressed'],
         '7z'   => ['application/x-7z-compressed'],
-        'bmp'  => ['image/bmp', 'image/x-ms-bmp'],
-        'tif'  => ['image/tiff'],
-        'tiff' => ['image/tiff'],
         'mp4'  => ['video/mp4', 'video/x-m4v'],
         'mov'  => ['video/quicktime'],
         'webm' => ['video/webm'],
@@ -67,15 +65,16 @@ function ini_bytes(string $key): int
     return $n > 0 ? $n : PHP_INT_MAX;
 }
 
-/** ระบบไม่กำหนดเพดานเอง ใช้เท่าที่เซิร์ฟเวอร์รับได้ (admin/.user.ini หรือ php.ini) */
-function upload_max_bytes(): int
+/** รูปไม่เกิน 5 MB · ไฟล์อื่นใช้เท่าที่เซิร์ฟเวอร์รับได้ (admin/.user.ini หรือ php.ini) */
+function upload_max_bytes(string $kind = 'doc'): int
 {
-    return min(ini_bytes('upload_max_filesize'), ini_bytes('post_max_size'));
+    $server = min(ini_bytes('upload_max_filesize'), ini_bytes('post_max_size'));
+    return $kind === 'image' ? min(UPLOAD_IMAGE_MAX, $server) : $server;
 }
 
-function upload_limit_text(): string
+function upload_limit_text(string $kind = 'doc'): string
 {
-    return 'ไม่เกิน ' . rtrim(rtrim(number_format(upload_max_bytes() / 1048576, 1), '0'), '.') . ' MB';
+    return 'ไม่เกิน ' . rtrim(rtrim(number_format(upload_max_bytes($kind) / 1048576, 1), '0'), '.') . ' MB';
 }
 
 /** @return array<int, array> แปลง $_FILES['x'] (ทั้งแบบเดี่ยวและหลายไฟล์) เป็นรายการไฟล์ */
@@ -98,7 +97,7 @@ function upload_normalize(?array $f): array
  * บันทึกไฟล์ที่อัปโหลด 1 ไฟล์
  * @return array{0: ?string, 1: ?string} [path สัมพัทธ์จากโฟลเดอร์เว็บ เช่น uploads/2026/12/ab12.jpg, ข้อความผิดพลาด]
  */
-function upload_store(array $file, string $kind = 'image'): array
+function upload_store(array $file, string $kind = 'image', bool $library = false): array
 {
     $err = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
     if ($err !== UPLOAD_ERR_OK) {
@@ -114,13 +113,15 @@ function upload_store(array $file, string $kind = 'image'): array
         return [null, 'ไฟล์ไม่ถูกต้อง'];
     }
     $size = (int) filesize($tmp);
-    if ($size <= 0 || $size > upload_max_bytes()) {
-        return [null, 'ไฟล์ต้อง' . upload_limit_text()];
-    }
     $ext = strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
+    $isImage = in_array($ext, UPLOAD_IMAGE_EXT, true);
     $allowed = upload_allowed($kind);
     if (!isset($allowed[$ext])) {
         return [null, 'ชนิดไฟล์ไม่รองรับ (รองรับ: ' . implode(', ', array_unique(array_keys($allowed))) . ')'];
+    }
+    $sizeKind = $isImage ? 'image' : 'doc';
+    if ($size <= 0 || $size > upload_max_bytes($sizeKind)) {
+        return [null, ($isImage ? 'รูปต้อง' : 'ไฟล์ต้อง') . upload_limit_text($sizeKind)];
     }
 
     $mime = '';
@@ -130,7 +131,7 @@ function upload_store(array $file, string $kind = 'image'): array
     if ($mime !== '' && !in_array($mime, $allowed[$ext], true)) {
         return [null, 'เนื้อไฟล์ไม่ตรงกับนามสกุล .' . $ext];
     }
-    if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
+    if ($isImage) {
         $info = @getimagesize($tmp);
         if ($info === false || $info[0] < 1 || $info[1] < 1 || $info[0] > 30000 || $info[1] > 30000) {
             return [null, 'ไฟล์รูปเสียหรือใหญ่เกินไป'];
@@ -151,11 +152,76 @@ function upload_store(array $file, string $kind = 'image'): array
     $path = 'uploads/' . $sub . '/' . $name;
     try {
         $orig = mb_substr(preg_replace('/[\x00-\x1F\x7F<>"\\\\\/]+/u', '', basename((string) $file['name'])) ?? '', 0, 200, 'UTF-8');
-        db_query('INSERT INTO files (name, path, mime, size) VALUES (?, ?, ?, ?)', [$orig, $path, $mime, $size]);
+        db_query('INSERT INTO files (name, path, mime, size, in_library) VALUES (?, ?, ?, ?, ?)', [$orig, $path, $mime, $size, $library ? 1 : 0]);
     } catch (Throwable $e) {
         error_log('[expo-admin] upload log: ' . $e->getMessage());
     }
+    upload_request_files($path);
     return [$path, null];
+}
+
+/** ไฟล์ที่เพิ่งอัปในคำขอนี้ — ใช้ลบทิ้งเมื่อฟอร์มบันทึกไม่ผ่าน @return string[] */
+function upload_request_files(?string $add = null): array
+{
+    static $list = [];
+    if ($add !== null) {
+        $list[] = $add;
+    }
+    return $list;
+}
+
+/** รูปที่อัปผ่านระบบซึ่งถูกอ้างในแถวข้อมูล (ช่องรูป และรูปในเนื้อหา) @return string[] */
+function upload_images_in(array $row): array
+{
+    $found = [];
+    foreach ($row as $v) {
+        if (is_string($v) && preg_match_all('#uploads/\d{4}/\d{2}/[a-f0-9]{16}\.(?:jpg|png|webp|gif)#', str_replace('\\/', '/', $v), $m)) {
+            array_push($found, ...$m[0]);
+        }
+    }
+    return array_values(array_unique($found));
+}
+
+/** ยังมีเนื้อหาอ้างไฟล์นี้อยู่ไหม — ค้นทุกตาราง ยกเว้นคลังไฟล์และประวัติ จึงครอบคลุมตารางที่เพิ่มภายหลังด้วย */
+function upload_in_use(string $path): bool
+{
+    static $tables = null;
+    if ($tables === null) {
+        $found = [];
+        foreach (db_all("SELECT TABLE_NAME AS t, COLUMN_NAME AS c FROM information_schema.COLUMNS
+                         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME NOT IN ('files', 'admin_log')
+                           AND DATA_TYPE IN ('varchar', 'text', 'mediumtext', 'longtext') AND CHARACTER_MAXIMUM_LENGTH >= 200") as $r) {
+            $found[$r['t']][] = $r['c'];
+        }
+        $tables = $found;
+    }
+    // JSON เก็บ / เป็น \/ ได้ จึงค้นจากชื่อไฟล์สุ่ม 16 หลักซึ่งไม่ซ้ำกัน
+    $like = '%' . basename($path) . '%';
+    foreach ($tables as $t => $cols) {
+        $where = implode(' OR ', array_map(static fn ($c) => "`$c` LIKE ?", $cols));
+        if (db_value("SELECT 1 FROM `$t` WHERE $where LIMIT 1", array_fill(0, count($cols), $like)) !== null) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** ลบไฟล์ที่ไม่มีเนื้อหาใดใช้แล้ว · ไม่แตะไฟล์ที่ผู้ดูแลอัปไว้ในคลังไฟล์ · ถ้าตรวจไม่ได้จะไม่ลบ */
+function upload_delete_unused(array $paths): void
+{
+    foreach (array_unique($paths) as $p) {
+        try {
+            if (!is_string($p) || !upload_path_ok($p)
+                || (int) db_value('SELECT in_library FROM files WHERE path = ?', [$p]) === 1
+                || upload_in_use($p)) {
+                continue;
+            }
+            upload_delete($p);
+            db_query('DELETE FROM files WHERE path = ?', [$p]);
+        } catch (Throwable $e) {
+            error_log('[expo-admin] cleanup: ' . $e->getMessage());
+        }
+    }
 }
 
 /** path ที่ระบบอัปโหลดสร้างเอง (กันการลบ/อ้างไฟล์นอกโฟลเดอร์ uploads) */

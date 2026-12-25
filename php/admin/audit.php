@@ -96,6 +96,18 @@ function audit_restore(int $logId): array
     $cols = array_column(db_all("SHOW COLUMNS FROM `$table`"), 'Field');
     $row = array_diff_key(array_intersect_key($before, array_flip($cols)), ['id' => 1, 'updated_at' => 1]);
     $cur = db_row("SELECT * FROM `$table` WHERE id = ?", [$id]);
+    // รูปที่ถูกลบไปแล้วกู้ไม่ได้: ตอนแก้ไขคงรูปปัจจุบันไว้ ตอนกู้คืนรายการที่ลบให้เว้นว่าง
+    $lost = array_filter(upload_images_in($row), static fn ($p) => !is_file(UPLOAD_DIR . substr($p, strlen('uploads'))));
+    foreach ($row as $c => $v) {
+        if (in_array($v, $lost, true)) {
+            if ($cur !== null && $log['action'] !== 'delete') {
+                unset($row[$c]);
+            } else {
+                $row[$c] = '';
+            }
+        }
+    }
+    $lostNote = $lost !== [] ? ' · รูปเดิมถูกลบไปแล้ว กรุณาเลือกรูปใหม่' : '';
 
     $pdo = db();
     $pdo->beginTransaction();
@@ -130,7 +142,10 @@ function audit_restore(int $logId): array
     }
     // ใช้เลขเดิมของบันทึกเพื่อกันกู้คืนซ้ำ แม้รายการจะได้เลขใหม่
     audit_log('restore', (string) $log['entity'], (int) $log['item_id'], (string) $log['label'], $log['action'] === 'delete' ? null : $cur);
-    return ['ok', $log['action'] === 'delete' ? 'กู้คืนรายการแล้ว' : 'ย้อนกลับเป็นข้อมูลก่อนแก้แล้ว'];
+    if ($cur !== null && $log['action'] !== 'delete') {
+        upload_delete_unused(upload_images_in($cur));
+    }
+    return ['ok', ($log['action'] === 'delete' ? 'กู้คืนรายการแล้ว' : 'ย้อนกลับเป็นข้อมูลก่อนแก้แล้ว') . $lostNote];
 }
 
 function audit_page(string $user, int $page): void

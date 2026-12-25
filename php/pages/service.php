@@ -5,21 +5,20 @@ $isLogin = ($page === 'login');
 $certName = $isLogin ? '' : mb_substr(query_str('name'), 0, 100);
 $loginMessage = '';
 $loginEmail = '';
-$oauthReady = ['google' => false, 'microsoft' => false];
+$oauthReady = ['google' => false];
 if ($isLogin) {
     $loginMessage = is_string($_SESSION['member_auth_message'] ?? null) ? $_SESSION['member_auth_message'] : '';
     $loginEmail = is_string($_SESSION['member_auth_email'] ?? null) ? $_SESSION['member_auth_email'] : '';
     unset($_SESSION['member_auth_message'], $_SESSION['member_auth_email']);
     $oauthReady = [
         'google' => registration_oauth_ready('google'),
-        'microsoft' => registration_oauth_ready('microsoft'),
     ];
 }
 
 echo render_page_start(
     $isLogin ? 'login' : 'certificates',
     $isLogin
-        ? t('เข้าสู่ระบบด้วยวิธีเดียวกับที่ใช้ลงทะเบียนบัญชีไว้', 'Sign in using the same method you used to register your account.')
+        ? t('เข้าสู่ระบบด้วย Google หรืออีเมลและรหัสผ่านของบัญชีที่สร้างเอง', 'Sign in with Google or the email and password for a self-created account.')
         : t('ค้นหาใบประกาศนียบัตรด้วยชื่อหรือนามสกุลบางส่วน', 'Find your certificate by entering part of your first or last name.')
 );
 ?>
@@ -27,7 +26,7 @@ echo render_page_start(
 $steps = $isLogin
     ? [
         ["people", t("ลงทะเบียนเข้าร่วมงาน", "Register for the event"), t("สมัครผ่านหน้าลงทะเบียน เลือกประเภทที่ต้องการเข้าร่วม", "Sign up on the registration page and choose your participation type.")],
-        ["search", t("เข้าสู่ระบบ", "Sign in"), t("เลือก Google/Microsoft ที่ใช้ลงทะเบียน หรือกรอกอีเมลและรหัสผ่านของบัญชีที่สร้างเอง", "Use the Google/Microsoft account you registered with, or the email and password for a self-created account.")],
+        ["search", t("เข้าสู่ระบบ", "Sign in"), t("เลือก Google ที่ใช้ลงทะเบียน หรือกรอกอีเมลและรหัสผ่านของบัญชีที่สร้างเอง", "Use the Google account you registered with, or the email and password for a self-created account.")],
         ["file", t("ตรวจสอบข้อมูล", "Review your details"), t("ดูข้อมูลการลงทะเบียนที่บันทึกไว้ หากต้องการแก้ไขโปรดติดต่อฝ่ายลงทะเบียน", "Review your saved registration details. Contact the registration desk to request a correction.")],
       ]
     : [
@@ -46,7 +45,7 @@ $steps = $isLogin
   </h2>
 
   <?php if ($isLogin): ?>
-      <p class="highlight-desc service-card-desc"><?= e(t('เลือก Google หรือ Microsoft ที่ใช้ลงทะเบียน หรือเข้าสู่ระบบด้วยอีเมลและรหัสผ่านหากเลือกสร้างบัญชีเอง', 'Choose the Google or Microsoft account used at registration, or use email and password if you created an account yourself.')) ?></p>
+      <p class="highlight-desc service-card-desc"><?= e(t('เลือก Google ที่ใช้ลงทะเบียน หรือเข้าสู่ระบบด้วยอีเมลและรหัสผ่านหากเลือกสร้างบัญชีเอง', 'Choose the Google account used at registration, or use email and password if you created an account yourself.')) ?></p>
       <form action="<?= e(page_url('login')) ?>" method="post" class="service-login-form" data-login-form>
         <?= csrf_field() ?>
         <label class="service-field">
@@ -71,7 +70,7 @@ $steps = $isLogin
           <?php elseif ($loginMessage === 'oauth_cancelled'): ?>
             <div class="cert-result" role="status"><span class="cert-result-icon"><?= render_icon('close', 16) ?></span><div><p class="cert-result-title"><?= e(t('ยกเลิกการเข้าสู่ระบบ', 'Sign-in cancelled')) ?></p><p class="cert-result-desc"><?= e(t('คุณสามารถลองอีกครั้งหรือเลือกช่องทางอื่นได้', 'You can try again or choose another sign-in method.')) ?></p></div></div>
           <?php elseif ($loginMessage === 'oauth_account_missing'): ?>
-            <div class="cert-result" role="alert"><span class="cert-result-icon"><?= render_icon('close', 16) ?></span><div><p class="cert-result-title"><?= e(t('ยังไม่พบบัญชีที่ลงทะเบียน', 'No registered account found')) ?></p><p class="cert-result-desc"><?= e(t('โปรดลงทะเบียนด้วย Google หรือ Microsoft ผู้ให้บริการเดียวกันก่อน ระบบจะไม่สร้างหรือผูกบัญชีโดยอัตโนมัติจากอีเมล', 'Register with this same Google or Microsoft provider first. Accounts are not created or linked automatically by email.')) ?></p></div></div>
+            <div class="cert-result" role="alert"><span class="cert-result-icon"><?= render_icon('close', 16) ?></span><div><p class="cert-result-title"><?= e(t('ยังไม่พบบัญชีที่ลงทะเบียน', 'No registered account found')) ?></p><p class="cert-result-desc"><?= e(t('โปรดลงทะเบียนด้วย Google ก่อน ระบบจะไม่สร้างหรือผูกบัญชีโดยอัตโนมัติจากอีเมล', 'Register with Google first. Accounts are not created or linked automatically by email.')) ?></p></div></div>
           <?php elseif ($loginMessage === 'oauth_invalid'): ?>
             <div class="cert-result" role="alert"><span class="cert-result-icon"><?= render_icon('close', 16) ?></span><div><p class="cert-result-title"><?= e(t('ตรวจสอบการเข้าสู่ระบบไม่ผ่าน', 'Sign-in verification failed')) ?></p><p class="cert-result-desc"><?= e(t('คำขอหมดอายุหรือไม่ตรงกัน กรุณาเริ่มเข้าสู่ระบบใหม่', 'The sign-in request expired or did not match. Please start again.')) ?></p></div></div>
           <?php elseif ($loginMessage === 'oauth_unavailable'): ?>
@@ -86,7 +85,7 @@ $steps = $isLogin
       <div class="service-oauth-section">
         <div class="service-oauth-divider"><span><?= e(t('หรือเข้าสู่ระบบด้วย', 'Or sign in with')) ?></span></div>
         <div class="service-oauth-buttons">
-          <?php foreach (['google' => 'Google', 'microsoft' => 'Microsoft'] as $provider => $providerName): ?>
+          <?php foreach (['google' => 'Google'] as $provider => $providerName): ?>
             <form action="<?= e(page_url('login')) ?>" method="post" class="service-oauth-form">
               <?= csrf_field() ?>
               <input type="hidden" name="member_action" value="oauth">
@@ -98,11 +97,11 @@ $steps = $isLogin
             </form>
           <?php endforeach; ?>
         </div>
-        <?php if (!$oauthReady['google'] || !$oauthReady['microsoft']): ?>
-          <p id="service-oauth-note" class="service-oauth-note" role="note"><?= e(t('ปุ่มที่ยังไม่พร้อมจะเปิดใช้งานหลังผู้ดูแลตั้งค่า Client ID, Secret และ Callback URL ในไฟล์ภายในเครื่อง', 'Unavailable provider buttons will activate after the administrator sets the client ID, secret, and callback URL in the local config file.')) ?></p>
+        <?php if (!$oauthReady['google']): ?>
+          <p id="service-oauth-note" class="service-oauth-note" role="note"><?= e(t('ปุ่ม Google จะเปิดใช้งานหลังผู้ดูแลตั้งค่า Client ID, Secret และ Callback URL ในไฟล์ภายในเครื่อง', 'Google sign-in will activate after the administrator sets its client ID, secret, and callback URL in the local config file.')) ?></p>
         <?php endif; ?>
       </div>
-      <div class="cert-status-note" role="note"><span class="cert-status-icon" aria-hidden="true"><?= render_icon('people', 16) ?></span><p><strong><?= e(t('สำหรับบัญชี Google/Microsoft', 'For Google/Microsoft accounts')) ?></strong><span><?= e(t('ต้องเข้าสู่ระบบด้วย provider เดียวกับที่ใช้ลงทะเบียน ระบบจะไม่สร้างหรือเชื่อมบัญชีจากอีเมลให้อัตโนมัติ', 'Sign in with the same provider used at registration. Accounts are not created or linked automatically by email.')) ?></span></p></div>
+      <div class="cert-status-note" role="note"><span class="cert-status-icon" aria-hidden="true"><?= render_icon('people', 16) ?></span><p><strong><?= e(t('สำหรับบัญชี Google', 'For Google accounts')) ?></strong><span><?= e(t('ต้องเข้าสู่ระบบด้วย Google เดียวกับที่ใช้ลงทะเบียน ระบบจะไม่สร้างหรือเชื่อมบัญชีจากอีเมลให้อัตโนมัติ', 'Sign in with the same Google account used at registration. Accounts are not created or linked automatically by email.')) ?></span></p></div>
   <?php else: ?>
     <form action="index.php" method="get" class="service-cert-form" data-cert-search>
       <input type="hidden" name="page" value="certificates">

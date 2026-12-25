@@ -149,3 +149,11 @@ CREATE TABLE IF NOT EXISTS event_registration_members (
   CONSTRAINT fk_registration_members_parent FOREIGN KEY (registration_id)
     REFERENCES event_registrations(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS event_registration_rate_limits (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  ip_hash CHAR(64) NOT NULL,
+  stage VARCHAR(12) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_reg_rate_ip_stage_created (ip_hash, stage, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
