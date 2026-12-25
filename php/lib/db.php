@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+// ใช้เวลาไทยทั้งเว็บ ไม่ขึ้นกับค่าของเซิร์ฟเวอร์ (ฝั่งฐานข้อมูลตั้งไว้ใน db())
+date_default_timezone_set('Asia/Bangkok');
+
 /**
  * ชั้นเชื่อมต่อฐานข้อมูล (PDO / MySQL-MariaDB)
  * อ่านค่าจาก config/db.local.php (ไม่ขึ้น Git) ถ้าไม่มีไฟล์หรือเชื่อมต่อไม่ได้
@@ -42,6 +45,7 @@ function db(): ?PDO
             PDO::ATTR_EMULATE_PREPARES   => false,
             PDO::ATTR_TIMEOUT            => 3,
         ]);
+        $pdo->exec("SET time_zone = '+07:00'");
     } catch (Throwable $e) {
         error_log('[expo] DB connect failed: ' . $e->getMessage());
         $pdo = null;
