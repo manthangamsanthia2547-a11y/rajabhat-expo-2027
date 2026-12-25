@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 /** @var array<string, mixed> $profileAccount ถูกยืนยันตัวตนใน index.php ก่อน include หน้านี้ */
+$profileEditing = query_str('edit') === '1';
 $profileMessage = is_string($_SESSION['member_auth_message'] ?? null)
     ? $_SESSION['member_auth_message']
     : '';
@@ -41,6 +42,11 @@ $profileFields = array_values(array_filter(
     'profile',
     t('ข้อมูลสมาชิกที่บันทึกไว้ในการลงทะเบียน', 'Your saved event registration and member details.')
 );
+if ($profileEditing) {
+    require __DIR__ . '/profile_form.php';
+    echo render_page_end();
+    return;
+}
 ?>
 <div class="service-layout">
   <section class="<?= PANEL_CLASS ?> border-gradient-gold service-card" aria-labelledby="profile-heading">
@@ -54,7 +60,14 @@ $profileFields = array_values(array_filter(
       <?= e(t('ข้อมูลบัญชีและข้อมูลการเข้าร่วมงานที่บันทึกไว้', 'Your account and event registration details.')) ?>
     </p>
 
-    <?php if ($profileMessage === 'signed_in'): ?>
+    <?php if ($profileMessage === 'profile_updated'): ?>
+      <div class="cert-result cert-result-in" role="status">
+        <span class="cert-result-icon"><?= render_icon('people', 16) ?></span>
+        <div>
+          <p class="cert-result-title"><?= e(t('บันทึกข้อมูลเรียบร้อยแล้ว', 'Your details have been saved')) ?></p>
+        </div>
+      </div>
+    <?php elseif ($profileMessage === 'signed_in'): ?>
       <div class="cert-result cert-result-in" role="status">
         <span class="cert-result-icon"><?= render_icon('people', 16) ?></span>
         <div>
@@ -72,18 +85,15 @@ $profileFields = array_values(array_filter(
         </div>
       <?php endforeach; ?>
     </dl>
-    <p class="cert-status-note" role="note">
-      <span class="cert-status-icon" aria-hidden="true"><?= render_icon('people', 16) ?></span>
-      <span><?= e(t('หากต้องการแก้ไขข้อมูลที่บันทึกไว้ โปรดติดต่อฝ่ายลงทะเบียนของงาน', 'To request a correction to your saved details, contact the event registration desk.')) ?></span>
-    </p>
-    <form action="<?= e(page_url('login')) ?>" method="post" class="service-login-form">
+    <form action="<?= e(page_url('login')) ?>" method="post" class="service-login-form mt-6">
       <?= csrf_field() ?>
       <input type="hidden" name="member_action" value="logout">
       <div class="service-card-actions">
-        <button type="submit" class="service-login-submit">
-          <span><?= e(t('ออกจากระบบ', 'Sign out')) ?></span>
+        <a href="<?= e(page_url('profile', ['edit' => '1'])) ?>" class="service-login-submit">
+          <span><?= e(t('แก้ไขข้อมูล', 'Edit my details')) ?></span>
           <span class="service-login-submit-icon"><?= render_icon('arrow', 16) ?></span>
-        </button>
+        </a>
+        <button type="submit" class="reg-reset"><?= e(t('ออกจากระบบ', 'Sign out')) ?></button>
       </div>
     </form>
   </section>
@@ -103,7 +113,7 @@ $profileFields = array_values(array_filter(
         <span class="service-step-num"><?= render_icon('star', 18) ?></span>
         <div>
           <p class="service-step-title"><?= render_icon('search', 16) ?> <?= e(t('ต้องการแก้ไขข้อมูล?', 'Need to update something?')) ?></p>
-          <p class="service-step-desc"><?= e(t('โปรดติดต่อฝ่ายลงทะเบียนเพื่อขอแก้ไขข้อมูลสมาชิก', 'Contact the registration desk to request a profile correction.')) ?></p>
+          <p class="service-step-desc"><?= e(t('กดปุ่ม "แก้ไขข้อมูล" เพื่อแก้ด้วยตัวเอง หากต้องการเปลี่ยนอีเมลหรือรูปแบบการลงทะเบียน โปรดติดต่อฝ่ายลงทะเบียน', 'Use "Edit my details" to update them yourself. To change your email or registration type, contact the registration desk.')) ?></p>
         </div>
       </li>
     </ol>

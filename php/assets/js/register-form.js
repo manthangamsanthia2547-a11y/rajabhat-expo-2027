@@ -166,6 +166,8 @@
         bad[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
+      // forms without a confirm text (profile edit) are sent right away
+      if (!d.confirmTitle) { form.dataset.confirmed = '1'; form.submit(); return; }
       openConfirm(form, d);
     });
 

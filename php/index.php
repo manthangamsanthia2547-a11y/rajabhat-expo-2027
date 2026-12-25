@@ -15,6 +15,7 @@ require_once __DIR__ . '/lib/richtext.php';
 require_once __DIR__ . '/lib/settings.php';
 require_once __DIR__ . '/lib/registration.php';
 require_once __DIR__ . '/lib/member_auth.php';
+require_once __DIR__ . '/lib/member_profile.php';
 require_once __DIR__ . '/data/event_info.php';
 require_once __DIR__ . '/lib/about.php';
 require_once __DIR__ . '/includes/icons.php';
@@ -93,6 +94,9 @@ if ($page === 'profile') {
         }
         header('Location: ' . page_url('login'));
         exit;
+    }
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        member_profile_save($profileAccount);
     }
 } elseif ($page === 'login' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
     && member_auth_current_user() !== null) {
