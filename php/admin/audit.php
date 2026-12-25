@@ -15,7 +15,7 @@ const AUDIT_KEEP_DAYS = 365;
 function audit_entity_label(string $entity): string
 {
     return ADMIN_ENTITIES[$entity]['label']
-        ?? ['settings' => 'ตั้งค่าเว็บไซต์', 'files' => 'คลังไฟล์', 'messages' => 'ข้อความติดต่อ', 'users' => 'ผู้ดูแลระบบ'][$entity] ?? '';
+        ?? ['settings' => 'ตั้งค่าเว็บไซต์', 'files' => 'คลังไฟล์', 'messages' => 'ข้อความติดต่อ', 'users' => 'ผู้ดูแลระบบ', 'members' => 'สมาชิก'][$entity] ?? '';
 }
 
 /** ชื่อที่ใช้แสดงของแถวข้อมูล */

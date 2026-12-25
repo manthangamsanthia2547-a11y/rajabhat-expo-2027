@@ -328,6 +328,9 @@ if ($isPost) {
             flash_set('ok', 'ลบข้อความแล้ว');
             a_redirect(['a' => 'messages']);
         }
+        if ($key === 'members') {
+            members_delete($id);
+        }
         if ($key === 'users') {
             $target = db_row('SELECT id, username FROM admins WHERE id = ?', [$id]);
             if ($target === null) {
@@ -366,6 +369,10 @@ if ($isPost) {
             a_redirect(array_filter(['a' => 'list', 'e' => $key, 'tp' => $oldType]));
         }
         a_redirect();
+    }
+
+    if ($action === 'member_save' || $action === 'member_pw') {
+        members_post($action);
     }
 
     if ($action === 'user_add') {
@@ -984,7 +991,7 @@ if ($action === 'files') {
 if ($action === 'confirm') {
     $key = is_string($_GET['e'] ?? null) ? $_GET['e'] : '';
     $id = (int) ($_GET['id'] ?? 0);
-    $special = ['messages' => ['ข้อความ', ['a' => 'messages'], 'messages'], 'files' => ['ไฟล์', ['a' => 'files'], 'files'], 'users' => ['ผู้ดูแลระบบ', ['a' => 'users'], 'users']];
+    $special = ['messages' => ['ข้อความ', ['a' => 'messages'], 'messages'], 'files' => ['ไฟล์', ['a' => 'files'], 'files'], 'users' => ['ผู้ดูแลระบบ', ['a' => 'users'], 'users'], 'members' => ['สมาชิก', ['a' => 'members'], 'members']];
     if (isset($special[$key])) {
         [$label, $back, $active] = $special[$key];
         $label .= ' #' . $id;
@@ -1137,6 +1144,16 @@ if ($action === 'users') {
         . '<div class="frow"><label for="p_new2">ยืนยันรหัสผ่านใหม่</label><div><input id="p_new2" name="password2" type="password" required autocomplete="new-password"></div></div>'
         . '<div class="actions"><button class="btn navy" type="submit" data-busy="กำลังบันทึก…">' . ui_icon('save', 17) . 'เปลี่ยนรหัสผ่าน</button></div></form></section></div>';
     admin_layout_end();
+    exit;
+}
+
+if ($action === 'members') {
+    members_list_page($user);
+    exit;
+}
+
+if ($action === 'member') {
+    members_edit_page($user);
     exit;
 }
 

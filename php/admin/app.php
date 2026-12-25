@@ -10,8 +10,12 @@ require_once __DIR__ . '/../lib/richtext.php';
 require_once __DIR__ . '/../lib/upload.php';
 require_once __DIR__ . '/../lib/content.php';   // youtube_id()
 require_once __DIR__ . '/../lib/settings.php';  // ตั้งค่าเว็บไซต์, event_day_list()
+require_once __DIR__ . '/../lib/registration.php';
+require_once __DIR__ . '/../lib/member_auth.php';
+require_once __DIR__ . '/../lib/member_admin.php';   // สมาชิกที่ลงทะเบียน
 require_once __DIR__ . '/ui.php';
 require_once __DIR__ . '/audit.php';     // ประวัติการแก้ไข
+require_once __DIR__ . '/members.php';   // หน้าสมาชิกที่ลงทะเบียน
 
 const ADMIN_IDLE_SECONDS   = 1200;  // หมดเวลาถ้าไม่ได้ใช้งาน 20 นาที (ใช้งานต่อเนื่องไม่หลุด)
 const ADMIN_MAX_ATTEMPTS   = 5;     // ผิดได้กี่ครั้งต่อ IP
