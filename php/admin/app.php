@@ -206,6 +206,9 @@ function field_from_post(array $f, array $post, array $cur = []): array
 {
     [$col, $label, $type, $max, $required] = $f;
     $raw = $post[$col] ?? '';
+    if (is_string($raw) && in_array($type, ['number', 'eventday', 'rich'], true)) {
+        $raw = thai_digits($raw);   // ชนิดอื่นแปลงใน clean_text()
+    }
     switch ($type) {
         case 'number':
             $s = is_string($raw) ? trim($raw) : '';
@@ -243,8 +246,8 @@ function field_from_post(array $f, array $post, array $cur = []): array
             return [$raw === '0' ? '' : ($prev !== '' ? $prev : 'index.php?page=register-form'), null];
         case 'timerange':
             // เวลาเริ่ม–จบจาก <input type="time"> สองช่อง เก็บเป็น "09.00 – 10.30" แบบเดิม
-            $s = is_string($post[$col . '__s'] ?? null) ? trim($post[$col . '__s']) : '';
-            $e = is_string($post[$col . '__e'] ?? null) ? trim($post[$col . '__e']) : '';
+            $s = is_string($post[$col . '__s'] ?? null) ? thai_digits(trim($post[$col . '__s'])) : '';
+            $e = is_string($post[$col . '__e'] ?? null) ? thai_digits(trim($post[$col . '__e'])) : '';
             $re = '/^([01]\d|2[0-3]):([0-5]\d)$/';
             if (($s !== '' && !preg_match($re, $s)) || ($e !== '' && !preg_match($re, $e))) {
                 return [null, "รูปแบบ$label ไม่ถูกต้อง"];
@@ -293,7 +296,7 @@ function field_from_post(array $f, array $post, array $cur = []): array
             return [json_encode($rows, JSON_UNESCAPED_UNICODE), null];
         case 'upload_image':
         case 'upload_file':
-            $cur = clean_text($post[$col] ?? '', $max);
+            $cur = clean_text_raw($post[$col] ?? '', $max);
             if (!empty($post[$col . '__clear'])) {
                 $cur = '';
             }
@@ -346,6 +349,9 @@ function field_from_post(array $f, array $post, array $cur = []): array
             return [sanitize_html($html, $max), null];
         case 'textarea':
             $v = clean_text($raw, $max, true);
+            break;
+        case 'category':
+            $v = clean_text_raw($raw, $max);   // เลือกจากรายการ ต้องตรงกับชื่อหมวดหมู่เดิมทุกตัว
             break;
         case 'links':
             $out = [];
@@ -438,7 +444,7 @@ function admin_list_state(array $src): array
     return [
         'q'   => clean_text($src['q'] ?? '', 100),
         'st'  => in_array($st, ['0', '1'], true) ? $st : '',
-        'cat' => clean_text($src['cat'] ?? '', 100),
+        'cat' => clean_text_raw($src['cat'] ?? '', 100),
         'tp'  => is_string($src['tp'] ?? null) && preg_match('/^[a-z]{1,20}$/', $src['tp']) ? $src['tp'] : '',
         'p'   => max(1, (int) ($src['p'] ?? 1)),
     ];

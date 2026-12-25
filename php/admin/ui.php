@@ -165,7 +165,7 @@ function admin_layout_end(): void
         . '<p id="del-desc">ต้องการลบ <b id="del-label"></b> ใช่หรือไม่<br><span id="del-note">เมื่อลบแล้วจะไม่สามารถกู้คืนได้</span></p>'
         . '<div class="dlg-act"><button type="submit" class="btn red-btn" data-busy="กำลังลบ…">' . ui_icon('trash', 17) . 'ลบข้อมูล</button>'
         . '<button type="button" class="btn ghost" data-close>ยกเลิก</button></div></form></dialog>'
-        . '<script src="editor.js?v=' . (int) @filemtime(__DIR__ . '/editor.js') . '" defer></script><script src="admin.js?v=' . (int) @filemtime(__DIR__ . '/admin.js') . '" defer></script></body></html>';
+        . '<script src="../assets/js/thai-digits.js?v=' . (int) @filemtime(__DIR__ . '/../assets/js/thai-digits.js') . '" defer></script><script src="editor.js?v=' . (int) @filemtime(__DIR__ . '/editor.js') . '" defer></script><script src="admin.js?v=' . (int) @filemtime(__DIR__ . '/admin.js') . '" defer></script></body></html>';
 }
 
 /** แถบหัวการ์ดสีน้ำเงิน-ทอง พร้อมไอคอนและปุ่มด้านขวา */

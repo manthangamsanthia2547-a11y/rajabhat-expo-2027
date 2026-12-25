@@ -17,7 +17,9 @@ function matches_query(string $q, string ...$haystacks): bool
     if ($q === '') {
         return true;
     }
-    $joined = implode(' ', $haystacks);
+    // เลขไทยกับเลขอารบิกค้นหาเจอกันได้ (เนื้อหาเดิมบางส่วนเป็นเลขไทย)
+    $q = thai_digits($q);
+    $joined = thai_digits(implode(' ', $haystacks));
     if (function_exists('mb_stripos')) {
         return mb_stripos($joined, $q, 0, 'UTF-8') !== false;
     }
@@ -179,7 +181,7 @@ function render_news_card(array $item): string
 
     return '<article class="' . PANEL_CLASS . ' card-soft-hover news-card group flex min-w-0 flex-col overflow-hidden">'
         . '<a href="' . e($url) . '" class="media-zoom-frame relative block overflow-hidden bg-[#f0f1f4]">'
-        . render_img($imgSrc, $title, 'news-thumb-img')
+        . render_img($imgSrc, (string) ($item['alt'] ?? $title), 'news-thumb-img')
         . '<span class="news-date-pill">' . render_icon('cal', 13) . '<span>' . e($dateShort) . '</span></span>'
         . '</a>'
         . '<div class="flex flex-1 flex-col p-5">'
@@ -200,20 +202,21 @@ function render_registration_grid(): string
     $html = '<div class="reg-grid">';
     foreach ($items as $i => $r) {
         $url = trim((string) ($r['url'] ?? ''));
-        $isOpen = ($url !== '');
+        $slot = array_key_exists('slot', $r) ? $r['slot'] : $i;   // แบบฟอร์มที่ผูกกับการ์ด ไม่ใช่ลำดับการ์ด
+        $isOpen = ($url !== '' && $slot !== null);
         $badgeCls = $isOpen ? 'badge-gold-soft badge-open' : 'badge-closed';
         $statusText = $isOpen
             ? t('เปิดรับสมัคร', 'Registration open')
             : t('เต็มแล้ว · ปิดรับสมัคร', 'Full · Registration closed');
 
         $html .= '<article class="' . PANEL_CLASS . ' card-soft-hover flex flex-col items-center p-6 text-center">'
-            . '<span class="highlight-medallion">' . render_icon($icons[$i % count($icons)], 23) . '</span>'
+            . '<span class="highlight-medallion">' . render_icon($icons[($slot ?? $i) % count($icons)], 23) . '</span>'
             . '<h3 class="text-royal-ink text-lg font-bold">' . e(t($r['title'] ?? '', REG_EN_TITLES[$i] ?? ($r['title'] ?? ''))) . '</h3>'
             . '<div class="highlight-diamond-rule" aria-hidden="true"><span></span><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 0.8L9.2 5L5 9.2L0.8 5Z" stroke="#d6ad68" stroke-width="1" fill="#fffaf0"/></svg><span></span></div>'
             . '<p class="highlight-desc mb-5">' . e(t($r['desc'] ?? '', REG_EN_DESCS[$i] ?? ($r['desc'] ?? ''))) . '</p>'
             . '<div class="mt-auto w-full">'
             . '<span class="inline-block rounded-full px-3.5 py-1 text-xs font-bold ' . $badgeCls . '">' . e($statusText) . '</span>'
-            . ($isOpen ? '<div class="mt-3.5">' . render_btn(page_url('register-start', ['type' => (string) $i]), t('ไปยังระบบลงทะเบียน', 'Go to registration form'), 'outline', 'arrow') . '</div>' : '')
+            . ($isOpen ? '<div class="mt-3.5">' . render_btn(page_url('register-start', ['type' => (string) $slot]), t('ไปยังระบบลงทะเบียน', 'Go to registration form'), 'outline', 'arrow') . '</div>' : '')
             . '</div></article>';
     }
     return $html . '</div>';

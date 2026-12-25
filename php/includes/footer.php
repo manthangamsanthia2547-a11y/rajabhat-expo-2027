@@ -62,6 +62,7 @@ declare(strict_types=1);
       <span class="mascot-hello" aria-hidden="true">สวัสดีครับ 👋</span>
     </button>
   </div>
+  <script defer src="<?= e(asset_url('assets/js/thai-digits.js')) ?>"></script>
   <script defer src="<?= e(asset_url('assets/js/interactions.js')) ?>"></script>
 </body>
 </html>

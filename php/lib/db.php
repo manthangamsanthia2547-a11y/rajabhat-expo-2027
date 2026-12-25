@@ -77,7 +77,10 @@ function db_value(string $sql, array $params = [])
     return $v === false ? null : $v;
 }
 
-const DB_SCHEMA_VERSION = '13';
+const DB_SCHEMA_VERSION = '14';
+
+/** แบบฟอร์มลงทะเบียนตามลำดับการ์ดเดิม (ต้องตรงกับ registration_card_types()) */
+const REGISTRATION_FORM_CODES = ['presenter', 'individual', 'group', 'booth'];
 
 /**
  * คอลัมน์ที่เพิ่มหลังสร้างตารางครั้งแรก: สถานะเผยแพร่ + เนื้อหา 3 ภาษา (ไทยเป็นค่าหลัก, en/zh เว้นว่างได้)
@@ -98,10 +101,14 @@ function db_extra_columns(): array
     $v = 'VARCHAR(500) NOT NULL DEFAULT \'\'';
     $t = 'TEXT NULL';
     return [
-        'news'      => $pub + $tr(['title' => $v, 'description' => $t]) + $tr(['body' => 'MEDIUMTEXT NULL']),
-        'speakers'  => $pub + $tr(['name' => $v, 'position' => $v, 'organization' => $v, 'topic' => $t, 'bio' => $t]),
+        // v14: image_alt = คำอธิบายรูปสำหรับผู้พิการทางสายตา (ว่าง = ใช้ชื่อรายการ), รูปของกิจกรรม
+        'news'      => $pub + $tr(['title' => $v, 'description' => $t]) + $tr(['body' => 'MEDIUMTEXT NULL']) + ['image_alt' => $v],
+        'speakers'  => $pub + ['image_alt' => $v] + $tr(['name' => $v, 'position' => $v, 'organization' => $v, 'topic' => $t, 'bio' => $t]),
         'documents' => $pub + $tr(['title' => $v, 'description' => $t]),
-        'events'    => $pub + $tr(['title' => $v, 'venue' => $t, 'host' => $v, 'description' => $t]),
+        'events'    => $pub + $tr(['title' => $v, 'venue' => $t, 'host' => $v, 'description' => $t]) + ['image' => $v, 'image_alt' => $v],
+        // v14: แบบฟอร์มที่ผูกกับการ์ดลงทะเบียน (ไม่ขึ้นกับลำดับการ์ด), ไฟล์ที่อัปผ่านหน้าคลังไฟล์ (ระบบไม่ลบเอง)
+        'content_items' => ['code' => 'VARCHAR(40) NOT NULL DEFAULT \'\''],
+        'files'     => ['in_library' => 'TINYINT(1) NOT NULL DEFAULT 0'],
         // v7: ลิงก์และภาพมือถือของแบนเนอร์, ชื่อหมวดหมู่ข่าวภาษาอังกฤษ/จีน
         'banners'   => ['link_url' => $v, 'image_mobile' => $v],
         'news_categories' => $tr(['name' => 'VARCHAR(100) NOT NULL DEFAULT \'\'']),
@@ -336,6 +343,27 @@ function db_seed_stats(): void
     }
 }
 
+/** v14: ผูกการ์ดลงทะเบียนเดิมกับแบบฟอร์มตามลำดับเดิม (นับการ์ดที่ซ่อนด้วย) — ทำครั้งเดียว ไม่ทับค่าที่แอดมินเลือกแล้ว */
+function db_seed_registration_codes(): void
+{
+    if ((int) db_value("SELECT COUNT(*) FROM content_items WHERE type = 'registration' AND code <> ''") > 0) {
+        return;
+    }
+    foreach (db_all("SELECT id FROM content_items WHERE type = 'registration' ORDER BY sort_order ASC, id ASC") as $i => $r) {
+        if (isset(REGISTRATION_FORM_CODES[$i])) {
+            db_query('UPDATE content_items SET code = ?, updated_at = updated_at WHERE id = ?', [REGISTRATION_FORM_CODES[$i], $r['id']]);
+        }
+    }
+}
+
+/** v14: ไฟล์ที่อัปผ่านหน้าคลังไฟล์ (ดูจากประวัติ) หรืออัปก่อนมีประวัติ ถือเป็นไฟล์ในคลัง ระบบไม่ลบเอง */
+function db_mark_library_files(): void
+{
+    db_query("UPDATE files f SET f.in_library = 1 WHERE f.in_library = 0 AND (
+        EXISTS (SELECT 1 FROM admin_log l WHERE l.action = 'upload' AND l.detail = f.path)
+        OR f.created_at < COALESCE((SELECT MIN(m.created_at) FROM admin_log m), NOW()))");
+}
+
 /** เพิ่มคอลัมน์/ตารางที่ยังไม่มี (ปลอดภัยถ้าเรียกซ้ำ) แล้วบันทึกเวอร์ชันใน site_meta */
 function db_ensure_schema(): void
 {
@@ -354,6 +382,10 @@ function db_ensure_schema(): void
     db_seed_content_items();
     db_seed_stats();
     db_seed_category_names();
+    db_seed_registration_codes();
+    if ((int) db_value("SELECT v FROM site_meta WHERE k = 'schema_ver'") < 14) {
+        db_mark_library_files();
+    }
     db_query("REPLACE INTO site_meta (k, v) VALUES ('schema_ver', ?)", [DB_SCHEMA_VERSION]);
 }
 

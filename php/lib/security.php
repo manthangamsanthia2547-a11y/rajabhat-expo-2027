@@ -59,8 +59,23 @@ function csrf_valid(): bool
     return is_string($sent) && isset($_SESSION['_csrf']) && hash_equals($_SESSION['_csrf'], $sent);
 }
 
-/** ตัดตัวอักษรควบคุม และจำกัดความยาว (นับเป็นตัวอักษร ไม่ใช่ไบต์) */
+/**
+ * แปลงเลขไทย ๐-๙ เป็นเลขอารบิก 0-9 — จุดเดียวที่ทุกฟอร์มใช้ร่วมกัน (ฝั่งเบราว์เซอร์คู่กัน: assets/js/thai-digits.js)
+ * ห้ามใช้กับรหัสผ่าน
+ */
+function thai_digits(string $s): string
+{
+    return strtr($s, ['๐' => '0', '๑' => '1', '๒' => '2', '๓' => '3', '๔' => '4', '๕' => '5', '๖' => '6', '๗' => '7', '๘' => '8', '๙' => '9']);
+}
+
+/** ข้อความจากฟอร์ม: ตัดตัวอักษรควบคุม แปลงเลขไทยเป็นอารบิก และจำกัดความยาว */
 function clean_text(mixed $v, int $max, bool $multiline = false): string
+{
+    return thai_digits(clean_text_raw($v, $max, $multiline));
+}
+
+/** เหมือน clean_text แต่คงเลขไทยไว้ ใช้กับค่าที่ต้องตรงกับของเดิมทุกตัว เช่น ชื่อหมวดหมู่ที่เลือกจากรายการ หรือที่อยู่ไฟล์เดิม */
+function clean_text_raw(mixed $v, int $max, bool $multiline = false): string
 {
     $s = is_string($v) ? $v : '';
     $s = str_replace("\0", '', $s);

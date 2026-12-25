@@ -34,6 +34,13 @@ function content_pick(array $r, string $col, string $lang): string
     return (string) ($r[$col] ?? '');
 }
 
+/** คำอธิบายรูป (alt): ใช้ที่แอดมินกรอก ถ้าว่างหรือเป็นภาษาอื่นใช้ชื่อรายการในภาษานั้น */
+function content_alt(array $r, string $titleCol, string $lang): string
+{
+    $alt = $lang === 'th' ? trim((string) ($r['image_alt'] ?? '')) : '';
+    return $alt !== '' ? $alt : content_pick($r, $titleCol, $lang);
+}
+
 /** ข้อความย่อจากเนื้อหาข่าว (ตัด HTML และช่องว่างซ้ำ) ใช้บนการ์ดข่าวแทนคำอธิบายสั้นที่ต้องกรอกเอง */
 function news_excerpt(string $body, int $len = 160): string
 {
@@ -61,6 +68,7 @@ function db_content_arrays(): array
             'date'   => $r['date_label'],
             'views'  => (string) $r['views'],
             'img'    => $r['image'],
+            'alt'    => content_alt($r, 'title', $lg),
             'body'   => $body,
             'links'  => content_decode_list($r['links']),
             'images' => content_decode_list($r['images']),
@@ -77,6 +85,7 @@ function db_content_arrays(): array
             'topic' => content_pick($r, 'topic', $lg),
             'bio'   => content_pick($r, 'bio', $lg),
             'img'   => $r['image'],
+            'alt'   => content_alt($r, 'name', $lg),
         ];
     }
     $out['speakers'] = $speakers;
@@ -105,6 +114,8 @@ function db_content_arrays(): array
             'venue' => content_pick($r, 'venue', $lg),
             'host'  => content_pick($r, 'host', $lg),
             'desc'  => content_pick($r, 'description', $lg),
+            'img'   => (string) ($r['image'] ?? ''),
+            'alt'   => content_alt($r, 'title', $lg),
         ];
     }
     $videos = [];
@@ -132,6 +143,9 @@ function db_content_arrays(): array
             $item = ['title' => content_pick($r, 'title', $lg), 'desc' => content_pick($r, 'description', $lg)];
             if ($key === 'registration') {
                 $item['url'] = (string) $r['url'];
+                // หมายเลขแบบฟอร์มที่ผูกกับการ์ดนี้ (null = ยังไม่ได้เลือกแบบฟอร์ม) ไม่เปลี่ยนตามลำดับหรือการซ่อนการ์ด
+                $slot = array_search((string) ($r['code'] ?? ''), REGISTRATION_FORM_CODES, true);
+                $item['slot'] = $slot === false ? null : $slot;
             }
             $lists[$key][] = $item;
             if ($key === 'highlights') {
@@ -221,7 +235,7 @@ function site_banners(): array
                 if (trim((string) $r['image']) === '') {
                     continue;
                 }
-                // คำอธิบายภาพไม่ต้องกรอกแล้ว: ถ้าว่างใช้ชื่องาน
+                // คำอธิบายภาพ (alt) ไม่บังคับ: ถ้าว่างใช้ชื่องาน
                 $site = defined('SITE') ? SITE : SITE_DEFAULTS;
                 $altTH = content_pick($r, 'title', $lg);
                 $altEN = trim((string) $r['title_en']) !== '' ? (string) $r['title_en'] : (string) $r['title'];
