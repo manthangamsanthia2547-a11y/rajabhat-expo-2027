@@ -103,6 +103,7 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
         'files'    => ['อัปโหลดไฟล์', 'upload', a_url(['a' => 'files'])],
         'messages' => ['ข้อความติดต่อ', 'mail', a_url(['a' => 'messages'])],
         'members'  => ['สมาชิกที่ลงทะเบียน', 'users', a_url(['a' => 'members'])],
+        'checkins' => ['เช็กอินกิจกรรม (QR)', 'ticket', a_url(['a' => 'checkins'])],
         'users'    => ['จัดการผู้ดูแลระบบ', 'users', a_url(['a' => 'users'])],
         'log'      => ['ประวัติการแก้ไข', 'refresh', a_url(['a' => 'log'])],
     ];
@@ -112,7 +113,7 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
         'หน้าแรก'             => ['banners', 'highlights', 'videos'],
         'ข่าวประชาสัมพันธ์'      => ['news', 'categories'],
         'กิจกรรมในงาน'         => ['events', 'speakers', 'themes'],
-        'ลงทะเบียนและเอกสาร'   => ['members', 'registrations', 'documents'],
+        'ลงทะเบียนและเอกสาร'   => ['members', 'checkins', 'registrations', 'documents'],
         'สถิติ'                => ['stats', 'statgroups'],
         'ระบบ'                => ['messages', 'files', 'settings', 'users', 'log'],
     ];

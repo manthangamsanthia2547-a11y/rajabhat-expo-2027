@@ -1,0 +1,568 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * ระบบเช็กอินเข้าร่วมกิจกรรมด้วย QR Code + เกณฑ์ผ่านงานและเกียรติบัตร
+ * - แยกเกณฑ์จำนวนกิจกรรมขั้นต่ำ + กิจกรรมบังคับตามประเภทผู้เข้าร่วม (presenter / individual / booth)
+ * - ไม่รวมผู้สมัครแบบกลุ่ม (group)
+ */
+
+/** ประเภทผู้เข้าร่วมที่รองรับระบบเช็กอินกิจกรรม */
+function checkin_participant_types(): array
+{
+    return [
+        'individual' => t('ผู้เข้าร่วม (รายบุคคล)', 'Participant (individual)'),
+        'presenter'  => t('ผู้นำเสนอผลงาน / ผู้ประกวด', 'Presenter / competitor'),
+        'booth'      => t('ผู้จัดบูธ / นิทรรศการ', 'Booth / exhibitor'),
+    ];
+}
+
+function checkin_type_supported(string $type): bool
+{
+    return array_key_exists($type, checkin_participant_types());
+}
+
+/** @return string[] ตัวเลือกสถานที่จัดกิจกรรม */
+function checkin_venue_options(): array
+{
+    return [
+        'มหาวิทยาลัยราชภัฏนครราชสีมา',
+        'เซ็นทรัลโคราช',
+        'อนุสาวรีย์ท้าวสุรนารี',
+    ];
+}
+
+function checkin_activity_place(array $activity): string
+{
+    $parts = array_filter([
+        trim((string) ($activity['venue'] ?? '')),
+        trim((string) ($activity['location'] ?? '')),
+    ], static fn (string $s): bool => $s !== '');
+    return implode(' · ', $parts);
+}
+
+/** สร้างตารางที่จำเป็นแบบ idempotent */
+function checkin_ensure_schema(): void
+{
+    if (db() === null) {
+        throw new RuntimeException('database unavailable');
+    }
+    registration_ensure_schema();
+    $tail = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+    db_query("CREATE TABLE IF NOT EXISTS event_activities (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        code VARCHAR(64) NOT NULL,
+        short_code VARCHAR(16) NOT NULL,
+        title VARCHAR(200) NOT NULL,
+        description VARCHAR(500) NOT NULL DEFAULT '',
+        venue VARCHAR(150) NOT NULL DEFAULT '',
+        location VARCHAR(200) NOT NULL DEFAULT '',
+        mandatory_types VARCHAR(100) NOT NULL DEFAULT '',
+        is_active TINYINT(1) NOT NULL DEFAULT 1,
+        sort_order INT NOT NULL DEFAULT 0,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_activity_code (code),
+        UNIQUE KEY uq_activity_short_code (short_code),
+        KEY idx_activity_active_sort (is_active, sort_order, id)
+    ) $tail");
+    $cols = array_column(db_all('SHOW COLUMNS FROM event_activities'), 'Field');
+    if (!in_array('venue', $cols, true)) {
+        db_query("ALTER TABLE event_activities ADD COLUMN venue VARCHAR(150) NOT NULL DEFAULT '' AFTER description");
+    }
+
+    db_query("CREATE TABLE IF NOT EXISTS event_checkins (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        registration_id BIGINT UNSIGNED NOT NULL,
+        activity_id INT UNSIGNED NOT NULL,
+        method VARCHAR(20) NOT NULL DEFAULT 'qr',
+        checked_in_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_checkin_reg_act (registration_id, activity_id),
+        KEY idx_checkin_activity (activity_id),
+        KEY idx_checkin_reg (registration_id)
+    ) $tail");
+
+    db_query("CREATE TABLE IF NOT EXISTS event_checkin_criteria (
+        participant_type VARCHAR(30) NOT NULL PRIMARY KEY,
+        min_activities TINYINT UNSIGNED NOT NULL DEFAULT 0,
+        updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) $tail");
+}
+
+function checkin_default_min_for(string $type): int
+{
+    return match ($type) {
+        'presenter'  => 2,
+        'booth'      => 1,
+        default      => 3,
+    };
+}
+
+/** @return array<string, int> */
+function checkin_criteria(): array
+{
+    $out = [];
+    foreach (array_keys(checkin_participant_types()) as $type) {
+        $out[$type] = checkin_default_min_for($type);
+    }
+    if (db() === null) {
+        return $out;
+    }
+    checkin_ensure_schema();
+    foreach (db_all('SELECT participant_type, min_activities FROM event_checkin_criteria') as $row) {
+        $t = (string) ($row['participant_type'] ?? '');
+        if (array_key_exists($t, $out)) {
+            $out[$t] = max(0, min(99, (int) ($row['min_activities'] ?? 0)));
+        }
+    }
+    return $out;
+}
+
+/** @param array<string, int> $mins */
+function checkin_save_criteria(array $mins): void
+{
+    checkin_ensure_schema();
+    foreach (array_keys(checkin_participant_types()) as $type) {
+        $val = isset($mins[$type]) ? max(0, min(99, (int) $mins[$type])) : checkin_default_min_for($type);
+        db_query(
+            'INSERT INTO event_checkin_criteria (participant_type, min_activities) VALUES (?, ?)
+             ON DUPLICATE KEY UPDATE min_activities = VALUES(min_activities)',
+            [$type, $val]
+        );
+    }
+}
+
+/** @return string[] */
+function checkin_parse_mandatory_types(string $raw): array
+{
+    $allowed = array_keys(checkin_participant_types());
+    $parts = array_filter(array_map('trim', explode(',', $raw)), static fn (string $s): bool => $s !== '');
+    return array_values(array_intersect($allowed, array_unique($parts)));
+}
+
+function checkin_is_mandatory_for(array $activity, string $type): bool
+{
+    return in_array($type, checkin_parse_mandatory_types((string) ($activity['mandatory_types'] ?? '')), true);
+}
+
+function checkin_generate_code(string $prefix = 'ACT'): string
+{
+    return strtoupper($prefix) . '-' . strtoupper(bin2hex(random_bytes(6)));
+}
+
+function checkin_generate_short_code(): string
+{
+    $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $max = strlen($alphabet) - 1;
+    for ($try = 0; $try < 20; $try++) {
+        $code = '';
+        for ($i = 0; $i < 6; $i++) {
+            $code .= $alphabet[random_int(0, $max)];
+        }
+        $exists = db_value('SELECT id FROM event_activities WHERE short_code = ? LIMIT 1', [$code]);
+        if ($exists === null || $exists === false) {
+            return $code;
+        }
+    }
+    return strtoupper(bin2hex(random_bytes(4)));
+}
+
+/** @return array<int, array<string, mixed>> */
+function checkin_activities(bool $activeOnly = false): array
+{
+    checkin_ensure_schema();
+    $sql = 'SELECT * FROM event_activities' . ($activeOnly ? ' WHERE is_active = 1' : '') . ' ORDER BY sort_order ASC, id ASC';
+    return db_all($sql);
+}
+
+function checkin_activity_by_id(int $id): ?array
+{
+    if ($id <= 0) {
+        return null;
+    }
+    checkin_ensure_schema();
+    return db_row('SELECT * FROM event_activities WHERE id = ? LIMIT 1', [$id]);
+}
+
+function checkin_activity_by_code(string $input): ?array
+{
+    $clean = strtoupper(trim($input));
+    if ($clean === '' || strlen($clean) > 64) {
+        return null;
+    }
+    checkin_ensure_schema();
+    return db_row(
+        'SELECT * FROM event_activities WHERE UPPER(code) = ? OR UPPER(short_code) = ? LIMIT 1',
+        [$clean, $clean]
+    );
+}
+
+/**
+ * สร้าง/แก้ไขกิจกรรม QR
+ * @param array<string, mixed> $data
+ * @return array{ok:bool, id:int, error:string}
+ */
+function checkin_activity_save(int $id, array $data): array
+{
+    checkin_ensure_schema();
+    $title = clean_text($data['title'] ?? '', 200);
+    $description = clean_text($data['description'] ?? '', 500);
+    $venue = clean_text($data['venue'] ?? '', 150);
+    $location = clean_text($data['location'] ?? '', 200);
+    $codeRaw = strtoupper(trim(clean_text($data['code'] ?? '', 64)));
+    $shortRaw = strtoupper(trim(clean_text($data['short_code'] ?? '', 16)));
+    $isActive = !empty($data['is_active']) ? 1 : 0;
+    $sortOrder = (int) ($data['sort_order'] ?? 0);
+
+    $mandatoryList = is_array($data['mandatory_types'] ?? null) ? $data['mandatory_types'] : [];
+    $mandatoryClean = checkin_parse_mandatory_types(implode(',', array_map('strval', $mandatoryList)));
+    $mandatoryStr = implode(',', $mandatoryClean);
+
+    if ($title === '') {
+        return ['ok' => false, 'id' => $id, 'error' => 'กรุณากรอกชื่อกิจกรรม'];
+    }
+    if (!in_array($venue, checkin_venue_options(), true)) {
+        return ['ok' => false, 'id' => $id, 'error' => 'กรุณาเลือกสถานที่จัดกิจกรรม'];
+    }
+
+    // ล็อกรหัส QR (Token) เมื่อแก้ไขรายการเดิม ห้ามเปลี่ยน
+    if ($id > 0) {
+        $existing = checkin_activity_by_id($id);
+        if ($existing === null) {
+            return ['ok' => false, 'id' => $id, 'error' => 'ไม่พบกิจกรรมที่ต้องการแก้ไข'];
+        }
+        $codeRaw = (string) $existing['code'];
+    } elseif ($codeRaw === '') {
+        $codeRaw = checkin_generate_code();
+    } elseif (!preg_match('/^[A-Z0-9_-]{3,64}$/', $codeRaw)) {
+        return ['ok' => false, 'id' => $id, 'error' => 'รหัส QR ใช้ได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข ขีดกลาง (-) และขีดล่าง (_) ความยาว 3–64 ตัวอักษร'];
+    }
+    if ($shortRaw === '') {
+        $shortRaw = checkin_generate_short_code();
+    } elseif (!preg_match('/^[A-Z0-9]{4,16}$/', $shortRaw)) {
+        return ['ok' => false, 'id' => $id, 'error' => 'รหัสสั้นใช้ได้เฉพาะตัวอักษรภาษาอังกฤษและตัวเลข 4–16 ตัวอักษร'];
+    }
+
+    $dupCode = db_value('SELECT id FROM event_activities WHERE UPPER(code) = ? AND id <> ? LIMIT 1', [$codeRaw, $id]);
+    if ($dupCode !== null && $dupCode !== false) {
+        return ['ok' => false, 'id' => $id, 'error' => 'รหัส QR นี้ถูกใช้งานแล้ว กรุณาใช้รหัสอื่น'];
+    }
+    $dupShort = db_value('SELECT id FROM event_activities WHERE UPPER(short_code) = ? AND id <> ? LIMIT 1', [$shortRaw, $id]);
+    if ($dupShort !== null && $dupShort !== false) {
+        return ['ok' => false, 'id' => $id, 'error' => 'รหัสสั้นนี้ถูกใช้งานแล้ว กรุณาใช้รหัสอื่น'];
+    }
+
+    if ($id > 0) {
+        db_query(
+            'UPDATE event_activities SET short_code = ?, title = ?, description = ?, venue = ?, location = ?, mandatory_types = ?, is_active = ? WHERE id = ?',
+            [$shortRaw, $title, $description, $venue, $location, $mandatoryStr, $isActive, $id]
+        );
+        return ['ok' => true, 'id' => $id, 'error' => ''];
+    }
+
+    $nextSort = (int) db_value('SELECT COALESCE(MAX(sort_order), -1) + 1 FROM event_activities');
+    db_query(
+        'INSERT INTO event_activities (code, short_code, title, description, venue, location, mandatory_types, is_active, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [$codeRaw, $shortRaw, $title, $description, $venue, $location, $mandatoryStr, $isActive, $nextSort]
+    );
+    return ['ok' => true, 'id' => (int) db()->lastInsertId(), 'error' => ''];
+}
+
+function checkin_activity_move(int $id, string $dir): bool
+{
+    checkin_ensure_schema();
+    $rows = db_all('SELECT id FROM event_activities ORDER BY sort_order ASC, id ASC');
+    $ids = array_map(static fn (array $r): int => (int) $r['id'], $rows);
+    $idx = array_search($id, $ids, true);
+    if ($idx === false) {
+        return false;
+    }
+    $target = $dir === 'up' ? $idx - 1 : $idx + 1;
+    if (!isset($ids[$target])) {
+        return false;
+    }
+    [$ids[$idx], $ids[$target]] = [$ids[$target], $ids[$idx]];
+    foreach ($ids as $pos => $aid) {
+        db_query('UPDATE event_activities SET sort_order = ? WHERE id = ?', [$pos, $aid]);
+    }
+    return true;
+}
+
+function checkin_activity_toggle(int $id): bool
+{
+    checkin_ensure_schema();
+    $row = checkin_activity_by_id($id);
+    if ($row === null) {
+        return false;
+    }
+    $next = ((int) $row['is_active']) === 1 ? 0 : 1;
+    db_query('UPDATE event_activities SET is_active = ? WHERE id = ?', [$next, $id]);
+    return true;
+}
+
+function checkin_activity_delete(int $id): bool
+{
+    checkin_ensure_schema();
+    if ($id <= 0) {
+        return false;
+    }
+    db_query('DELETE FROM event_checkins WHERE activity_id = ?', [$id]);
+    db_query('DELETE FROM event_activities WHERE id = ?', [$id]);
+    return true;
+}
+
+/** สร้าง URL เต็มสำหรับฝังในป้าย QR Code (ใช้ได้ทั้งจากหน้าเว็บและหลังบ้าน) */
+function checkin_activity_qr_url(array $activity): string
+{
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? '127.0.0.1:8000');
+    $scheme = is_https() ? 'https' : 'http';
+    $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php'));
+    $baseDir = preg_replace('#/admin(/.*)?$#', '', dirname($script));
+    $baseDir = rtrim((string) $baseDir, '/');
+    return $scheme . '://' . $host . $baseDir . '/index.php?page=checkin&code=' . rawurlencode((string) ($activity['code'] ?? ''));
+}
+
+/**
+ * บันทึกการเช็กอินกิจกรรมของผู้เข้าร่วม
+ * @return array{ok:bool, status:string, activity:?array, message:string}
+ */
+function checkin_record(array $account, string $rawCode, string $method = 'qr'): array
+{
+    $regId = (int) ($account['id'] ?? 0);
+    $type = (string) ($account['participant_type'] ?? '');
+    if ($regId <= 0) {
+        return ['ok' => false, 'status' => 'unauthorized', 'activity' => null, 'message' => t('กรุณาเข้าสู่ระบบก่อนเช็กอิน', 'Please sign in before checking in.')];
+    }
+    if (!checkin_type_supported($type)) {
+        return ['ok' => false, 'status' => 'unsupported_type', 'activity' => null, 'message' => t('ประเภทการลงทะเบียนของคุณไม่เข้าร่วมระบบสะสมกิจกรรม', 'Your registration type is not enrolled in activity check-in.')];
+    }
+
+    $code = trim($rawCode);
+    // กรณีผู้ใช้สแกน QR ที่ได้เป็น URL เต็มผ่านหน้าเว็บ ให้ดึงค่า query parameter "code" ออกมา
+    if (str_contains($code, 'code=')) {
+        $parsed = parse_url($code, PHP_URL_QUERY);
+        if (is_string($parsed)) {
+            parse_str($parsed, $q);
+            if (is_string($q['code'] ?? null) && trim($q['code']) !== '') {
+                $code = trim($q['code']);
+            }
+        }
+    }
+
+    $activity = checkin_activity_by_code($code);
+    if ($activity === null) {
+        return ['ok' => false, 'status' => 'invalid', 'activity' => null, 'message' => t('ไม่พบรหัสกิจกรรมนี้ในระบบ กรุณาตรวจสอบ QR Code หรือรหัสอีกครั้ง', 'Activity code not found. Please check the QR code or short code and try again.')];
+    }
+    if ((int) ($activity['is_active'] ?? 0) !== 1) {
+        return ['ok' => false, 'status' => 'inactive', 'activity' => $activity, 'message' => t('กิจกรรมนี้ปิดรับการเช็กอินแล้ว', 'Check-in for this activity is currently closed.')];
+    }
+
+    $existing = db_row(
+        'SELECT id, checked_in_at FROM event_checkins WHERE registration_id = ? AND activity_id = ? LIMIT 1',
+        [$regId, (int) $activity['id']]
+    );
+    if ($existing !== null) {
+        return [
+            'ok' => true,
+            'status' => 'already',
+            'activity' => $activity,
+            'message' => t('คุณได้เช็กอินกิจกรรมนี้เรียบร้อยแล้วก่อนหน้านี้', 'You have already checked in to this activity.'),
+        ];
+    }
+
+    $safeMethod = in_array($method, ['qr', 'manual'], true) ? $method : 'qr';
+    db_query(
+        'INSERT INTO event_checkins (registration_id, activity_id, method) VALUES (?, ?, ?)',
+        [$regId, (int) $activity['id'], $safeMethod]
+    );
+    return [
+        'ok' => true,
+        'status' => 'checked_in',
+        'activity' => $activity,
+        'message' => t('เช็กอินกิจกรรมสำเร็จ!', 'Check-in recorded successfully!'),
+    ];
+}
+
+/**
+ * สรุปความคืบหน้าและสิทธิ์รับเกียรติบัตรของสมาชิก 1 คน
+ * @return array<string, mixed>
+ */
+function checkin_member_progress(array $account): array
+{
+    $regId = (int) ($account['id'] ?? 0);
+    $type = (string) ($account['participant_type'] ?? '');
+    $supported = checkin_type_supported($type);
+    $criteria = checkin_criteria();
+    $minRequired = $supported ? ($criteria[$type] ?? 0) : 0;
+
+    if (!$supported || $regId <= 0 || db() === null) {
+        return [
+            'supported' => false,
+            'participant_type' => $type,
+            'min_required' => 0,
+            'completed_count' => 0,
+            'mandatory_total' => 0,
+            'mandatory_completed' => 0,
+            'mandatory_list' => [],
+            'checked_list' => [],
+            'activities' => [],
+            'passed' => false,
+        ];
+    }
+
+    checkin_ensure_schema();
+    $activities = checkin_activities(false);
+    $rows = db_all('SELECT activity_id, method, checked_in_at FROM event_checkins WHERE registration_id = ? ORDER BY checked_in_at DESC', [$regId]);
+    $checkedMap = [];
+    foreach ($rows as $r) {
+        $checkedMap[(int) $r['activity_id']] = $r;
+    }
+
+    $mandatoryList = [];
+    $checkedList = [];
+    $activeList = [];
+    $mandatoryCompleted = 0;
+
+    foreach ($activities as $act) {
+        $aid = (int) $act['id'];
+        $isChecked = isset($checkedMap[$aid]);
+        $isMandatory = checkin_is_mandatory_for($act, $type);
+        $entry = [
+            'id' => $aid,
+            'code' => (string) $act['code'],
+            'short_code' => (string) $act['short_code'],
+            'title' => (string) $act['title'],
+            'location' => checkin_activity_place($act),
+            'is_active' => (int) $act['is_active'] === 1,
+            'is_mandatory' => $isMandatory,
+            'checked_in' => $isChecked,
+            'checked_in_at' => $isChecked ? (string) $checkedMap[$aid]['checked_in_at'] : '',
+        ];
+        if ($isChecked) {
+            $checkedList[] = $entry;
+        }
+        if ($entry['is_active']) {
+            $activeList[] = $entry;
+            if ($isMandatory) {
+                $mandatoryList[] = $entry;
+                if ($isChecked) {
+                    $mandatoryCompleted++;
+                }
+            }
+        }
+    }
+
+    $completedCount = count($checkedList);
+    $mandatoryTotal = count($mandatoryList);
+    $meetsMin = $completedCount >= $minRequired;
+    $meetsMandatory = $mandatoryCompleted >= $mandatoryTotal;
+    $hasAnyRule = ($minRequired > 0 || $mandatoryTotal > 0);
+    $passed = $hasAnyRule && $meetsMin && $meetsMandatory;
+
+    return [
+        'supported' => true,
+        'participant_type' => $type,
+        'min_required' => $minRequired,
+        'completed_count' => $completedCount,
+        'mandatory_total' => $mandatoryTotal,
+        'mandatory_completed' => $mandatoryCompleted,
+        'mandatory_list' => $mandatoryList,
+        'checked_list' => $checkedList,
+        'activities' => $activeList,
+        'passed' => $passed,
+    ];
+}
+
+/** รายการกิจกรรมพร้อมจำนวนผู้เช็กอินสำหรับหน้า Admin */
+function checkin_admin_activity_stats(): array
+{
+    checkin_ensure_schema();
+    return db_all(
+        'SELECT a.*, COUNT(c.id) AS checkin_count
+         FROM event_activities a
+         LEFT JOIN event_checkins c ON c.activity_id = a.id
+         GROUP BY a.id
+         ORDER BY a.sort_order ASC, a.id ASC'
+    );
+}
+
+/**
+ * สรุปรายชื่อผู้เข้าร่วม (ไม่รวม group) พร้อมสถานะผ่านเกณฑ์เกียรติบัตรสำหรับหน้า Admin / Export CSV
+ * @return array<int, array<string, mixed>>
+ */
+function checkin_admin_member_summary(string $typeFilter = '', string $statusFilter = '', string $q = ''): array
+{
+    checkin_ensure_schema();
+    $allowedTypes = array_keys(checkin_participant_types());
+    $placeholders = implode(',', array_fill(0, count($allowedTypes), '?'));
+    $params = $allowedTypes;
+    $where = ["r.participant_type IN ($placeholders)"];
+
+    if ($typeFilter !== '' && checkin_type_supported($typeFilter)) {
+        $where[] = 'r.participant_type = ?';
+        $params[] = $typeFilter;
+    }
+    $qTrim = trim($q);
+    if ($qTrim !== '') {
+        $like = '%' . $qTrim . '%';
+        $where[] = '(r.first_name_th LIKE ? OR r.last_name_th LIKE ? OR r.email LIKE ? OR r.organization LIKE ?)';
+        array_push($params, $like, $like, $like, $like);
+    }
+
+    $members = db_all(
+        'SELECT r.id, r.title_code, r.first_name_th, r.last_name_th, r.first_name_en, r.last_name_en,
+                r.email, r.organization, r.participant_type
+         FROM event_registrations r
+         WHERE ' . implode(' AND ', $where) . '
+         ORDER BY r.id DESC',
+        $params
+    );
+
+    $activities = checkin_activities(true);
+    $criteria = checkin_criteria();
+
+    // ดึงการเช็กอินทั้งหมดใน query เดียว
+    $checkins = db_all('SELECT registration_id, activity_id, checked_in_at FROM event_checkins');
+    $byReg = [];
+    foreach ($checkins as $c) {
+        $byReg[(int) $c['registration_id']][(int) $c['activity_id']] = (string) $c['checked_in_at'];
+    }
+
+    // แยกกิจกรรมบังคับตามประเภท
+    $mandatoryByType = [];
+    foreach ($allowedTypes as $t) {
+        $mandatoryByType[$t] = [];
+    }
+    foreach ($activities as $act) {
+        foreach (checkin_parse_mandatory_types((string) ($act['mandatory_types'] ?? '')) as $t) {
+            $mandatoryByType[$t][] = (int) $act['id'];
+        }
+    }
+
+    $result = [];
+    foreach ($members as $m) {
+        $rid = (int) $m['id'];
+        $type = (string) $m['participant_type'];
+        $checkedIds = array_keys($byReg[$rid] ?? []);
+        $completed = count($checkedIds);
+        $minReq = $criteria[$type] ?? 0;
+        $mandIds = $mandatoryByType[$type] ?? [];
+        $mandTotal = count($mandIds);
+        $mandDone = count(array_intersect($mandIds, $checkedIds));
+        $passed = ($minReq > 0 || $mandTotal > 0) && $completed >= $minReq && $mandDone >= $mandTotal;
+
+        if ($statusFilter === 'passed' && !$passed) {
+            continue;
+        }
+        if ($statusFilter === 'pending' && $passed) {
+            continue;
+        }
+
+        $m['completed_count'] = $completed;
+        $m['min_required'] = $minReq;
+        $m['mandatory_done'] = $mandDone;
+        $m['mandatory_total'] = $mandTotal;
+        $m['passed'] = $passed;
+        $result[] = $m;
+    }
+    return $result;
+}

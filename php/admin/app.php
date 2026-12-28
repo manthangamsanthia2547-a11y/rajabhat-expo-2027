@@ -13,9 +13,12 @@ require_once __DIR__ . '/../lib/settings.php';  // ตั้งค่าเว�
 require_once __DIR__ . '/../lib/registration.php';
 require_once __DIR__ . '/../lib/member_auth.php';
 require_once __DIR__ . '/../lib/member_admin.php';   // สมาชิกที่ลงทะเบียน
+require_once __DIR__ . '/../lib/qrcode.php';         // สร้าง QR Code (SVG)
+require_once __DIR__ . '/../lib/checkin.php';        // เช็กอินกิจกรรม + เกณฑ์เกียรติบัตร
 require_once __DIR__ . '/ui.php';
 require_once __DIR__ . '/audit.php';     // ประวัติการแก้ไข
 require_once __DIR__ . '/members.php';   // หน้าสมาชิกที่ลงทะเบียน
+require_once __DIR__ . '/checkins.php';  // หน้าจัดการเช็กอินกิจกรรม (QR)
 
 const ADMIN_IDLE_SECONDS   = 1200;  // หมดเวลาถ้าไม่ได้ใช้งาน 20 นาที (ใช้งานต่อเนื่องไม่หลุด)
 const ADMIN_MAX_ATTEMPTS   = 5;     // ผิดได้กี่ครั้งต่อ IP

@@ -384,6 +384,10 @@ if ($isPost) {
         members_post($action);
     }
 
+    if (in_array($action, ['checkin_criteria_save', 'checkin_activity_save', 'checkin_activity_toggle', 'checkin_activity_delete', 'checkin_activity_move'], true)) {
+        checkins_post($action);
+    }
+
     if ($action === 'user_add') {
         $name = clean_text($_POST['username'] ?? '', 60);
         $pw = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
@@ -1182,6 +1186,11 @@ if ($action === 'members') {
 
 if ($action === 'member') {
     members_edit_page($user);
+    exit;
+}
+
+if (in_array($action, ['checkins', 'checkin_edit', 'checkin_qr', 'checkin_qr_svg', 'checkin_qr_download', 'checkin_csv'], true)) {
+    checkins_page($action, $user);
     exit;
 }
 

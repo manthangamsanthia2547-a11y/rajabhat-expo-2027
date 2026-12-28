@@ -16,6 +16,7 @@ require_once __DIR__ . '/lib/settings.php';
 require_once __DIR__ . '/lib/registration.php';
 require_once __DIR__ . '/lib/member_auth.php';
 require_once __DIR__ . '/lib/member_profile.php';
+require_once __DIR__ . '/lib/checkin.php';
 require_once __DIR__ . '/data/event_info.php';
 require_once __DIR__ . '/lib/about.php';
 require_once __DIR__ . '/includes/icons.php';
@@ -41,6 +42,7 @@ $routes = [
     'about'         => __DIR__ . '/pages/about.php',
     'login'         => __DIR__ . '/pages/service.php',
     'profile'       => __DIR__ . '/pages/profile.php',
+    'checkin'       => __DIR__ . '/pages/checkin.php',
     'register'      => __DIR__ . '/pages/register.php',
     'register-start' => __DIR__ . '/pages/register_start.php',
     'register-form' => __DIR__ . '/pages/register_form.php',
@@ -64,7 +66,7 @@ if ($notFound) {
 }
 
 // การลงทะเบียนและสมาชิกใช้ session สำหรับ CSRF, consent, OAuth state/nonce/PKCE และการยืนยันตัวตน
-if (in_array($page, ['login', 'profile', 'register-start', 'register-form', 'register-success', 'register-oauth'], true)
+if (in_array($page, ['login', 'profile', 'checkin', 'register-start', 'register-form', 'register-success', 'register-oauth'], true)
     || isset($_COOKIE['expo_site'])) {
     secure_session_start('expo_site');
 }
@@ -97,6 +99,60 @@ if ($page === 'profile') {
     }
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         member_profile_save($profileAccount);
+    }
+} elseif ($page === 'checkin') {
+    $checkinAccount = member_auth_current_user();
+    if ($checkinAccount === null) {
+        $pendingCode = query_str('code');
+        if ($pendingCode !== '') {
+            $_SESSION['pending_checkin_code'] = mb_substr($pendingCode, 0, 64, 'UTF-8');
+        }
+        if (!in_array($_SESSION['member_auth_message'] ?? '', ['unavailable', 'session_expired'], true)) {
+            $_SESSION['member_auth_message'] = 'checkin_requires_login';
+        }
+        header('Location: ' . page_url('login'));
+        exit;
+    }
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        if (!csrf_valid()) {
+            $_SESSION['checkin_result'] = [
+                'ok' => false,
+                'status' => 'invalid',
+                'activity' => null,
+                'message' => t('คำขอหมดอายุหรือไม่ถูกต้อง กรุณาลองใหม่', 'Request expired or invalid. Please try again.'),
+            ];
+        } else {
+            try {
+                $method = post_str('method') === 'qr' ? 'qr' : 'manual';
+                $_SESSION['checkin_result'] = checkin_record($checkinAccount, post_str('code'), $method);
+            } catch (Throwable $e) {
+                error_log('[expo] checkin failed: ' . $e->getMessage());
+                $_SESSION['checkin_result'] = [
+                    'ok' => false,
+                    'status' => 'error',
+                    'activity' => null,
+                    'message' => t('ระบบเช็กอินยังไม่พร้อม กรุณาลองใหม่ภายหลัง', 'Check-in is temporarily unavailable. Please try again later.'),
+                ];
+            }
+        }
+        header('Location: ' . page_url('checkin'));
+        exit;
+    }
+    $qrCodeParam = query_str('code');
+    if ($qrCodeParam !== '') {
+        try {
+            $_SESSION['checkin_result'] = checkin_record($checkinAccount, $qrCodeParam, 'qr');
+        } catch (Throwable $e) {
+            error_log('[expo] checkin GET failed: ' . $e->getMessage());
+            $_SESSION['checkin_result'] = [
+                'ok' => false,
+                'status' => 'error',
+                'activity' => null,
+                'message' => t('ระบบเช็กอินยังไม่พร้อม กรุณาลองใหม่ภายหลัง', 'Check-in is temporarily unavailable. Please try again later.'),
+            ];
+        }
+        header('Location: ' . page_url('checkin'));
+        exit;
     }
 } elseif ($page === 'login' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
     && member_auth_current_user() !== null) {
