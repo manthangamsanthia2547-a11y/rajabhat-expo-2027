@@ -1201,7 +1201,7 @@ if ($action === 'member') {
     exit;
 }
 
-if (in_array($action, ['checkins', 'checkin_edit', 'checkin_qr', 'checkin_qr_svg', 'checkin_qr_download', 'checkin_csv', 'checkin_member'], true)) {
+if (in_array($action, ['checkins', 'checkin_edit', 'checkin_qr', 'checkin_qr_svg', 'checkin_qr_download', 'checkin_csv', 'checkin_member', 'checkin_activity_detail', 'checkin_activity_csv', 'checkin_dashboard', 'checkin_dashboard_csv'], true)) {
     checkins_page($action, $user);
     exit;
 }
@@ -1263,6 +1263,11 @@ $total = (int) db_value('SELECT COALESCE(SUM(views),0) FROM page_views');
 $unread = (int) db_value('SELECT COUNT(*) FROM contact_messages WHERE is_read = 0');
 $newsCount = (int) db_value('SELECT COUNT(*) FROM news');
 $adminCount = (int) db_value('SELECT COUNT(*) FROM admins');
+$checkinHome = ['unique_attendees' => 0, 'total_checkins' => 0, 'passed_members' => 0];
+try {
+    $checkinHome = checkin_admin_dashboard_stats();
+} catch (Throwable $e) {
+}
 
 $byDay = [];
 foreach (db_all('SELECT view_date, SUM(views) AS v FROM page_views WHERE view_date >= CURDATE() - INTERVAL ' . ($range - 1) . ' DAY GROUP BY view_date') as $r) {
@@ -1282,7 +1287,8 @@ echo '<section class="hero"><div><h1>ยินดี<em>ต้อนรับ</e
     . '<div class="stats">'
     . '<a class="stat navy" href="' . e(a_url(['a' => 'list', 'e' => 'news'])) . '"><span class="stat-ic">' . ui_icon('news', 34) . '</span><div><small>ข่าวทั้งหมด</small><b>' . number_format($newsCount) . '</b></div><span class="more">ดูรายละเอียด →</span></a>'
     . '<a class="stat gold" href="' . e(a_url(['a' => 'dashboard'])) . '#chart"><span class="stat-ic">' . ui_icon('chart', 34) . '</span><div><small>ผู้เข้าชมวันนี้</small><b>' . number_format($today) . '</b><i>ทั้งหมด ' . number_format($total) . '</i></div><span class="more">ดูกราฟ →</span></a>'
-    . '<a class="stat navy" href="' . e(a_url(['a' => 'messages'])) . '"><span class="stat-ic">' . ui_icon('mail', 34) . '</span><div><small>ข้อความที่ยังไม่อ่าน</small><b>' . number_format($unread) . '</b></div><span class="more">ดูรายละเอียด →</span></a></div>'
+    . '<a class="stat navy" href="' . e(a_url(['a' => 'messages'])) . '"><span class="stat-ic">' . ui_icon('mail', 34) . '</span><div><small>ข้อความที่ยังไม่อ่าน</small><b>' . number_format($unread) . '</b></div><span class="more">ดูรายละเอียด →</span></a>'
+    . '<a class="stat gold" href="' . e(a_url(['a' => 'checkin_dashboard'])) . '"><span class="stat-ic">' . ui_icon('ticket', 34) . '</span><div><small>ผู้เข้าร่วมกิจกรรม</small><b>' . number_format((int) $checkinHome['unique_attendees']) . '</b></div><span class="more">ดูรายละเอียด →</span></a></div>'
     . '<div class="cols wide"><section class="panel" id="chart"><div class="band slim"><span class="band-ic">' . ui_icon('chart', 22) . '</span><div class="band-t"><h2>สถิติผู้เข้าชม</h2></div><div class="band-r tabs">';
 foreach ([7, 30, 90] as $rg) {
     echo '<a class="tab' . ($rg === $range ? ' on' : '') . '" href="' . e(a_url(['range' => $rg])) . '#chart">' . $rg . ' วัน</a>';

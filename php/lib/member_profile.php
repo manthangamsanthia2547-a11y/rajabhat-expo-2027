@@ -15,7 +15,6 @@ const MEMBER_PROFILE_FIELDS = [
     'last_name_en'         => ['last_name_en', 100],
     'phone'                => ['phone', 30],
     'participant_category' => ['participant_category', 60],
-    'day'                  => ['attendance_day', 20],
     'org'                  => ['organization', 255],
     'province'             => ['province', 100],
 ];
