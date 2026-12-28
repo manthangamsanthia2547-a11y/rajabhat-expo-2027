@@ -157,6 +157,7 @@ echo render_page_start(
     <?php endif; ?>
   </aside>
 </div>
+<script defer src="<?= e(asset_url('assets/js/jsQR.js')) ?>"></script>
 <script defer src="<?= e(asset_url('assets/js/checkin-scanner.js')) ?>"></script>
 <?php
 echo render_page_end();
