@@ -384,7 +384,7 @@ if ($isPost) {
         members_post($action);
     }
 
-    if (in_array($action, ['checkin_criteria_save', 'checkin_activity_save', 'checkin_activity_toggle', 'checkin_activity_delete', 'checkin_activity_move'], true)) {
+    if (in_array($action, ['checkin_criteria_save', 'checkin_activity_save', 'checkin_activity_toggle', 'checkin_activity_delete', 'checkin_activity_move', 'checkin_member_save'], true)) {
         checkins_post($action);
     }
 
@@ -1189,7 +1189,7 @@ if ($action === 'member') {
     exit;
 }
 
-if (in_array($action, ['checkins', 'checkin_edit', 'checkin_qr', 'checkin_qr_svg', 'checkin_qr_download', 'checkin_csv'], true)) {
+if (in_array($action, ['checkins', 'checkin_edit', 'checkin_qr', 'checkin_qr_svg', 'checkin_qr_download', 'checkin_csv', 'checkin_member'], true)) {
     checkins_page($action, $user);
     exit;
 }

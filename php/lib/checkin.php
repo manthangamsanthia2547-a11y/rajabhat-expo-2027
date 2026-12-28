@@ -403,7 +403,7 @@ function checkin_record(array $account, string $rawCode, string $method = 'qr'):
         ];
     }
 
-    $safeMethod = in_array($method, ['qr', 'manual'], true) ? $method : 'qr';
+    $safeMethod = in_array($method, ['qr', 'manual', 'admin'], true) ? $method : 'qr';
     db_query(
         'INSERT INTO event_checkins (registration_id, activity_id, method) VALUES (?, ?, ?)',
         [$regId, (int) $activity['id'], $safeMethod]
@@ -599,4 +599,96 @@ function checkin_admin_member_summary(string $typeFilter = '', string $statusFil
         $result[] = $m;
     }
     return $result;
+}
+
+/**
+ * ดึงข้อมูลสมาชิก 1 คนพร้อมรายการกิจกรรมทั้งหมดและสถานะเช็กอินสำหรับหน้า Admin แก้ไข
+ * @return ?array{member:array<string,mixed>, activities:array<int,array<string,mixed>>, progress:array<string,mixed>}
+ */
+function checkin_admin_member_detail(int $regId): ?array
+{
+    if ($regId <= 0) {
+        return null;
+    }
+    checkin_ensure_schema();
+    $member = db_row(
+        'SELECT id, title_code, first_name_th, last_name_th, first_name_en, last_name_en,
+                email, organization, participant_type
+         FROM event_registrations WHERE id = ? LIMIT 1',
+        [$regId]
+    );
+    if ($member === null || !checkin_type_supported((string) ($member['participant_type'] ?? ''))) {
+        return null;
+    }
+    $type = (string) $member['participant_type'];
+    $activities = checkin_activities(false);
+    $rows = db_all('SELECT activity_id, method, checked_in_at FROM event_checkins WHERE registration_id = ?', [$regId]);
+    $checkedMap = [];
+    foreach ($rows as $r) {
+        $checkedMap[(int) $r['activity_id']] = $r;
+    }
+
+    $list = [];
+    foreach ($activities as $act) {
+        $aid = (int) $act['id'];
+        $isChecked = isset($checkedMap[$aid]);
+        $list[] = [
+            'id' => $aid,
+            'code' => (string) $act['code'],
+            'short_code' => (string) $act['short_code'],
+            'title' => (string) $act['title'],
+            'place' => checkin_activity_place($act),
+            'is_active' => (int) $act['is_active'] === 1,
+            'is_mandatory' => checkin_is_mandatory_for($act, $type),
+            'checked_in' => $isChecked,
+            'method' => $isChecked ? (string) ($checkedMap[$aid]['method'] ?? 'qr') : '',
+            'checked_in_at' => $isChecked ? (string) ($checkedMap[$aid]['checked_in_at'] ?? '') : '',
+        ];
+    }
+
+    return [
+        'member' => $member,
+        'activities' => $list,
+        'progress' => checkin_member_progress($member),
+    ];
+}
+
+/**
+ * อัปเดตสถานะการเข้าร่วมกิจกรรมของสมาชิก 1 คนโดยแอดมิน (เพิ่มที่ติ๊ก / ลบที่เอาออก)
+ * @param int[] $selectedActivityIds
+ * @return array{ok:bool, added:int, removed:int, error:string}
+ */
+function checkin_admin_set_member_activities(int $regId, array $selectedActivityIds): array
+{
+    $detail = checkin_admin_member_detail($regId);
+    if ($detail === null) {
+        return ['ok' => false, 'added' => 0, 'removed' => 0, 'error' => 'ไม่พบสมาชิกหรือประเภทนี้ไม่รองรับการเช็กอิน'];
+    }
+    $validIds = array_map(static fn (array $a): int => (int) $a['id'], $detail['activities']);
+    $wanted = array_values(array_intersect($validIds, array_unique(array_map('intval', $selectedActivityIds))));
+
+    $current = [];
+    foreach ($detail['activities'] as $a) {
+        if (!empty($a['checked_in'])) {
+            $current[] = (int) $a['id'];
+        }
+    }
+
+    $toAdd = array_values(array_diff($wanted, $current));
+    $toRemove = array_values(array_diff($current, $wanted));
+
+    foreach ($toAdd as $aid) {
+        db_query(
+            'INSERT IGNORE INTO event_checkins (registration_id, activity_id, method) VALUES (?, ?, ?)',
+            [$regId, $aid, 'admin']
+        );
+    }
+    foreach ($toRemove as $aid) {
+        db_query(
+            'DELETE FROM event_checkins WHERE registration_id = ? AND activity_id = ?',
+            [$regId, $aid]
+        );
+    }
+
+    return ['ok' => true, 'added' => count($toAdd), 'removed' => count($toRemove), 'error' => ''];
 }

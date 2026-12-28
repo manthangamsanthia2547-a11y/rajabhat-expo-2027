@@ -69,6 +69,24 @@ function checkins_post(string $action): never
         a_redirect(['a' => 'checkins']);
     }
 
+    if ($action === 'checkin_member_save') {
+        $regId = isset($_POST['reg_id']) ? (int) $_POST['reg_id'] : 0;
+        $selected = is_array($_POST['activity_ids'] ?? null) ? $_POST['activity_ids'] : [];
+        $res = checkin_admin_set_member_activities($regId, $selected);
+        if (!$res['ok']) {
+            flash_set('error', $res['error']);
+            a_redirect(['a' => 'checkins']);
+        }
+        $summary = 'เพิ่ม ' . $res['added'] . ' / ลบ ' . $res['removed'] . ' กิจกรรม';
+        if ($res['added'] > 0 || $res['removed'] > 0) {
+            audit_log('update', 'checkins', $regId, 'แก้ไขเช็กอินสมาชิก #' . $regId . ' (' . $summary . ')');
+            flash_set('ok', 'บันทึกการเช็กอินของสมาชิกแล้ว (' . $summary . ')');
+        } else {
+            flash_set('ok', 'ไม่มีการเปลี่ยนแปลงรายการเช็กอิน');
+        }
+        a_redirect(['a' => 'checkin_member', 'id' => $regId]);
+    }
+
     a_redirect(['a' => 'checkins']);
 }
 
@@ -165,6 +183,11 @@ function checkins_page(string $action, string $user): void
 
     if ($action === 'checkin_qr') {
         checkins_qr_page($user);
+        return;
+    }
+
+    if ($action === 'checkin_member') {
+        checkins_member_page($user);
         return;
     }
 
@@ -279,7 +302,7 @@ function checkins_list_page(string $user): void
         . ($q !== '' || $typeFilter !== '' || $statusFilter !== '' ? '<a class="btn ghost" href="' . e(a_url(['a' => 'checkins'])) . '">ล้างตัวกรอง</a>' : '')
         . '</form>'
         . '<div class="scroll"><table class="grid-table"><thead><tr>'
-        . '<th>ชื่อ–นามสกุล / ติดต่อ</th><th>ประเภทผู้เข้าร่วม</th><th class="c">เช็กอินแล้ว</th><th class="c">กิจกรรมบังคับ</th><th class="c">สิทธิ์เกียรติบัตร</th>'
+        . '<th>ชื่อ–นามสกุล / ติดต่อ</th><th>ประเภทผู้เข้าร่วม</th><th class="c">เช็กอินแล้ว</th><th class="c">กิจกรรมบังคับ</th><th class="c">สิทธิ์เกียรติบัตร</th><th class="c">จัดการ</th>'
         . '</tr></thead><tbody>';
     foreach ($members as $m) {
         $name = trim(implode(' ', array_filter([
@@ -295,10 +318,11 @@ function checkins_list_page(string $user): void
             . '<td class="c nowrap"><b>' . (int) $m['completed_count'] . '</b> / ' . (int) $m['min_required'] . '</td>'
             . '<td class="c nowrap">' . (int) $m['mandatory_done'] . ' / ' . (int) $m['mandatory_total'] . '</td>'
             . '<td class="c nowrap">' . (!empty($m['passed']) ? '<span class="pill ok">ผ่านเกณฑ์</span>' : '<span class="pill">ยังไม่ครบ</span>') . '</td>'
+            . '<td class="c act nowrap"><a class="mini gold" href="' . e(a_url(['a' => 'checkin_member', 'id' => (int) $m['id']])) . '">' . ui_icon('edit', 15) . 'แก้ไขเช็กอิน</a></td>'
             . '</tr>';
     }
     if ($members === []) {
-        echo '<tr><td colspan="5" class="empty">ไม่พบข้อมูลผู้เข้าร่วมตามเงื่อนไขที่เลือก</td></tr>';
+        echo '<tr><td colspan="6" class="empty">ไม่พบข้อมูลผู้เข้าร่วมตามเงื่อนไขที่เลือก</td></tr>';
     }
     echo '</tbody></table></div><div class="tfoot"><span>แสดง ' . number_format(count($members)) . ' รายการ · ผ่านเกณฑ์ ' . number_format($passedCount) . ' คน</span></div></section>';
 
@@ -417,5 +441,83 @@ function checkins_qr_page(string $user): void
         . '<p><strong>ลิงก์เช็กอิน:</strong> <a href="' . e($qrUrl) . '" target="_blank" rel="noopener">' . e($qrUrl) . '</a></p>'
         . ($mandLabels !== [] ? '<p><strong>กิจกรรมบังคับสำหรับ:</strong> ' . e(implode(', ', $mandLabels)) . '</p>' : '')
         . '</div></div></section>';
+    admin_layout_end();
+}
+
+function checkins_member_page(string $user): void
+{
+    $regId = (int) ($_GET['id'] ?? 0);
+    $detail = checkin_admin_member_detail($regId);
+    if ($detail === null) {
+        flash_set('error', 'ไม่พบสมาชิกที่ต้องการแก้ไข หรือประเภทนี้ไม่รองรับการเช็กอิน');
+        a_redirect(['a' => 'checkins']);
+    }
+    $m = $detail['member'];
+    $activities = $detail['activities'];
+    $progress = $detail['progress'];
+    $types = checkin_participant_types();
+    $name = trim(implode(' ', array_filter([
+        registration_title_label((string) ($m['title_code'] ?? '')),
+        (string) ($m['first_name_th'] ?? ''),
+        (string) ($m['last_name_th'] ?? ''),
+    ])));
+    $displayName = $name !== '' ? $name : (string) $m['email'];
+    $typeLabel = $types[(string) $m['participant_type']] ?? (string) $m['participant_type'];
+
+    $backBtn = '<a class="btn ghost" href="' . e(a_url(['a' => 'checkins'])) . '">' . ui_icon('back', 16) . 'กลับหน้าเช็กอิน</a>';
+    admin_layout_start('แก้ไขเช็กอิน: ' . $displayName, $user, 'checkins');
+
+    echo '<section class="panel">'
+        . ui_band('users', 'แก้ไขการเช็กอินของสมาชิก', $displayName . ' · ' . $typeLabel, $backBtn)
+        . '<div class="pad">'
+        . '<div class="ck-member-summary">'
+        . '<div><b>' . e($displayName) . '</b><br><small>' . e((string) $m['email'])
+        . ((string) ($m['organization'] ?? '') !== '' ? ' · ' . e((string) $m['organization']) : '') . '</small></div>'
+        . '<div class="ck-member-stats">'
+        . '<span class="pill">เช็กอินแล้ว ' . (int) $progress['completed_count'] . ' / ' . (int) $progress['min_required'] . ' กิจกรรม</span> '
+        . ((int) $progress['mandatory_total'] > 0 ? '<span class="pill">บังคับ ' . (int) $progress['mandatory_completed'] . ' / ' . (int) $progress['mandatory_total'] . '</span> ' : '')
+        . (!empty($progress['passed']) ? '<span class="pill ok">ผ่านเกณฑ์เกียรติบัตร</span>' : '<span class="pill">ยังไม่ครบเกณฑ์</span>')
+        . '</div></div></div>';
+
+    echo '<form method="post" class="form" action="' . e(a_url(['a' => 'checkin_member_save'])) . '">' . csrf_field()
+        . '<input type="hidden" name="reg_id" value="' . $regId . '">'
+        . '<div class="frow"><label>รายการกิจกรรมทั้งหมด (' . count($activities) . ' กิจกรรม)</label><div class="ck-box">'
+        . '<p class="ck-desc"><b>ติ๊กถูก</b> เพื่อเพิ่มการเข้าร่วมกิจกรรม หรือ <b>เอาติ๊กออก</b> เพื่อยกเลิกการเช็กอินของสมาชิกคนนี้ แล้วกดบันทึกด้านล่าง</p>';
+
+    if ($activities === []) {
+        echo '<p class="muted">ยังไม่มีกิจกรรมในระบบ</p>';
+    } else {
+        echo '<div class="ck-list">';
+        foreach ($activities as $act) {
+            $checked = !empty($act['checked_in']) ? ' checked' : '';
+            $methodLabel = match ((string) ($act['method'] ?? '')) {
+                'admin'  => 'แอดมินบันทึก',
+                'manual' => 'กรอกรหัสสั้น',
+                default  => 'สแกน QR',
+            };
+            $statusText = !empty($act['checked_in'])
+                ? 'เช็กอินแล้ว · ' . thai_datetime_short((string) $act['checked_in_at']) . ' (' . $methodLabel . ')'
+                : 'ยังไม่ได้เช็กอิน';
+            echo '<label class="ck-item">'
+                . '<input type="checkbox" name="activity_ids[]" value="' . (int) $act['id'] . '"' . $checked . '>'
+                . '<span class="ck-item-main">'
+                . '<span>' . e((string) $act['title'])
+                . (!empty($act['is_mandatory']) ? ' <span class="pill">บังคับ</span>' : '')
+                . (empty($act['is_active']) ? ' <span class="pill">ปิดรับสแกน</span>' : '')
+                . '</span>'
+                . ((string) ($act['place'] ?? '') !== '' ? '<small>' . e((string) $act['place']) . '</small>' : '')
+                . '</span>'
+                . '<span class="ck-item-meta">' . e($statusText) . '</span>'
+                . '</label>';
+        }
+        echo '</div>';
+    }
+
+    echo '</div></div>'
+        . '<div class="actions">'
+        . '<button class="btn gold" type="submit" data-busy="กำลังบันทึก…">' . ui_icon('save', 17) . 'บันทึกการเช็กอินของสมาชิก</button>'
+        . '<a class="btn ghost" href="' . e(a_url(['a' => 'checkins'])) . '">ยกเลิก</a>'
+        . '</div></form></section>';
+
     admin_layout_end();
 }
