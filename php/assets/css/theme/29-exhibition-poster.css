@@ -2,11 +2,6 @@
    Exhibition page — Royal Gallery Showcase & Visitor Guide
    ========================================================== */
 
-/* "hidden" on the page surface stops position: sticky; "clip" trims the same way without that */
-.inner-page-surface.inner-page-exhibition {
-  overflow: clip;
-}
-
 /* ----------------------------------------------------------
    Top Exhibition Quick-Summary Strip
    ---------------------------------------------------------- */
@@ -316,9 +311,5 @@
   }
   .exhibition-no-poster {
     grid-template-columns: minmax(0, 46rem);
-  }
-  .exhibition-info {
-    position: sticky;
-    top: 6.5rem;
   }
 }
