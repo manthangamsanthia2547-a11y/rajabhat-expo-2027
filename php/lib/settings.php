@@ -255,7 +255,7 @@ function setting(string $key, string $lang = 'th'): string
 }
 
 /** รูปมาสคอตที่มากับเว็บ ใช้เมื่อยังไม่ได้อัปรูปใหม่ */
-const MASCOT_DEFAULT = 'assets/media/brand/mascot.png';
+const MASCOT_DEFAULT = 'assets/media/brand/mascot.webp';
 
 const MASCOT_SIZE_MIN = 50;
 const MASCOT_SIZE_MAX = 200;

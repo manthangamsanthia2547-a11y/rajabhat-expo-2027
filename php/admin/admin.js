@@ -10,6 +10,51 @@
   var part = document.querySelector('.seg-parts [aria-current]');
   if (part) { part.parentNode.scrollLeft = part.offsetLeft - 20; }
 
+  // ย่อรูปในเบราว์เซอร์ก่อนอัปโหลด: ด้านยาวไม่เกิน 1920 px เป็น WebP · ย่อไม่ได้หรือไม่เล็กลงใช้ไฟล์เดิม
+  var SHRINK_SIDE = 1920;
+  var shrinking = [];
+  var shrink = function (file) {
+    if (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) < 0 || file.size < 200 * 1024 || !window.createImageBitmap) { return Promise.resolve(file); }
+    return createImageBitmap(file).then(function (bmp) {
+      var k = Math.min(1, SHRINK_SIDE / Math.max(bmp.width, bmp.height));
+      var c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k);
+      c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      return new Promise(function (done) { c.toBlob(done, 'image/webp', 0.82); });
+    }).then(function (blob) {
+      // บางเบราว์เซอร์ทำ WebP ไม่ได้และคืน PNG มาแทน
+      if (!blob || blob.type !== 'image/webp' || blob.size >= file.size) { return file; }
+      return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
+    }).catch(function () { return file; });
+  };
+  document.addEventListener('change', function (ev) {
+    var input = ev.target;
+    if (ev.shrunk || !input.matches || !input.matches('input[type=file][data-preview],input[type=file][name$="__files[]"]') || !input.files.length) { return; }
+    ev.stopImmediatePropagation();
+    input.setCustomValidity('');
+    var picked = input.files;
+    var job = Promise.all(Array.prototype.map.call(picked, shrink)).then(function (files) {
+      shrinking.splice(shrinking.indexOf(job), 1);
+      if (input.files !== picked) { return; }   // เลือกรูปใหม่ระหว่างย่อ
+      var dt = new DataTransfer();
+      files.forEach(function (f) { dt.items.add(f); });
+      input.files = dt.files;
+      var again = new Event('change', { bubbles: true });
+      again.shrunk = true;
+      input.dispatchEvent(again);
+    });
+    shrinking.push(job);
+  });
+  // กดบันทึกระหว่างย่อ: รอให้เสร็จแล้วส่งต่อให้เอง
+  document.addEventListener('submit', function (ev) {
+    if (!shrinking.length) { return; }
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    var form = ev.target, by = ev.submitter;
+    Promise.all(shrinking).then(function () { form.requestSubmit(by || undefined); });
+  }, true);
+
   // ตัวอย่างรูปทันทีที่เลือกไฟล์
   document.addEventListener('change', function (ev) {
     var input = ev.target;

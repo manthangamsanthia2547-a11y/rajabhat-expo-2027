@@ -286,7 +286,8 @@ function admin_thumb_src(string $path): string
     if (preg_match('#^https?://#i', $path)) {
         return $path;
     }
-    return '../' . resolve_media($path);
+    $file = resolve_media($path);   // '' = ไฟล์ที่อัปไว้หายจากเซิร์ฟเวอร์
+    return $file !== '' ? '../' . $file : '';
 }
 
 /**
@@ -301,7 +302,8 @@ function ui_upload_field(string $id, string $col, string $val, string $kind, boo
     if ($shown !== '') {
         $h .= $isImg && admin_thumb_src($shown) !== ''
             ? '<img class="cover-prev" alt="" data-prev-for="' . e($col) . '" src="' . e(admin_thumb_src($shown)) . '">'
-            : '<p class="cur-file" data-prev-for="' . e($col) . '">' . ui_icon('file', 16) . e(basename($shown)) . '</p>';
+            : ($isImg ? '<p class="ferr">ไฟล์รูปนี้หายจากเซิร์ฟเวอร์ กรุณาเลือกรูปใหม่</p><img class="cover-prev empty" alt="" data-prev-for="' . e($col) . '" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">'
+            : '<p class="cur-file" data-prev-for="' . e($col) . '">' . ui_icon('file', 16) . e(basename($shown)) . '</p>');
         if ($val !== '' && !$required) {
             $h .= '<label class="chk"><input type="checkbox" name="' . e($col) . '__clear" value="1"> ' . ($fallback !== '' ? 'กลับไปใช้รูปเดิมของเว็บ' : 'ลบไฟล์ปัจจุบัน') . '</label>';
         }

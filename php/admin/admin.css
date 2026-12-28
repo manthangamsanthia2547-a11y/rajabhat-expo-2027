@@ -509,3 +509,4 @@ button[disabled]{cursor:progress;opacity:.75}
 .status.on i::after{left:16px}
 tr:has(.status.off) .thumb{opacity:.5}
 @media (max-width:700px){.seg-parts{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.5rem}.seg-parts a{flex:none}}
+.thumb.none.lost{background:#fdecea;color:var(--red);font-size:.78rem;font-weight:700}
