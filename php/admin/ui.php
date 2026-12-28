@@ -99,6 +99,7 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
 
     // เมนูจัดเป็นกลุ่มตามส่วนของเว็บไซต์ · เมนูข้อมูลที่ไม่อยู่ในกลุ่มใดไปอยู่ "อื่น ๆ"
     $pages = [
+        'pages'    => ['แก้ไขหน้าเว็บ', 'edit', a_url(['a' => 'pages'])],
         'settings' => ['ตั้งค่าเว็บไซต์', 'gear', a_url(['a' => 'settings'])],
         'files'    => ['อัปโหลดไฟล์', 'upload', a_url(['a' => 'files'])],
         'messages' => ['ข้อความติดต่อ', 'mail', a_url(['a' => 'messages'])],
@@ -108,7 +109,7 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
         'log'      => ['ประวัติการแก้ไข', 'refresh', a_url(['a' => 'log'])],
     ];
     $groups = [
-        ''                    => [''],
+        ''                    => ['', 'pages'],
         'โครงสร้างเว็บไซต์'     => ['menu', 'about', 'channels'],
         'หน้าแรก'             => ['banners', 'highlights', 'videos'],
         'ข่าวประชาสัมพันธ์'      => ['news', 'categories'],

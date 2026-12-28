@@ -8,11 +8,11 @@ $docs = documents_all();
 $allCats = unique_cats($docs);
 $filtered = filter_documents($docs, $cat, $q);
 
-echo render_page_start('documents', t('เอกสาร แบบฟอร์ม และประกาศที่เกี่ยวข้องกับการจัดงาน', 'Programme, maps, notices, forms and official downloads.'));
+echo render_page_start('documents', pt('documents_desc'));
 ?>
 <div class="inner-control-dock">
   <div class="dock-header-row">
-    <p class="text-royal-ink text-sm font-bold"><?= e(t('ดาวน์โหลดเอกสาร แบบฟอร์ม และประกาศทางการ', 'Official documents, forms, and announcements')) ?></p>
+    <p class="text-royal-ink text-sm font-bold"><?= e(pt('documents_search')) ?></p>
     <span class="dock-count-badge">
       <span class="dock-count-dot" aria-hidden="true"></span>
       <?= count($filtered) ?> <?= e(t('เอกสาร', 'documents')) ?>

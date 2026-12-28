@@ -127,7 +127,7 @@ const SETTINGS_GROUPS = [
         'fields' => [
             'footer_tagline' => ['คำโปรยส่วนท้าย', 'textarea', 500, false, true, ['Research Synergy · พลังวิจัย ภูมิปัญญาอีสาน เชื่อมต่ออนาคตไทยด้วยวิจัยและนวัตกรรม', 'Research Synergy · Harnessing research and Isan wisdom to connect Thailand’s future through innovation'], ''],
             'copyright'      => ['ข้อความลิขสิทธิ์', 'text', 200, false, false, ['© 2027 Rajabhat Expo · NRRU', ''], ''],
-            'booth_map_url'  => ['ลิงก์แผนผังบูธนิทรรศการ', 'link', 500, false, false, ['index.php?page=news&id=32', ''], 'ปุ่ม "แผนผังบูธนิทรรศการ" ในหน้านิทรรศการ ใส่ลิงก์ https:// หรือหน้าในเว็บ เช่น index.php?page=news&id=32'],
+            'booth_map_url'  => ['ลิงก์แผนผังบูธนิทรรศการ', 'link', 500, false, false, ['', ''], 'ปุ่ม "แผนผังบูธนิทรรศการ" ในหน้านิทรรศการ เว้นว่าง = ไม่แสดงปุ่ม · ใส่ลิงก์ https:// หรือหน้าในเว็บ เช่น index.php?page=news&id=32'],
         ],
     ],
 ];
@@ -255,7 +255,7 @@ function setting(string $key, string $lang = 'th'): string
 }
 
 /** รูปมาสคอตที่มากับเว็บ ใช้เมื่อยังไม่ได้อัปรูปใหม่ */
-const MASCOT_DEFAULT = 'assets/media/brand/mascot.webp';
+const MASCOT_DEFAULT = 'assets/media/brand/mascot.png';
 
 const MASCOT_SIZE_MIN = 50;
 const MASCOT_SIZE_MAX = 200;
@@ -275,7 +275,7 @@ function site_mascot(): array
     $size = $src !== '' && is_file($root . $src) ? @getimagesize($root . $src) : false;
     return $size !== false
         ? ['src' => $src, 'w' => (int) $size[0], 'h' => (int) $size[1]]
-        : ['src' => MASCOT_DEFAULT, 'w' => 399, 'h' => 640];
+        : ['src' => MASCOT_DEFAULT, 'w' => 480, 'h' => 640];
 }
 
 /** ค่าในภาษาที่ผู้เข้าชมเลือกอยู่ */

@@ -473,6 +473,10 @@ if ($isPost) {
         a_redirect(['a' => 'settings']);
     }
 
+    if ($action === 'texts_save') {
+        admin_page_texts_save(is_string($_GET['p'] ?? null) ? $_GET['p'] : '');
+    }
+
     if ($action === 'log_restore') {
         try {
             flash_set(...audit_restore((int) ($_GET['id'] ?? 0)));
@@ -574,17 +578,11 @@ if ($action === 'list') {
     admin_layout_start($ent['label'], $user, $key);
     echo '<section class="panel">'
         . ui_band($ent['icon'], $ent['label'], $ent['sub'], $fixed ? '' : '<a class="btn gold" href="' . e(a_url(array_filter(['a' => 'edit', 'e' => $key, 'tp' => $state['tp']]))) . '">' . ui_icon('plus', 18) . 'เพิ่มข้อมูล</a>');
-    if (isset($ent['forms'])) {
-        // หลายส่วน: ใช้ dropdown แทนแท็บ (ไม่มี JavaScript ก็กดปุ่ม "ดู" ได้)
-        echo '<form method="get" class="search secpick"><input type="hidden" name="a" value="list"><input type="hidden" name="e" value="' . e($key) . '">'
-            . '<label for="tp">ส่วนของหน้า :</label><select id="tp" name="tp" class="pubsel" data-autosubmit>';
-        foreach ($tpOpts as $tv => $tl) {
-            echo '<option value="' . e($tv) . '"' . ($state['tp'] === $tv ? ' selected' : '') . '>' . e($tl) . ' (' . (int) ($tpCounts[$tv] ?? 0) . ')</option>';
-        }
-        echo '</select><button class="btn navy" type="submit">ดู</button></form>';
-    } elseif ($tpOpts !== []) {
-        echo '<nav class="seg" aria-label="ประเภท">';
-        foreach (['' => 'ทั้งหมด'] + $tpOpts as $tv => $tl) {
+    if ($tpOpts !== []) {
+        // ช่องต่างกันแต่ละส่วน (forms): ดูรวมทุกส่วนไม่ได้
+        $parts = isset($ent['forms']);
+        echo '<nav class="seg' . ($parts ? ' seg-parts' : '') . '" aria-label="' . ($parts ? 'ส่วนของหน้า' : 'ประเภท') . '">';
+        foreach (($parts ? [] : ['' => 'ทั้งหมด']) + $tpOpts as $tv => $tl) {
             $tv = (string) $tv;
             $n = $tv === '' ? array_sum(array_map('intval', $tpCounts)) : (int) ($tpCounts[$tv] ?? 0);
             echo '<a href="' . e(a_url(array_filter(['a' => 'list', 'e' => $key, 'tp' => $tv]))) . '"' . ($state['tp'] === $tv ? ' aria-current="page"' : '') . '>'
@@ -647,7 +645,7 @@ if ($action === 'list') {
                 case 'status':
                     $on = ((int) $v === 1);
                     echo '<td class="c"><form method="post" class="inl" action="' . e(a_url(['a' => 'toggle', 'e' => $key, 'id' => $r['id']])) . '">' . csrf_field() . $hidden
-                        . '<button class="status ' . ($on ? 'on' : 'off') . '" type="submit" title="' . ($on ? 'คลิกเพื่อซ่อน' : 'คลิกเพื่อแสดง') . '"><i></i>' . ($on ? 'แสดง' : 'ซ่อน') . '</button></form></td>';
+                        . '<button class="status ' . ($on ? 'on' : 'off') . '" type="submit" title="' . ($on ? 'คลิกเพื่อซ่อนจากหน้าเว็บ' : 'คลิกเพื่อแสดงบนหน้าเว็บ') . '"><i></i>' . ($on ? 'แสดงอยู่' : 'ซ่อนอยู่') . '</button></form></td>';
                     break;
                 case 'date':
                     echo '<td class="c"><span class="date">' . ui_icon('cal-s', 15) . e(thai_date_short($v)) . '</span></td>';
@@ -1034,6 +1032,13 @@ if ($action === 'confirm') {
     exit;
 }
 
+if ($action === 'pages') {
+    admin_pages_index($user);
+}
+if ($action === 'page') {
+    admin_page_edit(is_string($_GET['p'] ?? null) ? $_GET['p'] : '', $user);
+}
+
 if ($action === 'settings') {
     $old = $_SESSION['form_old'] ?? null;
     $errs = $_SESSION['form_errors'] ?? [];
@@ -1266,6 +1271,7 @@ $maxTop = max(1, ...array_map(fn ($r) => (int) $r['v'], $topPages ?: [['v' => 1]
 
 admin_layout_start('หน้าหลัก', $user, '');
 echo '<section class="hero"><div><h1>ยินดี<em>ต้อนรับ</em>เข้าสู่ระบบ</h1><p>ระบบบริหารจัดการเว็บไซต์ Rajabhat Expo 2027 · สวัสดี ' . e($user) . '</p><span class="rule"></span></div></section>'
+    . '<section class="panel"><div class="band slim"><span class="band-ic">' . ui_icon('edit', 22) . '</span><div class="band-t"><h2>ต้องการแก้หน้าไหนของเว็บไซต์?</h2></div></div><div class="pad">' . admin_page_tiles() . '</div></section>'
     . '<div class="stats">'
     . '<a class="stat navy" href="' . e(a_url(['a' => 'list', 'e' => 'news'])) . '"><span class="stat-ic">' . ui_icon('news', 34) . '</span><div><small>ข่าวทั้งหมด</small><b>' . number_format($newsCount) . '</b></div><span class="more">ดูรายละเอียด →</span></a>'
     . '<a class="stat gold" href="' . e(a_url(['a' => 'dashboard'])) . '#chart"><span class="stat-ic">' . ui_icon('chart', 34) . '</span><div><small>ผู้เข้าชมวันนี้</small><b>' . number_format($today) . '</b><i>ทั้งหมด ' . number_format($total) . '</i></div><span class="more">ดูกราฟ →</span></a>'

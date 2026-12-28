@@ -13,6 +13,7 @@ require_once __DIR__ . '/lib/tracking.php';
 require_once __DIR__ . '/lib/contact.php';
 require_once __DIR__ . '/lib/richtext.php';
 require_once __DIR__ . '/lib/settings.php';
+require_once __DIR__ . '/lib/page_texts.php';
 require_once __DIR__ . '/lib/registration.php';
 require_once __DIR__ . '/lib/member_auth.php';
 require_once __DIR__ . '/lib/member_profile.php';

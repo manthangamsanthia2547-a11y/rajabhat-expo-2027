@@ -1,0 +1,6 @@
+/* Phone, e-mail and links from the admin settings: contact page card and footer */
+.contact-lines, .footer-contact-lines { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; margin: 0; padding: 0; list-style: none; font-size: .925rem; }
+.contact-lines { padding: .9rem 0; border-top: 1px solid rgba(255, 255, 255, .12); }
+.footer-contact-lines { margin-top: .4rem; color: rgba(255, 255, 255, .8); }
+.contact-lines a, .footer-contact-lines a { display: inline-block; padding: .2rem 0; color: #f3dfae; overflow-wrap: anywhere; }
+.contact-lines a:hover, .footer-contact-lines a:hover { text-decoration: underline; }

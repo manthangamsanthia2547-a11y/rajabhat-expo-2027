@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 $steps = [
-    ['people', t('เลือกประเภทการลงทะเบียน', 'Choose a registration type'), t('ดูรายละเอียดแต่ละประเภท แล้วเลือกประเภทที่ตรงกับคุณ', 'Review the types and pick the one that fits you.')],
-    ['file',   t('กรอกแบบฟอร์มลงทะเบียน', 'Fill in the form'), t('กรอกข้อมูลในแบบฟอร์ม แล้วกดยืนยันการลงทะเบียน', 'Complete the form and confirm your registration.')],
-    ['cal',    t('ตรวจสอบและเข้าร่วมงาน', 'Check and attend'), t('เข้าสู่ระบบสมาชิกเพื่อตรวจสอบสถานะ แล้วมาร่วมงานตามวันที่กำหนด', 'Sign in to the member portal to check your status, then join us on the event days.')],
+    ['people', pt('register_step1'), pt('register_step1_desc')],
+    ['file',   pt('register_step2'), pt('register_step2_desc')],
+    ['cal',    pt('register_step3'), pt('register_step3_desc')],
 ];
 
 $notice = $_SESSION['registration_notice'] ?? null;
@@ -13,22 +13,22 @@ $noticeText = is_array($notice) && is_string($notice[1] ?? null) ? $notice[1] : 
 
 echo render_page_start(
     'register',
-    t('เลือกประเภทการเข้าร่วมงาน แล้วกดไปยังแบบฟอร์มลงทะเบียน', 'Choose how you want to take part, then open the registration form.')
+    pt('register_desc')
 );
 ?>
 <?php if ($noticeText !== ''): ?>
   <div class="reg-form-alert mb-5" role="alert"><?= e($noticeText) ?></div>
 <?php endif; ?>
 <div class="reg-section-head">
-  <p class="kicker-gold"><?= e(t('ประเภทการลงทะเบียน', 'Registration types')) ?></p>
-  <h2 class="reg-section-title"><?= e(t('รูปแบบการเข้าร่วมงาน', 'Ways to take part')) ?></h2>
+  <p class="kicker-gold"><?= e(pt('register_kicker')) ?></p>
+  <h2 class="reg-section-title"><?= e(pt('register_title')) ?></h2>
 </div>
 <?= render_registration_grid() ?>
 
 <section class="reg-steps-panel">
   <div class="reg-steps-head">
-    <p class="kicker-gold"><?= e(t('ขั้นตอนการลงทะเบียน', 'How to register')) ?></p>
-    <h2 class="reg-steps-title"><?= e(t('ลงทะเบียนง่าย ๆ ใน 3 ขั้นตอน', 'Register in 3 easy steps')) ?></h2>
+    <p class="kicker-gold"><?= e(pt('register_steps_kicker')) ?></p>
+    <h2 class="reg-steps-title"><?= e(pt('register_steps_title')) ?></h2>
   </div>
   <ol class="reg-steps">
     <?php foreach ($steps as $i => [$icon, $title, $desc]): ?>

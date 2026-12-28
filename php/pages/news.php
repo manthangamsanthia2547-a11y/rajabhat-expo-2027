@@ -55,11 +55,11 @@ $p = $paged['page'];
 $totalPages = $paged['totalPages'];
 $slice = $paged['items'];
 
-echo render_page_start('news', t('ติดตามข่าวสาร ประกาศ และความเคลื่อนไหวจากงานมหกรรม', 'Official announcements and event updates.'));
+echo render_page_start('news', pt('news_desc'));
 ?>
 <div class="inner-control-dock">
   <div class="dock-header-row">
-    <p class="text-royal-ink text-sm font-bold"><?= e(t('ข่าวสารและประกาศของงาน Rajabhat Expo 2027', 'Rajabhat Expo 2027 news and announcements')) ?></p>
+    <p class="text-royal-ink text-sm font-bold"><?= e(pt('news_search')) ?></p>
     <span class="dock-count-badge">
       <span class="dock-count-dot" aria-hidden="true"></span>
       <?= count($filtered) ?> <?= e(t('ข่าว', 'articles')) ?>

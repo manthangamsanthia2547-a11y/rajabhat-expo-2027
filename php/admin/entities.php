@@ -313,6 +313,8 @@ const ADMIN_ENTITIES = [
         'preview'      => ['about', 'id'],
         'i18n'         => ['title'],
         'fields'       => [['title', 'หัวข้อ', 'text', 500, true]],
+        // ส่วนเหล่านี้มีช่องรูปต่อท้ายเสมอ แม้ใน forms ไม่ได้ระบุ (admin_entity_form)
+        'image_forms'  => ['head', 'venue', 'connect', 'pavilion', 'booth', 'research', 'teacher', 'extra'],
         // ส่วน => [ช่องที่แปล 3 ภาษา, ช่องอื่น] · 'head-<code>' = หัวข้อที่มีช่องมากกว่าชื่อ
         'forms'        => [
             'text'           => [[['title', 'หัวข้อ', 'text', 500, true], ['description', 'เนื้อหา', 'rich', 20000, false]], [['image', 'รูปประกอบ (ไม่บังคับ)', 'upload_image', 500, false], ['image_alt', 'คำอธิบายรูป', 'alt', 300, false]]],
@@ -367,6 +369,10 @@ function admin_entity_form(string $key, string $type, string $code = ''): array
 {
     $e = ADMIN_ENTITIES[$key];
     [$translated, $plain] = $e['forms'][$type . '-' . $code] ?? $e['forms'][$type];
+    if (in_array($type, $e['image_forms'] ?? [], true) && !in_array('image', array_column($plain, 0), true)) {
+        $plain[] = ['image', 'รูปประกอบ (ไม่บังคับ)', 'upload_image', 500, false];
+        $plain[] = ['image_alt', 'คำอธิบายรูป', 'alt', 300, false];
+    }
     $e['i18n'] = array_column($translated, 0);
     $e['fields'] = array_merge($translated, $plain);
     $e['top_fields'] = [];

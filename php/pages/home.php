@@ -87,8 +87,8 @@ $heroVenues = site_venues();
         </button>
 
         <div class="hero-cta-overlay hero-cta-glow">
-          <?= render_btn(page_url('register'), t('ลงทะเบียนเข้าร่วมงาน ฟรี!', 'Register for Free'), 'gold', '', 'lg', true) ?>
-          <?= render_btn(page_url('about'), t('เกี่ยวกับงาน', 'About the Expo'), 'white', '', 'lg', true) ?>
+          <?= render_btn(page_url('register'), pt('home_btn_register'), 'gold', '', 'lg', true) ?>
+          <?= render_btn(page_url('about'), pt('home_btn_about'), 'white', '', 'lg', true) ?>
         </div>
 
         <div class="hero-carousel-controls">
@@ -123,7 +123,7 @@ $heroVenues = site_venues();
         <span class="text-gold-champagne"><?= render_diamond(14) ?></span>
       </div>
       <h2 class="text-[clamp(1.75rem,3.2vw,2.65rem)] leading-tight font-extrabold">
-        <?= e(t('กิจกรรมภายในงาน', 'Event Highlights')) ?>
+        <?= e(pt('home_hl_title')) ?>
       </h2>
       <?= render_title_underline() ?>
     </div>
@@ -143,13 +143,13 @@ $heroVenues = site_venues();
           NEWS &amp; UPDATES
         </div>
         <h2 class="news-title">
-          <?= e(t('ข่าวสารประชาสัมพันธ์', 'News & Updates')) ?>
+          <?= e(pt('home_news_title')) ?>
         </h2>
         <p class="highlight-desc mt-2">
-          <?= e(t('ติดตามข่าวสาร กิจกรรม และความเคลื่อนไหวล่าสุดของงาน Rajabhat Expo 2027', 'Follow the latest news, activities, and updates from Rajabhat Expo 2027.')) ?>
+          <?= e(pt('home_news_intro')) ?>
         </p>
       </div>
-      <?= render_btn(page_url('news'), t('ดูข่าวทั้งหมด', 'All news'), 'outline', 'arrow', 'sm', true) ?>
+      <?= render_btn(page_url('news'), pt('home_news_btn'), 'outline', 'arrow', 'sm', true) ?>
     </div>
     <?php $homeNews = array_slice(expo_data()['news'] ?? [], 0, 6); ?>
     <?php if (empty($homeNews)): ?>
@@ -169,9 +169,9 @@ $heroVenues = site_venues();
   <div class="<?= WRAP_CLASS ?> relative z-10">
     <?= render_prajamyam_divider() ?>
     <?= render_section_head(
-        t('ร่วมเป็นส่วนหนึ่งของงาน', 'Be part of the Expo'),
+        pt('home_reg_title'),
         'Registration',
-        render_btn(page_url('register'), t('ทุกประเภทการลงทะเบียน', 'All registration types'), 'outline')
+        render_btn(page_url('register'), pt('home_reg_btn'), 'outline')
     ) ?>
     <?= render_registration_grid() ?>
   </div>

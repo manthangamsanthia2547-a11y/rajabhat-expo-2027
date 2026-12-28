@@ -64,11 +64,12 @@ try {
             (string) ($s['topic'] ?? ''), (string) ($s['bio'] ?? ''), (string) ($s['img'] ?? ''), $i]);
     }
 
-    $st = $pdo->prepare('INSERT INTO events (type,day,time_text,title,category,venue,host,description,sort_order) VALUES (?,?,?,?,?,?,?,?,?)');
+    $st = $pdo->prepare('INSERT INTO events (type,day,time_text,title,category,venue,host,description,image,image_alt,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
     foreach (['schedule', 'exhibition', 'conference'] as $type) {
         foreach ($data[$type] ?? [] as $i => $e) {
             $st->execute([$type, (int) ($e['day'] ?? 0), (string) ($e['time'] ?? ''), (string) ($e['title'] ?? ''),
-                (string) ($e['cat'] ?? ''), (string) ($e['venue'] ?? ''), (string) ($e['host'] ?? ''), (string) ($e['desc'] ?? ''), $i]);
+                (string) ($e['cat'] ?? ''), (string) ($e['venue'] ?? ''), (string) ($e['host'] ?? ''), (string) ($e['desc'] ?? ''),
+                (string) ($e['img'] ?? ''), (string) ($e['alt'] ?? ''), $i]);
         }
     }
 

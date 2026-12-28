@@ -10,7 +10,7 @@ $a11yToggles = [
 ?>
   <div id="a11y" class="a11y" hidden>
     <button type="button" id="a11y-btn" class="a11y-btn" aria-expanded="false" aria-controls="a11y-panel" aria-label="<?= e(t('เมนูช่วยการเข้าถึง', 'Accessibility menu')) ?>">
-      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.2" r="1.7" fill="currentColor" stroke="none"/><path d="M4.5 8.5c2.4.8 5 1.2 7.500 1.200s5.100-.4 7.500-1.200M12 9.700v4.800M12 14.500l-3 6M12 14.500l3 6"/></svg>
+      <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><circle cx="18" cy="4.54" r="2"/><path d="M15 17h-2c0 1.65-1.35 3-3 3s-3-1.35-3-3 1.35-3 3-3v-2c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5zm3-3.5h-1.86l1.67-3.67C18.42 8.5 17.44 7 15.96 7h-5.2c-.81 0-1.54.47-1.87 1.2L8.22 10l1.92.53.65-1.53H13l-1.83 4.1c-.6 1.33.39 2.9 1.85 2.9H18v5h2v-5.5c0-1.1-.9-2-2-2z"/></svg>
     </button>
     <div id="a11y-panel" class="a11y-panel" role="dialog" aria-labelledby="a11y-title" hidden>
       <div class="a11y-head">
