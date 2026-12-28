@@ -21,24 +21,25 @@ $providerLabel = match ((string) ($profileAccount['auth_provider'] ?? '')) {
     'microsoft' => 'Microsoft',
     default => t('บัญชีที่สร้างเอง', 'Self-created account'),
 };
+// [ไอคอน, หัวข้อ, ค่า]
 $profileFields = [
-    [t('ชื่อ–นามสกุล (ภาษาไทย)', 'Full name (Thai)'), $fullNameTh],
-    [t('ชื่อ–นามสกุล (ภาษาอังกฤษ)', 'Full name (English)'), $fullNameEn],
-    [t('อีเมล', 'Email'), (string) ($profileAccount['email'] ?? '')],
-    [t('เบอร์โทรศัพท์', 'Phone'), (string) ($profileAccount['phone'] ?? '')],
-    [t('สังกัด/หน่วยงาน', 'Organization'), (string) ($profileAccount['organization'] ?? '')],
-    [t('จังหวัด', 'Province'), (string) ($profileAccount['province'] ?? '')],
-    [t('รูปแบบการลงทะเบียน', 'Registration type'), registration_type_label((string) ($profileAccount['participant_type'] ?? ''))],
-    [t('ประเภทผู้เข้าร่วม', 'Participant type'), $categories[(string) ($profileAccount['participant_category'] ?? '')] ?? ''],
-    [t('วันที่เข้าร่วม', 'Attendance date'), $days[(string) ($profileAccount['attendance_day'] ?? '')] ?? (string) ($profileAccount['attendance_day'] ?? '')],
-    [t('วิธีเข้าสู่ระบบ', 'Sign-in method'), $providerLabel],
+    ['user', t('ชื่อ–นามสกุล (ภาษาไทย)', 'Full name (Thai)'), $fullNameTh],
+    ['user', t('ชื่อ–นามสกุล (ภาษาอังกฤษ)', 'Full name (English)'), $fullNameEn],
+    ['mail', t('อีเมล', 'Email'), (string) ($profileAccount['email'] ?? '')],
+    ['phone', t('เบอร์โทรศัพท์', 'Phone'), (string) ($profileAccount['phone'] ?? '')],
+    ['building', t('สังกัด/หน่วยงาน', 'Organization'), (string) ($profileAccount['organization'] ?? '')],
+    ['pin', t('จังหวัด', 'Province'), (string) ($profileAccount['province'] ?? '')],
+    ['grad', t('รูปแบบการลงทะเบียน', 'Registration type'), registration_type_label((string) ($profileAccount['participant_type'] ?? ''))],
+    ['people', t('ประเภทผู้เข้าร่วม', 'Participant type'), $categories[(string) ($profileAccount['participant_category'] ?? '')] ?? ''],
+    ['cal', t('วันที่เข้าร่วม', 'Attendance date'), $days[(string) ($profileAccount['attendance_day'] ?? '')] ?? (string) ($profileAccount['attendance_day'] ?? '')],
+    ['login', t('วิธีเข้าสู่ระบบ', 'Sign-in method'), $providerLabel],
 ];
 $profileFields = array_values(array_filter(
     $profileFields,
-    static fn (array $field): bool => trim((string) $field[1]) !== ''
+    static fn (array $field): bool => trim((string) $field[2]) !== ''
 ));
 
- echo render_page_start(
+echo render_page_start(
     'profile',
     t('ข้อมูลสมาชิกที่บันทึกไว้ในการลงทะเบียน', 'Your saved event registration and member details.')
 );
@@ -47,77 +48,95 @@ if ($profileEditing) {
     echo render_page_end();
     return;
 }
+
+$editUrl = page_url('profile', ['edit' => '1']);
+$profileNote = match ($profileMessage) {
+    'profile_updated' => [t('บันทึกข้อมูลเรียบร้อยแล้ว', 'Your details have been saved'), ''],
+    'signed_in' => [t('เข้าสู่ระบบสำเร็จ', 'Signed in successfully'), $fullNameTh !== '' ? $fullNameTh : (string) ($profileAccount['email'] ?? '')],
+    default => null,
+};
 ?>
-<div class="service-layout">
-  <section class="<?= PANEL_CLASS ?> border-gradient-gold service-card" aria-labelledby="profile-heading">
-    <div class="highlight-medallion service-card-medallion">
-      <?= render_icon('people', 24) ?>
+<div class="pf-layout">
+  <section class="pf-card" aria-labelledby="profile-heading">
+    <div class="pf-head">
+      <div class="pf-avatar">
+        <span class="pf-avatar-face"><?= render_icon('user', 60) ?></span>
+        <a href="<?= e($editUrl) ?>" class="pf-avatar-badge" aria-label="<?= e(t('แก้ไขข้อมูลสมาชิก', 'Edit member details')) ?>"><?= render_icon('edit', 18) ?></a>
+      </div>
+      <div class="pf-head-text">
+        <h2 id="profile-heading" class="pf-title"><?= e(t('โปรไฟล์สมาชิก', 'Member profile')) ?></h2>
+        <p class="pf-desc"><?= e(t('ข้อมูลบัญชีและข้อมูลการเข้าร่วมงานที่บันทึกไว้', 'Your account and event registration details.')) ?></p>
+      </div>
+      <a href="<?= e($editUrl) ?>" class="pf-btn-edit"><?= render_icon('edit', 17) ?><span><?= e(t('แก้ไขข้อมูล', 'Edit my details')) ?></span></a>
     </div>
-    <h2 id="profile-heading" class="text-royal-ink service-card-title text-xl font-bold">
-      <?= e(t('โปรไฟล์สมาชิก', 'Member profile')) ?>
-    </h2>
-    <p class="highlight-desc service-card-desc">
-      <?= e(t('ข้อมูลบัญชีและข้อมูลการเข้าร่วมงานที่บันทึกไว้', 'Your account and event registration details.')) ?>
-    </p>
 
-    <?php if ($profileMessage === 'profile_updated'): ?>
-      <div class="cert-result cert-result-in" role="status">
-        <span class="cert-result-icon"><?= render_icon('people', 16) ?></span>
-        <div>
-          <p class="cert-result-title"><?= e(t('บันทึกข้อมูลเรียบร้อยแล้ว', 'Your details have been saved')) ?></p>
+    <div class="pf-body">
+      <?php if ($profileNote !== null): ?>
+        <div class="pf-note" role="status">
+          <p class="pf-note-title"><?= e($profileNote[0]) ?></p>
+          <?php if ($profileNote[1] !== ''): ?><p class="pf-note-desc"><?= e($profileNote[1]) ?></p><?php endif; ?>
         </div>
-      </div>
-    <?php elseif ($profileMessage === 'signed_in'): ?>
-      <div class="cert-result cert-result-in" role="status">
-        <span class="cert-result-icon"><?= render_icon('people', 16) ?></span>
-        <div>
-          <p class="cert-result-title"><?= e(t('เข้าสู่ระบบสำเร็จ', 'Signed in successfully')) ?></p>
-          <p class="cert-result-desc"><?= e($fullNameTh !== '' ? $fullNameTh : (string) ($profileAccount['email'] ?? '')) ?></p>
-        </div>
-      </div>
-    <?php endif; ?>
+      <?php endif; ?>
 
-    <dl class="reg-done-list">
-      <?php foreach ($profileFields as [$label, $value]): ?>
-        <div class="reg-done-row">
-          <dt><?= e($label) ?></dt>
-          <dd><?= e((string) $value) ?></dd>
-        </div>
-      <?php endforeach; ?>
-    </dl>
-    <form action="<?= e(page_url('login')) ?>" method="post" class="service-login-form mt-6">
-      <?= csrf_field() ?>
-      <input type="hidden" name="member_action" value="logout">
-      <div class="service-card-actions">
-        <a href="<?= e(page_url('profile', ['edit' => '1'])) ?>" class="service-login-submit">
-          <span><?= e(t('แก้ไขข้อมูล', 'Edit my details')) ?></span>
-          <span class="service-login-submit-icon"><?= render_icon('arrow', 16) ?></span>
-        </a>
-        <button type="submit" class="reg-reset"><?= e(t('ออกจากระบบ', 'Sign out')) ?></button>
-      </div>
-    </form>
+      <dl class="pf-list" id="profile-details">
+        <?php foreach ($profileFields as [$icon, $label, $value]): ?>
+          <div class="pf-row">
+            <dt><span class="pf-row-icon"><?= render_icon($icon, 20) ?></span><span><?= e($label) ?></span></dt>
+            <dd><?= e((string) $value) ?></dd>
+          </div>
+        <?php endforeach; ?>
+      </dl>
+
+      <form action="<?= e(page_url('login')) ?>" method="post" class="pf-logout">
+        <?= csrf_field() ?>
+        <input type="hidden" name="member_action" value="logout">
+        <button type="submit" class="pf-btn-logout">
+          <span class="pf-logout-label"><?= render_icon('logout', 20) ?><?= e(t('ออกจากระบบ', 'Sign out')) ?></span>
+          <?= render_icon('right', 18) ?>
+        </button>
+      </form>
+    </div>
   </section>
 
-  <aside class="service-aside">
-    <p class="kicker-gold service-aside-kicker"><?= e(t('ข้อมูลสมาชิก', 'MEMBER DETAILS')) ?></p>
-    <h2 class="service-aside-title"><?= e(t('บัญชีของคุณเชื่อมกับการลงทะเบียนงาน', 'Your account is connected to your event registration')) ?></h2>
-    <ol class="service-steps">
-      <li class="service-step">
-        <span class="service-step-num"><?= render_icon('file', 18) ?></span>
+  <div class="pf-side">
+    <aside class="pf-panel" aria-labelledby="profile-help-heading">
+      <svg class="pf-flower" aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2">
+        <?php foreach ([0, 72, 144, 216, 288] as $deg): ?><path d="M50 46C36 34 36 12 50 6c14 6 14 28 0 40z" transform="rotate(<?= $deg ?> 50 50)"/><?php endforeach; ?>
+        <circle cx="50" cy="50" r="3.5"/>
+      </svg>
+      <div class="pf-panel-head">
+        <span class="pf-panel-icon"><?= render_icon('headset', 58) ?></span>
         <div>
-          <p class="service-step-title"><?= render_icon('people', 16) ?> <?= e(t('ตรวจสอบข้อมูล', 'Review your details')) ?></p>
-          <p class="service-step-desc"><?= e(t('ข้อมูลด้านซ้ายเป็นข้อมูลที่บันทึกไว้สำหรับการเข้าร่วมงาน', 'The details shown here are saved for your event participation.')) ?></p>
+          <h2 id="profile-help-heading" class="pf-panel-title"><?= e(t('ข้อมูลสมาชิก', 'Member details')) ?></h2>
+          <p class="pf-panel-desc"><?= e(t('ข้อมูลส่วนบุคคลและคำถามที่พบบ่อย', 'Personal details and common questions')) ?></p>
         </div>
-      </li>
-      <li class="service-step">
-        <span class="service-step-num"><?= render_icon('star', 18) ?></span>
-        <div>
-          <p class="service-step-title"><?= render_icon('search', 16) ?> <?= e(t('ต้องการแก้ไขข้อมูล?', 'Need to update something?')) ?></p>
-          <p class="service-step-desc"><?= e(t('กดปุ่ม "แก้ไขข้อมูล" เพื่อแก้ด้วยตัวเอง หากต้องการเปลี่ยนอีเมลหรือรูปแบบการลงทะเบียน โปรดติดต่อฝ่ายลงทะเบียน', 'Use "Edit my details" to update them yourself. To change your email or registration type, contact the registration desk.')) ?></p>
-        </div>
-      </li>
-    </ol>
-  </aside>
+      </div>
+      <a href="#profile-details" class="pf-link">
+        <span class="pf-link-icon"><?= render_icon('search', 24) ?></span>
+        <span class="pf-link-text">
+          <strong><?= e(t('ตรวจสอบข้อมูล', 'Review your details')) ?></strong>
+          <span><?= e(t('ข้อมูลส่วนตัวที่ใช้ในการลงทะเบียนและการเข้าร่วมงาน', 'The personal details saved for your registration and visit.')) ?></span>
+        </span>
+        <?= render_icon('right', 20) ?>
+      </a>
+      <a href="<?= e($editUrl) ?>" class="pf-link">
+        <span class="pf-link-icon"><?= render_icon('help', 26) ?></span>
+        <span class="pf-link-text">
+          <strong><?= e(t('ต้องการแก้ไขข้อมูล?', 'Need to update something?')) ?></strong>
+          <span><?= e(t('กดปุ่ม "แก้ไขข้อมูล" เพื่อแก้ด้วยตัวเอง หากต้องการเปลี่ยนอีเมลหรือรูปแบบการลงทะเบียน โปรดติดต่อฝ่ายลงทะเบียน', 'Use "Edit my details" to update them yourself. To change your email or registration type, contact the registration desk.')) ?></span>
+        </span>
+        <?= render_icon('right', 20) ?>
+      </a>
+    </aside>
+
+    <section class="pf-promo" aria-labelledby="profile-promo-heading">
+      <div class="pf-promo-text">
+        <h2 id="profile-promo-heading" class="pf-promo-title"><?= e(t('ร่วมเป็นส่วนหนึ่งของ Rajabhat Expo 2027', 'Be part of Rajabhat Expo 2027')) ?></h2>
+        <p class="pf-promo-quote"><?= e(t('“สร้างสรรค์งานวิจัย สู่อนาคตที่ยั่งยืน”', '“Creative research for a sustainable future”')) ?></p>
+        <a href="<?= e(page_url('about')) ?>" class="pf-btn-more"><span><?= e(t('ดูรายละเอียดเพิ่มเติม', 'See more details')) ?></span><?= render_icon('right', 16) ?></a>
+      </div>
+    </section>
+  </div>
 </div>
 <?php
 echo render_page_end();
