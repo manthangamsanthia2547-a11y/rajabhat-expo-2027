@@ -22,14 +22,40 @@ function checkin_type_supported(string $type): bool
     return array_key_exists($type, checkin_participant_types());
 }
 
-/** @return string[] ตัวเลือกสถานที่จัดกิจกรรม */
+/** @return string[] ตัวเลือกสถานที่จัดกิจกรรม (ดึงจากตั้งค่าเว็บไซต์เป็นหลัก) */
 function checkin_venue_options(): array
 {
-    return [
-        'มหาวิทยาลัยราชภัฏนครราชสีมา',
-        'เซ็นทรัลโคราช',
-        'อนุสาวรีย์ท้าวสุรนารี',
-    ];
+    $out = [];
+    if (function_exists('settings_venues')) {
+        foreach (settings_venues() as $v) {
+            $name = trim((string) ($v['name'] ?? ''));
+            if ($name !== '' && !in_array($name, $out, true)) {
+                $out[] = $name;
+            }
+        }
+    }
+    if ($out === []) {
+        return [
+            'มหาวิทยาลัยราชภัฏนครราชสีมา',
+            'เซ็นทรัลโคราช',
+            'อนุสาวรีย์ท้าวสุรนารี',
+        ];
+    }
+    return $out;
+}
+
+function checkin_format_datetime(string $mysqlDate): string
+{
+    $ts = strtotime($mysqlDate);
+    if (!$ts) {
+        return '';
+    }
+    $lang = function_exists('content_lang') ? content_lang() : 'th';
+    if ($lang === 'en') {
+        return date('j M Y, H:i', $ts);
+    }
+    $months = [1 => 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    return (int) date('j', $ts) . ' ' . $months[(int) date('n', $ts)] . ' ' . ((int) date('Y', $ts) + 543) . ' ' . date('H:i', $ts) . ' น.';
 }
 
 function checkin_activity_place(array $activity): string
@@ -220,7 +246,15 @@ function checkin_activity_save(int $id, array $data): array
     if ($title === '') {
         return ['ok' => false, 'id' => $id, 'error' => 'กรุณากรอกชื่อกิจกรรม'];
     }
-    if (!in_array($venue, checkin_venue_options(), true)) {
+    $allowedVenues = checkin_venue_options();
+    if ($id > 0) {
+        $prevAct = checkin_activity_by_id($id);
+        $prevVenue = trim((string) ($prevAct['venue'] ?? ''));
+        if ($prevVenue !== '' && !in_array($prevVenue, $allowedVenues, true)) {
+            $allowedVenues[] = $prevVenue;
+        }
+    }
+    if (!in_array($venue, $allowedVenues, true)) {
         return ['ok' => false, 'id' => $id, 'error' => 'กรุณาเลือกสถานที่จัดกิจกรรม'];
     }
 
@@ -503,9 +537,9 @@ function checkin_admin_member_summary(string $typeFilter = '', string $statusFil
     }
     $qTrim = trim($q);
     if ($qTrim !== '') {
-        $like = '%' . $qTrim . '%';
-        $where[] = '(r.first_name_th LIKE ? OR r.last_name_th LIKE ? OR r.email LIKE ? OR r.organization LIKE ?)';
-        array_push($params, $like, $like, $like, $like);
+        $like = '%' . addcslashes($qTrim, '%_\\') . '%';
+        $where[] = "(r.first_name_th LIKE ? OR r.last_name_th LIKE ? OR CONCAT_WS(' ', r.first_name_th, r.last_name_th) LIKE ? OR CONCAT_WS(' ', r.first_name_en, r.last_name_en) LIKE ? OR r.email LIKE ? OR r.organization LIKE ?)";
+        array_push($params, $like, $like, $like, $like, $like, $like);
     }
 
     $members = db_all(

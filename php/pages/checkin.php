@@ -35,7 +35,7 @@ echo render_page_start(
 
     <?php if ($result !== null): ?>
       <?php $isOk = !empty($result['ok']); ?>
-      <div class="cert-result <?= $isOk ? 'cert-result-in' : '' ?>" role="<?= $isOk ? 'status' : 'alert' ?>">
+      <div class="cert-result <?= $isOk ? 'cert-result-in cert-result-ok' : '' ?>" role="<?= $isOk ? 'status' : 'alert' ?>">
         <span class="cert-result-icon"><?= render_icon($isOk ? 'star' : 'close', 16) ?></span>
         <div>
           <p class="cert-result-title"><?= e((string) ($result['message'] ?? '')) ?></p>
@@ -101,7 +101,7 @@ echo render_page_start(
     </h2>
 
     <?php if ($progress['supported']): ?>
-      <div class="cert-result <?= $progress['passed'] ? 'cert-result-in' : '' ?> mb-4" role="status">
+      <div class="cert-result <?= $progress['passed'] ? 'cert-result-in cert-result-ok' : 'cert-result-info' ?> mb-4" role="status">
         <span class="cert-result-icon"><?= render_icon($progress['passed'] ? 'trophy' : 'file', 16) ?></span>
         <div>
           <p class="cert-result-title">
@@ -141,7 +141,7 @@ echo render_page_start(
                 </p>
                 <p class="service-step-desc">
                   <?php if ($act['checked_in']): ?>
-                    <?= e(t('เช็กอินแล้วเมื่อ ', 'Checked in at ') . $act['checked_in_at']) ?>
+                    <?= e(t('เช็กอินแล้วเมื่อ ', 'Checked in at ') . checkin_format_datetime((string) $act['checked_in_at'])) ?>
                   <?php else: ?>
                     <?= e(t('ยังไม่เช็กอิน', 'Not checked in yet')) ?>
                     <?php if ($act['location'] !== ''): ?> · <?= e($act['location']) ?><?php endif; ?>

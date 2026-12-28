@@ -37,6 +37,22 @@
   font-size: 0.85rem;
   line-height: 1.65;
 }
+/* success state: botanical green */
+.cert-result-ok {
+  background: #edf8f1;
+  border-color: rgba(12, 96, 40, 0.28);
+}
+.cert-result-ok .cert-result-icon { background: #0c6028; color: #fff; }
+.cert-result-ok .cert-result-title { color: #0c6028; }
+.cert-result-ok .cert-result-desc { color: #245636; }
+/* neutral info state on dark aside */
+.cert-result-info {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(220, 180, 108, 0.35);
+}
+.cert-result-info .cert-result-icon { background: #dcb46c; color: #07173d; }
+.cert-result-info .cert-result-title { color: #fff; }
+.cert-result-info .cert-result-desc { color: rgba(255, 255, 255, 0.84); }
 
 /* status note: neutral grey = general info */
 .cert-status-note {

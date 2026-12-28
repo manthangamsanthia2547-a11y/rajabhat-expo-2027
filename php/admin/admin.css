@@ -474,3 +474,10 @@ button[disabled]{cursor:progress;opacity:.75}
 .qr-dl-form{display:flex;gap:.6rem;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 auto 1.25rem}
 .qr-dl-form .ck-select{width:auto;min-width:210px;padding:.55rem 2.2rem .55rem .9rem;font-size:.93rem;border-radius:10px}
 .mini.navy{background:var(--navy);color:#fff}
+@media print{
+  .sidebar,.topbar,.band,.qr-dl-form,.flash{display:none!important}
+  .layout{display:block}
+  .main{padding:0;max-width:none}
+  .panel{box-shadow:none;margin:0}
+  .qr-poster{box-shadow:none;border:2px solid var(--gold);margin:1.5cm auto;max-width:15cm}
+}

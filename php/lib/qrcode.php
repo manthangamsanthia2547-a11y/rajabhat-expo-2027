@@ -347,6 +347,52 @@ function qrcode_data_uri(string $text, int $pixelSize = 280): string
     return 'data:image/svg+xml;base64,' . base64_encode(qrcode_svg($text, $pixelSize));
 }
 
+/**
+ * Pure-PHP SVG Poster พร้อมชื่อกิจกรรม สถานที่ QR Code และรหัสสั้น (รองรับภาษาไทยครบ)
+ */
+function qrcode_poster_svg(string $text, string $title, string $place = '', string $shortCode = '', int $pixelSize = 640): string
+{
+    $matrix = qrcode_matrix($text);
+    $n = count($matrix);
+    $quiet = 2;
+    $qrBox = 440;
+    $w = 600;
+    $h = 740;
+    $cell = $qrBox / ($n + $quiet * 2);
+    $qrX = ($w - $qrBox) / 2.0;
+    $qrY = 175.0;
+
+    $paths = [];
+    for ($r = 0; $r < $n; $r++) {
+        for ($c = 0; $c < $n; $c++) {
+            if ($matrix[$r][$c]) {
+                $x = round($qrX + ($c + $quiet) * $cell, 2);
+                $y = round($qrY + ($r + $quiet) * $cell, 2);
+                $s = round($cell, 2);
+                $paths[] = "M{$x},{$y}h{$s}v{$s}h-{$s}z";
+            }
+        }
+    }
+    $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_XML1, 'UTF-8');
+    $titleSafe = $esc(mb_strimwidth(trim($title), 0, 56, '…', 'UTF-8'));
+    $placeSafe = $esc(mb_strimwidth(trim($place), 0, 68, '…', 'UTF-8'));
+    $shortSafe = $esc(trim($shortCode));
+    $font = "Sarabun, 'Noto Sans Thai', Tahoma, sans-serif";
+    $outH = (int) round($pixelSize * ($h / $w));
+
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $w . ' ' . $h . '" width="' . $pixelSize . '" height="' . $outH . '">'
+        . '<rect width="100%" height="100%" fill="#ffffff"/>'
+        . '<rect x="18" y="18" width="' . ($w - 36) . '" height="' . ($h - 36) . '" rx="24" fill="#ffffff" stroke="#d8b36a" stroke-width="3"/>'
+        . '<text x="300" y="64" text-anchor="middle" font-family="' . $font . '" font-size="16" font-weight="700" fill="#b88d3d">RAJABHAT EXPO 2027 · CHECK-IN</text>'
+        . '<text x="300" y="110" text-anchor="middle" font-family="' . $font . '" font-size="26" font-weight="800" fill="#101f46">' . $titleSafe . '</text>'
+        . ($placeSafe !== '' ? '<text x="300" y="146" text-anchor="middle" font-family="' . $font . '" font-size="17" fill="#475569">' . $placeSafe . '</text>' : '')
+        . '<rect x="' . ($qrX - 10) . '" y="' . ($qrY - 10) . '" width="' . ($qrBox + 20) . '" height="' . ($qrBox + 20) . '" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>'
+        . '<path d="' . implode('', $paths) . '" fill="#101f46" shape-rendering="crispEdges"/>'
+        . ($shortSafe !== '' ? '<text x="300" y="665" text-anchor="middle" font-family="' . $font . '" font-size="22" font-weight="700" fill="#101f46">รหัสสั้น: ' . $shortSafe . '</text>' : '')
+        . '<text x="300" y="698" text-anchor="middle" font-family="' . $font . '" font-size="14" fill="#64748b">สแกน QR Code เพื่อเช็กอินเข้าร่วมกิจกรรม</text>'
+        . '</svg>';
+}
+
 function qrcode_png_chunk(string $type, string $data): string
 {
     return pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));

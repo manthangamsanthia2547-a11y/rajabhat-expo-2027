@@ -107,29 +107,30 @@ $profileNote = match ($profileMessage) {
         error_log('[expo] profile checkin progress failed: ' . $e->getMessage());
     }
     ?>
-    <?php if (!empty($checkinProgress['supported'])): ?>
-      <aside class="pf-panel" aria-labelledby="profile-checkin-heading">
-        <div class="pf-panel-head">
-          <span class="pf-panel-icon"><?= render_icon(!empty($checkinProgress['passed']) ? 'trophy' : 'star', 48) ?></span>
-          <div>
-            <h2 id="profile-checkin-heading" class="pf-panel-title">
-              <?= !empty($checkinProgress['passed'])
-                  ? e(t('ผ่านเกณฑ์รับเกียรติบัตรแล้ว', 'Eligible for certificate'))
-                  : e(t('เช็กอินกิจกรรม (QR)', 'Activity Check-in (QR)')) ?>
-            </h2>
-            <p class="pf-panel-desc">
+    <aside class="pf-panel" aria-labelledby="profile-help-heading">
+      <svg class="pf-flower" aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2">
+        <?php foreach ([0, 72, 144, 216, 288] as $deg): ?><path d="M50 46C36 34 36 12 50 6c14 6 14 28 0 40z" transform="rotate(<?= $deg ?> 50 50)"/><?php endforeach; ?>
+        <circle cx="50" cy="50" r="3.5"/>
+      </svg>
+      <div class="pf-panel-head">
+        <span class="pf-panel-icon"><?= render_icon('headset', 58) ?></span>
+        <div>
+          <h2 id="profile-help-heading" class="pf-panel-title"><?= e(t('ข้อมูลสมาชิก & กิจกรรม', 'Member details & activities')) ?></h2>
+          <p class="pf-panel-desc"><?= e(t('เช็กอินกิจกรรม ตรวจสอบข้อมูล และเกียรติบัตร', 'Activity check-in, profile details and certificates')) ?></p>
+        </div>
+      </div>
+      <?php if (!empty($checkinProgress['supported'])): ?>
+        <a href="<?= e(page_url('checkin')) ?>" class="pf-link">
+          <span class="pf-link-icon"><?= render_icon(!empty($checkinProgress['passed']) ? 'trophy' : 'star', 24) ?></span>
+          <span class="pf-link-text">
+            <strong><?= e(t('สแกน QR / เช็กอินกิจกรรม', 'Scan QR / Check in')) ?></strong>
+            <span>
               <?= e(t('เช็กอินแล้ว', 'Checked in')) ?> <?= (int) $checkinProgress['completed_count'] ?> / <?= (int) $checkinProgress['min_required'] ?> <?= e(t('กิจกรรม', 'activities')) ?>
               <?php if ((int) $checkinProgress['mandatory_total'] > 0): ?>
                 · <?= e(t('บังคับ', 'Required')) ?> <?= (int) $checkinProgress['mandatory_completed'] ?> / <?= (int) $checkinProgress['mandatory_total'] ?>
               <?php endif; ?>
-            </p>
-          </div>
-        </div>
-        <a href="<?= e(page_url('checkin')) ?>" class="pf-link">
-          <span class="pf-link-icon"><?= render_icon('search', 24) ?></span>
-          <span class="pf-link-text">
-            <strong><?= e(t('สแกน QR / เช็กอินกิจกรรม', 'Scan QR / Check in')) ?></strong>
-            <span><?= e(t('เปิดกล้องสแกนป้าย QR หรือกรอกรหัสสั้นเพื่อสะสมการเข้าร่วมงาน', 'Scan an activity QR sign or enter the short code to record attendance.')) ?></span>
+              <?= !empty($checkinProgress['passed']) ? ' · ' . e(t('ผ่านเกณฑ์แล้ว', 'Passed')) : '' ?>
+            </span>
           </span>
           <?= render_icon('right', 20) ?>
         </a>
@@ -143,21 +144,7 @@ $profileNote = match ($profileMessage) {
             <?= render_icon('right', 20) ?>
           </a>
         <?php endif; ?>
-      </aside>
-    <?php endif; ?>
-
-    <aside class="pf-panel" aria-labelledby="profile-help-heading">
-      <svg class="pf-flower" aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2">
-        <?php foreach ([0, 72, 144, 216, 288] as $deg): ?><path d="M50 46C36 34 36 12 50 6c14 6 14 28 0 40z" transform="rotate(<?= $deg ?> 50 50)"/><?php endforeach; ?>
-        <circle cx="50" cy="50" r="3.5"/>
-      </svg>
-      <div class="pf-panel-head">
-        <span class="pf-panel-icon"><?= render_icon('headset', 58) ?></span>
-        <div>
-          <h2 id="profile-help-heading" class="pf-panel-title"><?= e(t('ข้อมูลสมาชิก', 'Member details')) ?></h2>
-          <p class="pf-panel-desc"><?= e(t('ข้อมูลส่วนบุคคลและคำถามที่พบบ่อย', 'Personal details and common questions')) ?></p>
-        </div>
-      </div>
+      <?php endif; ?>
       <a href="#profile-details" class="pf-link">
         <span class="pf-link-icon"><?= render_icon('search', 24) ?></span>
         <span class="pf-link-text">

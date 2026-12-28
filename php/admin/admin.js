@@ -229,4 +229,10 @@
     try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
     document.body.removeChild(ta);
   }
+
+  document.addEventListener('click', function (ev) {
+    if (ev.target && ev.target.closest && ev.target.closest('[data-print-page]')) {
+      window.print();
+    }
+  });
 })();
