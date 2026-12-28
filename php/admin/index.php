@@ -633,7 +633,7 @@ if ($action === 'list') {
                     break;
                 case 'thumb':
                     $src = admin_thumb_src($v);
-                    echo '<td class="c">' . ($src !== '' ? '<img class="thumb' . ($key === 'channels' ? ' fit' : '') . '" src="' . e($src) . '" alt="" loading="lazy">' : '<span class="thumb none">—</span>') . '</td>';
+                    echo '<td class="c">' . ($src !== '' ? '<img class="thumb' . ($key === 'channels' ? ' fit' : '') . '" src="' . e($src) . '" alt="" loading="lazy">' : '<span class="thumb none' . (trim($v) !== '' ? ' lost">รูปหาย' : '">—') . '</span>') . '</td>';
                     break;
                 case 'yt':
                     $yid = youtube_id($v);

@@ -4,21 +4,24 @@ declare(strict_types=1);
 /**
  * Hero Banner Slides (ผู้ดูแลสามารถเพิ่ม ลบ หรือสลับลำดับภาพได้ที่นี่โดยไม่ต้องแก้ JavaScript)
  */
+/** โปสเตอร์นิทรรศการที่มากับเว็บ ใช้เมื่อไฟล์ที่อัปไว้หาย */
+const EXHIBITION_POSTER = 'assets/media/event-info/exhibition-7-stories.jpg';
+
 const HERO_BANNERS = [
     [
-        'src'       => 'assets/media/banners/hero-banner.jpg',
+        'src'       => 'assets/media/banners/banner-2.webp',
         'mobileSrc' => '',
         'altTH'     => 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — 13–16 กุมภาพันธ์ 2570 ณ จังหวัดนครราชสีมา',
         'altEN'     => 'Rajabhat Expo 2027 — 13–16 February 2027 in Nakhon Ratchasima',
     ],
     [
-        'src'       => 'assets/media/banners/hero-banner-3.jpg',
+        'src'       => 'assets/media/banners/banner-3.webp',
         'mobileSrc' => '',
         'altTH'     => 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — นิทรรศการ นโยบาย ตลาดสร้างสรรค์ และศิลปวัฒนธรรมท้องถิ่น',
         'altEN'     => 'Rajabhat Expo 2027 — Exhibitions, Policy, Creative Market, and Cultural Heritage',
     ],
     [
-        'src'       => 'assets/media/banners/hero-banner-4.jpg',
+        'src'       => 'assets/media/banners/banner-1.webp',
         'mobileSrc' => '',
         'altTH'     => 'ราชภัฏเพื่อแผ่นดิน Rajabhat Expo 2027 — พลังวิจัย เทคโนโลยี AI และนวัตกรรมเพื่ออนาคตไทย',
         'altEN'     => 'Rajabhat Expo 2027 — Research Power, AI Technology, and Innovation for Thailand',
@@ -119,6 +122,10 @@ function expo_define_en_labels(array $data): void
 function resolve_media(?string $src): string
 {
     if ($src === null || trim($src) === '') {
+        return '';
+    }
+    // รูปที่อัปผ่านแอดมินแต่ไฟล์หายจากเซิร์ฟเวอร์: ถือว่าไม่มีรูป หน้าเว็บจะใช้รูปสำรองแทนกรอบเสีย
+    if (str_starts_with($src, 'uploads/') && !is_file(dirname(__DIR__) . '/' . $src)) {
         return '';
     }
     if (str_starts_with($src, '/media/source/')) {

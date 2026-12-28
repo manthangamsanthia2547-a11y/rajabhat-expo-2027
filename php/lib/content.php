@@ -106,7 +106,8 @@ function db_content_arrays(): array
         $out[$type] = [];
     }
     foreach (db_all('SELECT * FROM events WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
-        $out[$r['type']][] = [
+        $type = (string) $r['type'];
+        $out[$type][] = [
             'day'   => (int) $r['day'],
             'time'  => $r['time_text'],
             'title' => content_pick($r, 'title', $lg),
@@ -114,7 +115,7 @@ function db_content_arrays(): array
             'venue' => content_pick($r, 'venue', $lg),
             'host'  => content_pick($r, 'host', $lg),
             'desc'  => content_pick($r, 'description', $lg),
-            'img'   => (string) ($r['image'] ?? ''),
+            'img'   => resolve_media((string) ($r['image'] ?? '')) !== '' ? (string) $r['image'] : ($type === 'exhibition' && (string) ($r['image'] ?? '') !== '' ? EXHIBITION_POSTER : ''),
             'alt'   => content_alt($r, 'title', $lg),
         ];
     }
@@ -232,8 +233,8 @@ function site_banners(): array
             $lg = content_lang();
             $slides = [];
             foreach (db_all('SELECT * FROM banners WHERE published = 1 ORDER BY sort_order ASC, id ASC') as $r) {
-                if (trim((string) $r['image']) === '') {
-                    continue;
+                if (resolve_media((string) $r['image']) === '') {
+                    continue;   // ไม่มีรูปหรือไฟล์หาย · ถ้าหายทุกรูปใช้ HERO_BANNERS ด้านล่าง
                 }
                 // คำอธิบายภาพ (alt) ไม่บังคับ: ถ้าว่างใช้ชื่องาน
                 $site = defined('SITE') ? SITE : SITE_DEFAULTS;
