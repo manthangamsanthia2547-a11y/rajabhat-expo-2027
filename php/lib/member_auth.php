@@ -47,6 +47,16 @@ function member_auth_record_failure(string $ip, string $accountKey): void
     db_query('DELETE FROM member_login_attempts WHERE created_at < (NOW() - INTERVAL 1 DAY)');
 }
 
+function member_auth_post_login_url(): string
+{
+    $pending = $_SESSION['pending_checkin_code'] ?? null;
+    if (is_string($pending) && trim($pending) !== '') {
+        unset($_SESSION['pending_checkin_code']);
+        return page_url('checkin', ['code' => trim($pending)]);
+    }
+    return page_url('profile');
+}
+
 function member_auth_redirect(string $message): never
 {
     $_SESSION['member_auth_message'] = $message;
@@ -143,7 +153,7 @@ function member_auth_login_submit(): never
             'pw_key' => hash('sha256', $storedHash),   // รหัสผ่านถูกเปลี่ยน = session นี้หลุด
         ];
         $_SESSION['member_auth_message'] = 'signed_in';
-        header('Location: ' . page_url('profile'));
+        header('Location: ' . member_auth_post_login_url());
         exit;
     } catch (Throwable $e) {
         error_log('[expo] member login failed: ' . $e->getMessage());
@@ -339,7 +349,7 @@ function member_auth_oauth_callback(): never
             'auth_provider' => $provider,
         ];
         $_SESSION['member_auth_message'] = 'signed_in';
-        header('Location: ' . page_url('profile'));
+        header('Location: ' . member_auth_post_login_url());
         exit;
     } catch (Throwable $e) {
         error_log('[expo] member OAuth callback failed: ' . $e->getMessage());
