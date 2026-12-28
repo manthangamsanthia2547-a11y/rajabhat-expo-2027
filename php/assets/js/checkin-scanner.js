@@ -16,6 +16,9 @@
   var stream = null;
   var rafId = 0;
   var scanning = false;
+  var canvas = null;
+  var ctx = null;
+  var lastJsQrAt = 0;
 
   function setStatus(msg) {
     if (statusEl) {
@@ -65,17 +68,51 @@
     form.submit();
   }
 
+  function scanWithJsQr(now) {
+    if (!video || !video.videoWidth || !video.videoHeight || typeof window.jsQR !== 'function') {
+      return '';
+    }
+    if (now - lastJsQrAt < 120) {
+      return '';
+    }
+    lastJsQrAt = now;
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      ctx = canvas.getContext('2d', { willReadFrequently: true });
+    }
+    if (!ctx) return '';
+
+    var maxW = 720;
+    var w = video.videoWidth;
+    var h = video.videoHeight;
+    if (w > maxW) {
+      h = Math.round(h * (maxW / w));
+      w = maxW;
+    }
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    ctx.drawImage(video, 0, 0, w, h);
+    var img = ctx.getImageData(0, 0, w, h);
+    var result = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+    return result && result.data ? extractCode(result.data) : '';
+  }
+
   function startCamera() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setStatus(root.getAttribute('data-msg-no-camera') || 'เบราว์เซอร์นี้ไม่รองรับการเปิดกล้อง กรุณาใช้กล้องมือถือสแกนป้าย QR โดยตรง หรือกรอกรหัสกิจกรรมด้านล่าง');
       return;
     }
-    if (typeof window.BarcodeDetector !== 'function') {
+
+    var hasNative = typeof window.BarcodeDetector === 'function';
+    var hasJsQr = typeof window.jsQR === 'function';
+    if (!hasNative && !hasJsQr) {
       setStatus(root.getAttribute('data-msg-no-detector') || 'เบราว์เซอร์นี้ไม่รองรับตัวอ่าน QR ในหน้าเว็บ กรุณาเปิดกล้องมือถือสแกนป้าย QR โดยตรง หรือกรอกรหัสสั้น 6 หลักด้านล่าง');
       return;
     }
 
-    var detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+    var detector = hasNative ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
     setStatus(root.getAttribute('data-msg-opening') || 'กำลังเปิดกล้อง...');
 
     navigator.mediaDevices.getUserMedia({
@@ -85,6 +122,7 @@
       stream = mediaStream;
       if (video) {
         video.srcObject = stream;
+        video.muted = true;
         video.setAttribute('playsinline', 'true');
         video.play();
       }
@@ -94,25 +132,34 @@
       scanning = true;
       setStatus(root.getAttribute('data-msg-scanning') || 'เล็งกล้องไปที่ป้าย QR Code ของกิจกรรม...');
 
-      function tick() {
+      function tick(now) {
         if (!scanning || !video) return;
         if (video.readyState >= 2) {
-          detector.detect(video).then(function (barcodes) {
-            if (!scanning) return;
-            if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
-              var code = extractCode(barcodes[0].rawValue);
-              if (code) {
-                submitCode(code);
-                return;
+          if (detector) {
+            detector.detect(video).then(function (barcodes) {
+              if (!scanning) return;
+              if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                var code = extractCode(barcodes[0].rawValue);
+                if (code) {
+                  submitCode(code);
+                  return;
+                }
               }
-            }
-            rafId = requestAnimationFrame(tick);
-          }).catch(function () {
-            if (scanning) rafId = requestAnimationFrame(tick);
-          });
-        } else {
-          rafId = requestAnimationFrame(tick);
+              rafId = requestAnimationFrame(tick);
+            }).catch(function () {
+              // Fallback to jsQR if native BarcodeDetector throws at runtime
+              detector = null;
+              if (scanning) rafId = requestAnimationFrame(tick);
+            });
+            return;
+          }
+          var fallbackCode = scanWithJsQr(now || Date.now());
+          if (fallbackCode) {
+            submitCode(fallbackCode);
+            return;
+          }
         }
+        rafId = requestAnimationFrame(tick);
       }
       rafId = requestAnimationFrame(tick);
     }).catch(function () {

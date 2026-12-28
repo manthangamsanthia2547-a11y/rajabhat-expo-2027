@@ -204,6 +204,8 @@ function member_admin_set_password(array $member, string $password, string $conf
 /** ลบสมาชิก รายชื่อในกลุ่มถูกลบตามด้วย (ON DELETE CASCADE) */
 function member_admin_delete(array $member): void
 {
+    checkin_ensure_schema();
+    db_query('DELETE FROM event_checkins WHERE registration_id = ?', [(int) $member['id']]);
     db_query('DELETE FROM event_registrations WHERE id = ?', [(int) $member['id']]);
     member_admin_unlock((string) $member['email']);
 }

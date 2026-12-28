@@ -33,9 +33,11 @@ function checkins_post(string $action): never
             'sort_order'      => isset($_POST['sort_order']) ? (int) $_POST['sort_order'] : 0,
         ]);
         if (!$res['ok']) {
+            $_SESSION['checkin_form_old'] = $_POST;
             flash_set('error', $res['error']);
             a_redirect(array_filter(['a' => 'checkin_edit', 'id' => $id ?: null]));
         }
+        unset($_SESSION['checkin_form_old']);
         audit_log($id > 0 ? 'update' : 'create', 'checkins', $res['id'], clean_text($_POST['title'] ?? '', 200));
         flash_set('ok', $id > 0 ? 'บันทึกการแก้ไขกิจกรรมแล้ว' : 'สร้างกิจกรรมและ QR Code เรียบร้อยแล้ว');
         a_redirect(['a' => 'checkin_qr', 'id' => $res['id']]);
@@ -67,7 +69,34 @@ function checkins_post(string $action): never
         a_redirect(['a' => 'checkins']);
     }
 
+    if ($action === 'checkin_member_save') {
+        $regId = isset($_POST['reg_id']) ? (int) $_POST['reg_id'] : 0;
+        $selected = is_array($_POST['activity_ids'] ?? null) ? $_POST['activity_ids'] : [];
+        $res = checkin_admin_set_member_activities($regId, $selected);
+        if (!$res['ok']) {
+            flash_set('error', $res['error']);
+            a_redirect(['a' => 'checkins']);
+        }
+        $summary = 'เพิ่ม ' . $res['added'] . ' / ลบ ' . $res['removed'] . ' กิจกรรม';
+        if ($res['added'] > 0 || $res['removed'] > 0) {
+            audit_log('update', 'checkins', $regId, 'แก้ไขเช็กอินสมาชิก #' . $regId . ' (' . $summary . ')');
+            flash_set('ok', 'บันทึกการเช็กอินของสมาชิกแล้ว (' . $summary . ')');
+        } else {
+            flash_set('ok', 'ไม่มีการเปลี่ยนแปลงรายการเช็กอิน');
+        }
+        a_redirect(['a' => 'checkin_member', 'id' => $regId]);
+    }
+
     a_redirect(['a' => 'checkins']);
+}
+
+function checkins_csv_cell(mixed $value): string
+{
+    $s = (string) $value;
+    if ($s !== '' && in_array($s[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+        return "'" . $s;
+    }
+    return $s;
 }
 
 function checkins_page(string $action, string $user): void
@@ -83,16 +112,22 @@ function checkins_page(string $action, string $user): void
         }
         $fmt = $action === 'checkin_qr_svg'
             ? 'svg'
-            : strtolower(is_string($_GET['fmt'] ?? null) ? $_GET['fmt'] : 'png');
+            : strtolower(is_string($_GET['fmt'] ?? null) ? $_GET['fmt'] : 'svg');
         if (!in_array($fmt, ['png', 'svg', 'pdf'], true)) {
-            $fmt = 'png';
+            $fmt = 'svg';
         }
         $url = checkin_activity_qr_url($act);
         $safeFile = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $act['code']) ?: ('activity-' . $id);
         if ($fmt === 'svg') {
             header('Content-Type: image/svg+xml; charset=utf-8');
             header('Content-Disposition: attachment; filename="qr-' . $safeFile . '.svg"');
-            echo qrcode_svg($url, 512);
+            echo qrcode_poster_svg(
+                $url,
+                (string) ($act['title'] ?? ''),
+                checkin_activity_place($act),
+                (string) ($act['short_code'] ?? ''),
+                640
+            );
         } elseif ($fmt === 'pdf') {
             header('Content-Type: application/pdf');
             header('Content-Disposition: attachment; filename="qr-' . $safeFile . '.pdf"');
@@ -116,14 +151,14 @@ function checkins_page(string $action, string $user): void
         echo "\xEF\xBB\xBF";
         $out = fopen('php://output', 'w');
         if ($out !== false) {
-            fputcsv($out, ['ID', 'ชื่อ-นามสกุล', 'อีเมล', 'หน่วยงาน', 'ประเภทผู้เข้าร่วม', 'เช็กอินแล้ว', 'เกณฑ์ขั้นต่ำ', 'กิจกรรมบังคับที่ผ่าน', 'กิจกรรมบังคับทั้งหมด', 'สิทธิ์เกียรติบัตร']);
+            fputcsv($out, ['ID', 'ชื่อ-นามสกุล', 'อีเมล', 'หน่วยงาน', 'ประเภทผู้เข้าร่วม', 'เช็กอินแล้ว', 'เกณฑ์ขั้นต่ำ', 'กิจกรรมบังคับที่ผ่าน', 'กิจกรรมบังคับทั้งหมด', 'สิทธิ์เกียรติบัตร'], ',', '"', '');
             foreach ($rows as $r) {
                 $name = trim(implode(' ', array_filter([
                     registration_title_label((string) ($r['title_code'] ?? '')),
                     (string) ($r['first_name_th'] ?? ''),
                     (string) ($r['last_name_th'] ?? ''),
                 ])));
-                fputcsv($out, [
+                fputcsv($out, array_map('checkins_csv_cell', [
                     (int) $r['id'],
                     $name,
                     (string) ($r['email'] ?? ''),
@@ -134,7 +169,7 @@ function checkins_page(string $action, string $user): void
                     (int) $r['mandatory_done'],
                     (int) $r['mandatory_total'],
                     !empty($r['passed']) ? 'ผ่านเกณฑ์' : 'ยังไม่ครบ',
-                ]);
+                ]), ',', '"', '');
             }
             fclose($out);
         }
@@ -148,6 +183,11 @@ function checkins_page(string $action, string $user): void
 
     if ($action === 'checkin_qr') {
         checkins_qr_page($user);
+        return;
+    }
+
+    if ($action === 'checkin_member') {
+        checkins_member_page($user);
         return;
     }
 
@@ -262,7 +302,7 @@ function checkins_list_page(string $user): void
         . ($q !== '' || $typeFilter !== '' || $statusFilter !== '' ? '<a class="btn ghost" href="' . e(a_url(['a' => 'checkins'])) . '">ล้างตัวกรอง</a>' : '')
         . '</form>'
         . '<div class="scroll"><table class="grid-table"><thead><tr>'
-        . '<th>ชื่อ–นามสกุล / ติดต่อ</th><th>ประเภทผู้เข้าร่วม</th><th class="c">เช็กอินแล้ว</th><th class="c">กิจกรรมบังคับ</th><th class="c">สิทธิ์เกียรติบัตร</th>'
+        . '<th>ชื่อ–นามสกุล / ติดต่อ</th><th>ประเภทผู้เข้าร่วม</th><th class="c">เช็กอินแล้ว</th><th class="c">กิจกรรมบังคับ</th><th class="c">สิทธิ์เกียรติบัตร</th><th class="c">จัดการ</th>'
         . '</tr></thead><tbody>';
     foreach ($members as $m) {
         $name = trim(implode(' ', array_filter([
@@ -278,10 +318,11 @@ function checkins_list_page(string $user): void
             . '<td class="c nowrap"><b>' . (int) $m['completed_count'] . '</b> / ' . (int) $m['min_required'] . '</td>'
             . '<td class="c nowrap">' . (int) $m['mandatory_done'] . ' / ' . (int) $m['mandatory_total'] . '</td>'
             . '<td class="c nowrap">' . (!empty($m['passed']) ? '<span class="pill ok">ผ่านเกณฑ์</span>' : '<span class="pill">ยังไม่ครบ</span>') . '</td>'
+            . '<td class="c act nowrap"><a class="mini gold" href="' . e(a_url(['a' => 'checkin_member', 'id' => (int) $m['id']])) . '">' . ui_icon('edit', 15) . 'แก้ไขเช็กอิน</a></td>'
             . '</tr>';
     }
     if ($members === []) {
-        echo '<tr><td colspan="5" class="empty">ไม่พบข้อมูลผู้เข้าร่วมตามเงื่อนไขที่เลือก</td></tr>';
+        echo '<tr><td colspan="6" class="empty">ไม่พบข้อมูลผู้เข้าร่วมตามเงื่อนไขที่เลือก</td></tr>';
     }
     echo '</tbody></table></div><div class="tfoot"><span>แสดง ' . number_format(count($members)) . ' รายการ · ผ่านเกณฑ์ ' . number_format($passedCount) . ' คน</span></div></section>';
 
@@ -296,13 +337,29 @@ function checkins_edit_page(string $user): void
         flash_set('error', 'ไม่พบกิจกรรมที่ต้องการแก้ไข');
         a_redirect(['a' => 'checkins']);
     }
+    $old = is_array($_SESSION['checkin_form_old'] ?? null) ? $_SESSION['checkin_form_old'] : null;
+    unset($_SESSION['checkin_form_old']);
+
     $types = checkin_participant_types();
     $venues = checkin_venue_options();
-    $mandSelected = $act !== null ? checkin_parse_mandatory_types((string) ($act['mandatory_types'] ?? '')) : [];
 
-    $tokenValue = $act !== null ? (string) $act['code'] : checkin_generate_code();
-    $shortValue = $act !== null ? (string) $act['short_code'] : checkin_generate_short_code();
-    $venueValue = $act !== null ? (string) ($act['venue'] ?? '') : '';
+    $titleValue = $old !== null ? (string) ($old['title'] ?? '') : (string) ($act['title'] ?? '');
+    $tokenValue = $act !== null
+        ? (string) $act['code']
+        : ($old !== null && trim((string) ($old['code'] ?? '')) !== '' ? (string) $old['code'] : checkin_generate_code());
+    $shortValue = $old !== null
+        ? (string) ($old['short_code'] ?? '')
+        : ($act !== null ? (string) $act['short_code'] : checkin_generate_short_code());
+    $venueValue = $old !== null ? (string) ($old['venue'] ?? '') : (string) ($act['venue'] ?? '');
+    if ($venueValue !== '' && !in_array($venueValue, $venues, true)) {
+        $venues[] = $venueValue;
+    }
+    $locationValue = $old !== null ? (string) ($old['location'] ?? '') : (string) ($act['location'] ?? '');
+    $descValue = $old !== null ? (string) ($old['description'] ?? '') : (string) ($act['description'] ?? '');
+    $mandSelected = $old !== null
+        ? checkin_parse_mandatory_types(implode(',', is_array($old['mandatory_types'] ?? null) ? array_map('strval', $old['mandatory_types']) : []))
+        : ($act !== null ? checkin_parse_mandatory_types((string) ($act['mandatory_types'] ?? '')) : []);
+    $activeChecked = $old !== null ? isset($old['is_active']) : ($act === null || (int) $act['is_active'] === 1);
 
     $backBtn = '<a class="btn ghost" href="' . e(a_url(['a' => 'checkins'])) . '">' . ui_icon('back', 16) . 'กลับรายการ</a>';
     admin_layout_start($id > 0 ? 'แก้ไขกิจกรรม QR' : 'สร้างกิจกรรม QR ใหม่', $user, 'checkins');
@@ -310,7 +367,7 @@ function checkins_edit_page(string $user): void
         . ui_band('ticket', $id > 0 ? 'แก้ไขกิจกรรม QR' : 'สร้างกิจกรรม / ป้าย QR ใหม่', 'รหัส QR (Token) ระบบสร้างและล็อกให้อัตโนมัติ ส่วนรหัสสั้นสามารถปรับแก้ให้จำง่ายเองได้', $backBtn)
         . '<form method="post" class="form" action="' . e(a_url(['a' => 'checkin_activity_save'])) . '">' . csrf_field()
         . '<input type="hidden" name="id" value="' . $id . '">'
-        . '<div class="frow"><label for="title">ชื่อกิจกรรม (ชื่อ QR) <span class="req">*</span></label><div><input id="title" name="title" required maxlength="200" value="' . e((string) ($act['title'] ?? '')) . '" placeholder="เช่น พิธีเปิดงาน / บูธนิทรรศการโซน A"></div></div>'
+        . '<div class="frow"><label for="title">ชื่อกิจกรรม (ชื่อ QR) <span class="req">*</span></label><div><input id="title" name="title" required maxlength="200" value="' . e($titleValue) . '" placeholder="เช่น พิธีเปิดงาน / บูธนิทรรศการโซน A"></div></div>'
         . '<div class="frow"><label for="code">รหัส QR (Token)</label><div><input id="code" name="code" class="readonly-input" readonly value="' . e($tokenValue) . '"></div></div>'
         . '<div class="frow"><label for="short_code">รหัสสั้น (สำหรับพิมพ์กรอก) <span class="req">*</span></label><div><input id="short_code" name="short_code" required maxlength="16" value="' . e($shortValue) . '" placeholder="เช่น AB12CD"></div></div>'
         . '<div class="frow"><label for="venue">สถานที่ <span class="req">*</span></label><div><select id="venue" name="venue" class="ck-select" required>'
@@ -319,8 +376,8 @@ function checkins_edit_page(string $user): void
         echo '<option value="' . e($v) . '"' . ($venueValue === $v ? ' selected' : '') . '>' . e($v) . '</option>';
     }
     echo '</select></div></div>'
-        . '<div class="frow"><label for="location">ห้อง / โซน</label><div><input id="location" name="location" maxlength="200" value="' . e((string) ($act['location'] ?? '')) . '" placeholder="เช่น หอประชุมใหญ่ ชั้น 1, โซน A บูธ 12"></div></div>'
-        . '<div class="frow"><label for="description">คำอธิบายเพิ่มเติม</label><div><textarea id="description" name="description" rows="3" maxlength="500">' . e((string) ($act['description'] ?? '')) . '</textarea></div></div>'
+        . '<div class="frow"><label for="location">ห้อง / โซน</label><div><input id="location" name="location" maxlength="200" value="' . e($locationValue) . '" placeholder="เช่น หอประชุมใหญ่ ชั้น 1, โซน A บูธ 12"></div></div>'
+        . '<div class="frow"><label for="description">คำอธิบายเพิ่มเติม</label><div><textarea id="description" name="description" rows="3" maxlength="500">' . e($descValue) . '</textarea></div></div>'
         . '<div class="frow"><label>กิจกรรมบังคับสำหรับประเภท</label><div class="ck-box">'
         . '<p class="ck-desc"><b>ช่องนี้ใช้กำหนดว่าผู้เข้าร่วมประเภทใด "จำเป็นต้อง" เช็กอินกิจกรรมนี้จึงจะผ่านเกณฑ์รับเกียรติบัตร</b> หากไม่ติ๊กเลือกเลย กิจกรรมนี้จะเป็นกิจกรรมเลือก (ยังนับรวมในจำนวนกิจกรรมขั้นต่ำได้ตามปกติ)</p>'
         . '<div class="ck-list">';
@@ -330,7 +387,7 @@ function checkins_edit_page(string $user): void
     }
     echo '</div></div></div>'
         . '<div class="frow"><label for="is_active">สถานะ</label><div class="ck-box">'
-        . '<label class="switch"><input id="is_active" type="checkbox" name="is_active" value="1"' . (($act === null || (int) $act['is_active'] === 1) ? ' checked' : '') . '>'
+        . '<label class="switch"><input id="is_active" type="checkbox" name="is_active" value="1"' . ($activeChecked ? ' checked' : '') . '>'
         . '<span class="track" aria-hidden="true"></span>'
         . '<span class="sw-on"><b>เปิดรับการสแกนเช็กอิน</b><small>ผู้เข้าร่วมสามารถสแกนป้าย QR หรือกรอกรหัสสั้นของกิจกรรมนี้ได้ทันที</small></span>'
         . '<span class="sw-off"><b>ปิดรับการสแกนชั่วคราว</b><small>เมื่อมีคนสแกน ระบบจะแจ้งว่ากิจกรรมนี้ปิดรับเช็กอินแล้ว</small></span>'
@@ -371,11 +428,12 @@ function checkins_qr_page(string $user): void
         . '<input type="hidden" name="id" value="' . $id . '">'
         . '<label class="sr-only" for="qr_fmt">เลือกชนิดไฟล์</label>'
         . '<select id="qr_fmt" name="fmt" class="ck-select">'
+        . '<option value="svg">ป้ายเวกเตอร์ SVG (.svg · มีชื่อกิจกรรมภาษาไทย)</option>'
         . '<option value="png">ไฟล์รูปภาพ PNG (.png)</option>'
-        . '<option value="svg">ไฟล์เวกเตอร์ SVG (.svg)</option>'
-        . '<option value="pdf">ไฟล์พร้อมพิมพ์ PDF A4 (.pdf)</option>'
+        . '<option value="pdf">ไฟล์ PDF A4 (.pdf)</option>'
         . '</select>'
-        . '<button type="submit" class="btn gold">' . ui_icon('file', 17) . 'ดาวน์โหลด QR</button>'
+        . '<button type="submit" class="btn gold">' . ui_icon('file', 17) . 'ดาวน์โหลด</button>'
+        . '<button type="button" class="btn navy" data-print-page>' . ui_icon('eye', 17) . 'พิมพ์ป้าย (A4)</button>'
         . '</form>'
         . '<div class="qr-meta">'
         . '<p><strong>รหัสสั้น (กรณีพิมพ์กรอก):</strong> <code>' . e((string) $act['short_code']) . '</code></p>'
@@ -383,5 +441,83 @@ function checkins_qr_page(string $user): void
         . '<p><strong>ลิงก์เช็กอิน:</strong> <a href="' . e($qrUrl) . '" target="_blank" rel="noopener">' . e($qrUrl) . '</a></p>'
         . ($mandLabels !== [] ? '<p><strong>กิจกรรมบังคับสำหรับ:</strong> ' . e(implode(', ', $mandLabels)) . '</p>' : '')
         . '</div></div></section>';
+    admin_layout_end();
+}
+
+function checkins_member_page(string $user): void
+{
+    $regId = (int) ($_GET['id'] ?? 0);
+    $detail = checkin_admin_member_detail($regId);
+    if ($detail === null) {
+        flash_set('error', 'ไม่พบสมาชิกที่ต้องการแก้ไข หรือประเภทนี้ไม่รองรับการเช็กอิน');
+        a_redirect(['a' => 'checkins']);
+    }
+    $m = $detail['member'];
+    $activities = $detail['activities'];
+    $progress = $detail['progress'];
+    $types = checkin_participant_types();
+    $name = trim(implode(' ', array_filter([
+        registration_title_label((string) ($m['title_code'] ?? '')),
+        (string) ($m['first_name_th'] ?? ''),
+        (string) ($m['last_name_th'] ?? ''),
+    ])));
+    $displayName = $name !== '' ? $name : (string) $m['email'];
+    $typeLabel = $types[(string) $m['participant_type']] ?? (string) $m['participant_type'];
+
+    $backBtn = '<a class="btn ghost" href="' . e(a_url(['a' => 'checkins'])) . '">' . ui_icon('back', 16) . 'กลับหน้าเช็กอิน</a>';
+    admin_layout_start('แก้ไขเช็กอิน: ' . $displayName, $user, 'checkins');
+
+    echo '<section class="panel">'
+        . ui_band('users', 'แก้ไขการเช็กอินของสมาชิก', $displayName . ' · ' . $typeLabel, $backBtn)
+        . '<div class="pad">'
+        . '<div class="ck-member-summary">'
+        . '<div><b>' . e($displayName) . '</b><br><small>' . e((string) $m['email'])
+        . ((string) ($m['organization'] ?? '') !== '' ? ' · ' . e((string) $m['organization']) : '') . '</small></div>'
+        . '<div class="ck-member-stats">'
+        . '<span class="pill">เช็กอินแล้ว ' . (int) $progress['completed_count'] . ' / ' . (int) $progress['min_required'] . ' กิจกรรม</span> '
+        . ((int) $progress['mandatory_total'] > 0 ? '<span class="pill">บังคับ ' . (int) $progress['mandatory_completed'] . ' / ' . (int) $progress['mandatory_total'] . '</span> ' : '')
+        . (!empty($progress['passed']) ? '<span class="pill ok">ผ่านเกณฑ์เกียรติบัตร</span>' : '<span class="pill">ยังไม่ครบเกณฑ์</span>')
+        . '</div></div></div>';
+
+    echo '<form method="post" class="form" action="' . e(a_url(['a' => 'checkin_member_save'])) . '">' . csrf_field()
+        . '<input type="hidden" name="reg_id" value="' . $regId . '">'
+        . '<div class="frow"><label>รายการกิจกรรมทั้งหมด (' . count($activities) . ' กิจกรรม)</label><div class="ck-box">'
+        . '<p class="ck-desc"><b>ติ๊กถูก</b> เพื่อเพิ่มการเข้าร่วมกิจกรรม หรือ <b>เอาติ๊กออก</b> เพื่อยกเลิกการเช็กอินของสมาชิกคนนี้ แล้วกดบันทึกด้านล่าง</p>';
+
+    if ($activities === []) {
+        echo '<p class="muted">ยังไม่มีกิจกรรมในระบบ</p>';
+    } else {
+        echo '<div class="ck-list">';
+        foreach ($activities as $act) {
+            $checked = !empty($act['checked_in']) ? ' checked' : '';
+            $methodLabel = match ((string) ($act['method'] ?? '')) {
+                'admin'  => 'แอดมินบันทึก',
+                'manual' => 'กรอกรหัสสั้น',
+                default  => 'สแกน QR',
+            };
+            $statusText = !empty($act['checked_in'])
+                ? 'เช็กอินแล้ว · ' . thai_datetime_short((string) $act['checked_in_at']) . ' (' . $methodLabel . ')'
+                : 'ยังไม่ได้เช็กอิน';
+            echo '<label class="ck-item">'
+                . '<input type="checkbox" name="activity_ids[]" value="' . (int) $act['id'] . '"' . $checked . '>'
+                . '<span class="ck-item-main">'
+                . '<span>' . e((string) $act['title'])
+                . (!empty($act['is_mandatory']) ? ' <span class="pill">บังคับ</span>' : '')
+                . (empty($act['is_active']) ? ' <span class="pill">ปิดรับสแกน</span>' : '')
+                . '</span>'
+                . ((string) ($act['place'] ?? '') !== '' ? '<small>' . e((string) $act['place']) . '</small>' : '')
+                . '</span>'
+                . '<span class="ck-item-meta">' . e($statusText) . '</span>'
+                . '</label>';
+        }
+        echo '</div>';
+    }
+
+    echo '</div></div>'
+        . '<div class="actions">'
+        . '<button class="btn gold" type="submit" data-busy="กำลังบันทึก…">' . ui_icon('save', 17) . 'บันทึกการเช็กอินของสมาชิก</button>'
+        . '<a class="btn ghost" href="' . e(a_url(['a' => 'checkins'])) . '">ยกเลิก</a>'
+        . '</div></form></section>';
+
     admin_layout_end();
 }
