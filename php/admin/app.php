@@ -18,6 +18,7 @@ require_once __DIR__ . '/../lib/qrcode.php';         // สร้าง QR Code 
 require_once __DIR__ . '/../lib/checkin.php';        // เช็กอินกิจกรรม + เกณฑ์เกียรติบัตร
 require_once __DIR__ . '/ui.php';
 require_once __DIR__ . '/pages.php';     // แก้ไขหน้าเว็บ (แยกตามหน้า)
+require_once __DIR__ . '/schedule_import.php';   // ปุ่มใส่กำหนดการของงาน
 require_once __DIR__ . '/audit.php';     // ประวัติการแก้ไข
 require_once __DIR__ . '/members.php';   // หน้าสมาชิกที่ลงทะเบียน
 require_once __DIR__ . '/checkins.php';  // หน้าจัดการเช็กอินกิจกรรม (QR)

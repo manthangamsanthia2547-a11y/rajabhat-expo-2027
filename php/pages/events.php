@@ -179,7 +179,7 @@ foreach ($dayOptions as $dOpt) {
               <div class="event-card-time">
                 <span class="event-time-pill">
                   <span class="event-time-dot" aria-hidden="true"></span>
-                  <?= e($item['time'] ?? '') ?>
+                  <?= e((string) ($item['time'] ?? '') !== '' ? $item['time'] : t('ตามกำหนดการ', 'As scheduled')) ?>
                 </span>
               </div>
               <?php endif; ?>
