@@ -3,6 +3,13 @@
 (function () {
   'use strict';
 
+  // ลิงก์มาที่หมวดในหน้าตั้งค่า (#contact ฯลฯ): เปิดหมวดที่พับอยู่ให้
+  var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (target && target.tagName === 'DETAILS') { target.open = true; target.scrollIntoView(); }
+  // แถบเลือกส่วนบนมือถือ: เลื่อนให้เห็นส่วนที่เลือกอยู่
+  var part = document.querySelector('.seg-parts [aria-current]');
+  if (part) { part.parentNode.scrollLeft = part.offsetLeft - 20; }
+
   // ตัวอย่างรูปทันทีที่เลือกไฟล์
   document.addEventListener('change', function (ev) {
     var input = ev.target;

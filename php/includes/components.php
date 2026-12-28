@@ -271,3 +271,28 @@ function render_content_list(array $items): string
     }
     return $html . '</div>';
 }
+
+/** เบอร์โทร อีเมล ฯลฯ จากตั้งค่าเว็บไซต์ › ข้อมูลติดต่อ · ช่องที่ไม่ได้กรอกไม่แสดง ($c = site_contact()) */
+function render_contact_lines(array $c, string $className): string
+{
+    $rows = [];
+    foreach (array_filter(array_map('trim', explode(',', $c['contact_phone']))) as $tel) {
+        $rows[] = [t('โทร.', 'Tel.') . ' ' . $tel, 'tel:' . preg_replace('/[^\d+]/', '', $tel)];
+    }
+    if ($c['contact_email'] !== '') {
+        $rows[] = [$c['contact_email'], 'mailto:' . $c['contact_email']];
+    }
+    foreach (['contact_facebook' => 'Facebook', 'contact_line' => 'LINE', 'contact_website' => t('เว็บไซต์หน่วยงาน', 'Website'), 'map_url' => t('แผนที่', 'Map')] as $k => $label) {
+        if ($c[$k] !== '') {
+            $rows[] = [$label, $c[$k]];
+        }
+    }
+    $h = '';
+    foreach ($rows as [$label, $href]) {
+        $h .= '<li><a href="' . e($href) . '"' . (str_starts_with($href, 'http') ? ' target="_blank" rel="noopener"' : '') . '>' . e($label) . '</a></li>';
+    }
+    if ($c['office_hours'] !== '') {
+        $h .= '<li>' . e($c['office_hours']) . '</li>';
+    }
+    return $h !== '' ? '<ul class="' . e($className) . '">' . $h . '</ul>' : '';
+}

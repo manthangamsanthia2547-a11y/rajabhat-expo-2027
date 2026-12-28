@@ -6,10 +6,11 @@ $sent = query_str('sent') === '1';
 $errors = $contactResult['errors'] ?? [];
 $old = $contactResult['old'] ?? [];
 $venues = event_info()['venues'] ?? [];
+$contact = site_contact();
 
 echo render_page_start(
     'contact',
-    t('ส่งคำถามหรือข้อเสนอแนะถึงทีมจัดงาน', 'Send a question or feedback to the organising team.')
+    pt('contact_desc')
 );
 ?>
 <div class="contact-layout">
@@ -21,18 +22,19 @@ echo render_page_start(
       <span class="contact-info-icon"><?= render_icon('cal', 20) ?></span>
       <div>
         <p class="contact-info-label"><?= e(t('วันจัดงาน', 'Dates')) ?></p>
-        <p class="contact-info-value"><?= e(t('13–16 กุมภาพันธ์ 2570', '13–16 February 2027')) ?></p>
+        <p class="contact-info-value"><?= e(t(SITE['dateTH'], SITE['dateEN'])) ?></p>
       </div>
     </div>
     <div class="contact-info-item">
       <span class="contact-info-icon"><?= render_icon('pin', 20) ?></span>
       <div>
         <p class="contact-info-label"><?= e(t('สถานที่หลัก', 'Main venue')) ?></p>
-        <p class="contact-info-value"><?= e(t('หอประชุมราชภัฏรังสฤษฏ์', 'Rajabhat Rangsarit Auditorium')) ?></p>
-        <p class="contact-info-sub"><?= e(t('มหาวิทยาลัยราชภัฏนครราชสีมา (NRRU)', 'Nakhon Ratchasima Rajabhat University (NRRU)')) ?></p>
+        <p class="contact-info-value"><?= e($contact['venue_name']) ?></p>
+        <p class="contact-info-sub"><?= e($contact['venue_org']) ?></p>
       </div>
     </div>
 
+    <?= render_contact_lines($contact, 'contact-lines') ?>
     <?php if ($venues): ?>
       <div class="contact-venues">
         <p class="contact-info-label"><?= e(t('เวลาเปิดแต่ละพื้นที่', 'Opening hours by venue')) ?></p>
@@ -59,7 +61,7 @@ echo render_page_start(
     <header class="contact-form-head">
       <span class="highlight-medallion highlight-medallion-sm"><?= render_icon('mic', 20) ?></span>
       <div>
-        <h2 id="contact-form-title" class="contact-form-title"><?= e(t('ส่งข้อความถึงทีมงาน', 'Message the team')) ?></h2>
+        <h2 id="contact-form-title" class="contact-form-title"><?= e(pt('contact_form_title')) ?></h2>
         <p class="contact-form-sub"><?= e(t('ช่องที่มี', 'Fields marked')) ?> <span class="service-req">*</span> <?= e(t('จำเป็นต้องกรอก', 'are required')) ?></p>
       </div>
     </header>
@@ -95,8 +97,8 @@ echo render_page_start(
         <div class="contact-alert is-success" role="status">
           <span class="contact-alert-icon" aria-hidden="true">✓</span>
           <div>
-            <p class="contact-alert-title"><?= e(t('ส่งข้อความเรียบร้อยแล้ว', 'Message sent')) ?></p>
-            <p class="contact-alert-desc"><?= e(t('ขอบคุณที่ติดต่อเรา ทีมงานได้รับข้อความของคุณแล้ว', 'Thank you for contacting us. The team has received your message.')) ?></p>
+            <p class="contact-alert-title"><?= e(pt('contact_sent_title')) ?></p>
+            <p class="contact-alert-desc"><?= e(pt('contact_sent')) ?></p>
           </div>
         </div>
       <?php endif; ?>

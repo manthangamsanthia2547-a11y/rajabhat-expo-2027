@@ -98,10 +98,6 @@
 
 /* 3) section titles like the home "กิจกรรมภายในงาน" heading */
 .reg-section-title,.event-day-heading{color:#0e348d}
-.reg-section-title::after,.reg-steps-title::after{
-  content:"";display:block;width:72px;height:3px;margin-top:.55rem;border-radius:3px;
-  background:linear-gradient(90deg,#d6ad68 0%,#dcb46c 45%,rgba(214,173,104,0) 100%);
-}
 
 /* 4) header entrance on load (pure CSS, no flash) */
 @keyframes page-head-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}

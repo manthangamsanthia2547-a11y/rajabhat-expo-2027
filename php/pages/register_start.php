@@ -34,7 +34,7 @@ if (db() !== null) {
       <span class="font-medium text-white"><?= e(t('เลือกวิธีลงทะเบียน', 'Choose a registration method')) ?></span>
     </nav>
     <p class="text-gold-soft mb-2 flex items-center gap-2 text-sm font-bold tracking-widest uppercase"><?= render_diamond(15) ?>REGISTRATION</p>
-    <h1 class="leading-tight font-extrabold text-white"><?= e(t('เลือกวิธีลงทะเบียน', 'Choose how to register')) ?></h1>
+    <h1 class="leading-tight font-extrabold text-white"><?= e(pt('regstart_title')) ?></h1>
     <p class="text-pearl-soft mt-3 max-w-2xl text-base leading-relaxed"><?= e($cardIndex >= 0 ? registration_type_label($cardTypes[$cardIndex]) : t('ตรวจสอบนโยบายความเป็นส่วนตัวก่อนเริ่มสมัคร', 'Review the privacy notice before you begin.')) ?></p>
   </div>
 </section>
@@ -60,7 +60,7 @@ if (db() !== null) {
         <header class="reg-form-head">
           <span class="reg-form-head-icon"><?= render_icon('file', 22) ?></span>
           <div>
-            <h2 class="reg-form-title"><?= e(t('อ่านประกาศก่อนลงทะเบียน', 'Review the privacy notice')) ?></h2>
+            <h2 class="reg-form-title"><?= e(pt('regstart_notice')) ?></h2>
             <p class="reg-form-sub"><?= e(t('ประเภทที่เลือก:', 'Selected participation type:')) ?> <?= e(registration_type_label($cardTypes[$cardIndex])) ?></p>
           </div>
         </header>
@@ -72,10 +72,10 @@ if (db() !== null) {
         <div class="reg-start-policy">
           <div class="reg-start-section-title">
             <span class="reg-start-section-icon"><?= render_icon('file', 18) ?></span>
-            <h3><?= e(t('ประกาศความเป็นส่วนตัวสำหรับการลงทะเบียน', 'Registration privacy notice')) ?></h3>
+            <h3><?= e(pt('regstart_policy_title')) ?></h3>
           </div>
           <div class="reg-start-policy-copy" tabindex="0" aria-label="<?= e(t('ข้อความประกาศความเป็นส่วนตัว', 'Privacy notice text')) ?>"><?= e($policy) ?></div>
-          <p class="reg-start-policy-note"><?= e(t('โปรดอ่านประกาศฉบับนี้ก่อนเลือกวิธีลงทะเบียน เนื้อหาแก้ไขได้โดยผู้ดูแลระบบ', 'Please read this notice before choosing a registration method. The administrator can edit its contents.')) ?></p>
+          <p class="reg-start-policy-note"><?= e(pt('regstart_policy_note')) ?></p>
         </div>
 
         <form action="<?= e(page_url('register-start')) ?>" method="post" class="reg-choice-form">
@@ -93,8 +93,8 @@ if (db() !== null) {
             <div class="reg-start-section-title reg-provider-heading">
               <span class="reg-start-section-icon"><?= render_icon('people', 18) ?></span>
               <div>
-                <h3 id="reg-provider-title"><?= e(t('สมัครด้วยบัญชี Google', 'Continue with Google')) ?></h3>
-                <p><?= e(t('ใช้ข้อมูลโปรไฟล์ Google เพื่อช่วยกรอกแบบฟอร์ม', 'Use available Google profile details to prefill the form')) ?></p>
+                <h3 id="reg-provider-title"><?= e(pt('regstart_google_title')) ?></h3>
+                <p><?= e(pt('regstart_google_desc')) ?></p>
               </div>
             </div>
             <div class="reg-provider-list">
@@ -107,7 +107,7 @@ if (db() !== null) {
               </button>
             </div>
             <?php if (!$googleReady): ?>
-              <p class="reg-provider-hint" role="note"><?= e(t('Google จะเปิดใช้งานเมื่อผู้ดูแลตั้งค่า OAuth Client ID, Client Secret และ Callback URL ของเว็บไซต์นี้แล้ว', 'Google sign-up will be enabled after the administrator configures its OAuth client credentials and callback URL for this site.')) ?></p>
+              <p class="reg-provider-hint" role="note"><?= e(pt('regstart_google_off')) ?></p>
             <?php endif; ?>
           </section>
 
@@ -117,8 +117,8 @@ if (db() !== null) {
             <div class="reg-create-copy">
               <span class="reg-create-icon"><?= render_icon('file', 19) ?></span>
               <div>
-                <h3 id="reg-create-title"><?= e(t('สร้างบัญชีด้วยตนเอง', 'Create an account')) ?></h3>
-                <p><?= e(t('กรอกข้อมูลด้วยตนเองและตั้งรหัสผ่านในขั้นตอนถัดไป', 'Enter your details and set a password on the next step')) ?></p>
+                <h3 id="reg-create-title"><?= e(pt('regstart_create_title')) ?></h3>
+                <p><?= e(pt('regstart_create_desc')) ?></p>
               </div>
             </div>
             <button type="submit" name="method" value="create" class="reg-create-button"<?= $dbReady ? '' : ' disabled aria-disabled="true"' ?>>

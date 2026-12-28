@@ -7,7 +7,7 @@ $spId = query_str('id') !== '' ? query_int('id') : null;
 
 if ($spId !== null && isset($speakers[$spId])) {
     $sp = $speakers[$spId];
-    echo render_page_start('speakers', t('ประวัติและหัวข้อบรรยายของวิทยากรผู้ทรงคุณวุฒิ', 'Speaker biography and session topic.'));
+    echo render_page_start('speakers', pt('speakers_detail'));
     ?>
     <article class="<?= PANEL_CLASS ?> speaker-detail-card mx-auto max-w-4xl overflow-hidden">
       <?= render_img($sp['img'] ?? '', $sp['alt'] ?? $sp['name'] ?? '', 'aspect-[1.15] h-full w-full bg-[#f0f1f4] object-cover object-[center_20%]') ?>
@@ -36,11 +36,11 @@ if ($spId !== null && isset($speakers[$spId])) {
 
 $filtered = filter_speakers($speakers, $q);
 
-echo render_page_start('speakers', t('ผู้ทรงคุณวุฒิและวิทยากรในงาน Rajabhat Expo 2027', 'Speakers at Rajabhat Expo 2027.'));
+echo render_page_start('speakers', pt('speakers_desc'));
 ?>
 <div class="inner-control-dock">
   <div class="dock-header-row">
-    <p class="text-royal-ink text-sm font-bold"><?= e(t('ค้นหาวิทยากรตามชื่อ หน่วยงาน หรือหัวข้อบรรยาย', 'Search speakers by name, organization, or topic')) ?></p>
+    <p class="text-royal-ink text-sm font-bold"><?= e(pt('speakers_search')) ?></p>
     <span class="dock-count-badge">
       <span class="dock-count-dot" aria-hidden="true"></span>
       <?= count($filtered) ?> <?= e(t('วิทยากร', 'speakers')) ?>

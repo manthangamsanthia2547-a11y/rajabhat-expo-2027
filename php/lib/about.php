@@ -186,6 +186,7 @@ function event_info(): array
         $venues[] = [
             'no' => (string) ($i + 1), 'name' => $x['title'], 'role' => $x['subtitle'], 'theme' => $x['theme'], 'hours' => $x['value'],
             'desc' => $x['desc'], 'activities' => $x['items'], 'note' => $x['note'], 'tone' => $x['style'],
+            'title' => $x['title'], 'img' => $x['img'], 'alt' => $x['alt'],
         ];
     }
     return $info = [

@@ -18,21 +18,21 @@ if ($isLogin) {
 echo render_page_start(
     $isLogin ? 'login' : 'certificates',
     $isLogin
-        ? t('เข้าสู่ระบบด้วย Google หรืออีเมลและรหัสผ่านของบัญชีที่สร้างเอง', 'Sign in with Google or the email and password for a self-created account.')
-        : t('ค้นหาใบประกาศนียบัตรด้วยชื่อหรือนามสกุลบางส่วน', 'Find your certificate by entering part of your first or last name.')
+        ? pt('login_desc')
+        : pt('cert_desc')
 );
 ?>
 <?php
 $steps = $isLogin
     ? [
-        ["people", t("ลงทะเบียนเข้าร่วมงาน", "Register for the event"), t("สมัครผ่านหน้าลงทะเบียน เลือกประเภทที่ต้องการเข้าร่วม", "Sign up on the registration page and choose your participation type.")],
-        ["search", t("เข้าสู่ระบบ", "Sign in"), t("เลือก Google ที่ใช้ลงทะเบียน หรือกรอกอีเมลและรหัสผ่านของบัญชีที่สร้างเอง", "Use the Google account you registered with, or the email and password for a self-created account.")],
-        ["file", t("ตรวจสอบข้อมูล", "Review your details"), t("ดูข้อมูลการลงทะเบียนที่บันทึกไว้ หากต้องการแก้ไขโปรดติดต่อฝ่ายลงทะเบียน", "Review your saved registration details. Contact the registration desk to request a correction.")],
+        ["people", pt('login_step1'), pt('login_step1_desc')],
+        ["search", pt('login_step2'), pt('login_step2_desc')],
+        ["file", pt('login_step3'), pt('login_step3_desc')],
       ]
     : [
-        ["search", t("พิมพ์ชื่อหรือนามสกุล", "Type a first or last name"), t("ใช้ชื่อตามที่ลงทะเบียนไว้ พิมพ์เพียงบางส่วนก็ค้นหาได้", "Use the name you registered with; part of it is enough.")],
-        ["people", t("ตรวจสอบรายชื่อ", "Check the results"), t("เลือกรายชื่อที่ตรงกับชื่อ–นามสกุลและกิจกรรมที่ลงทะเบียนไว้", "Pick the entry that matches your name and registered activity.")],
-        ["down", t("ดาวน์โหลดหรือพิมพ์", "Download or print"), t("เลือกใบประกาศนียบัตรของคุณ แล้วดาวน์โหลดหรือสั่งพิมพ์ได้ทันที", "Pick your certificate, then download or print it.")],
+        ["search", pt('cert_step1'), pt('cert_step1_desc')],
+        ["people", pt('cert_step2'), pt('cert_step2_desc')],
+        ["down", pt('cert_step3'), pt('cert_step3_desc')],
       ];
 ?>
 <div class="service-layout">
@@ -41,11 +41,11 @@ $steps = $isLogin
     <?= render_icon($isLogin ? 'people' : 'trophy', 24) ?>
   </div>
   <h2 class="text-royal-ink service-card-title text-xl font-bold">
-    <?= e($isLogin ? t('ระบบสมาชิก', 'Member portal') : t('ค้นหาด้วยชื่อ–นามสกุล', 'Search by name')) ?>
+    <?= e($isLogin ? pt('login_title') : pt('cert_title')) ?>
   </h2>
 
   <?php if ($isLogin): ?>
-      <p class="highlight-desc service-card-desc"><?= e(t('เลือก Google ที่ใช้ลงทะเบียน หรือเข้าสู่ระบบด้วยอีเมลและรหัสผ่านหากเลือกสร้างบัญชีเอง', 'Choose the Google account used at registration, or use email and password if you created an account yourself.')) ?></p>
+      <p class="highlight-desc service-card-desc"><?= e(pt('login_card_desc')) ?></p>
       <form action="<?= e(page_url('login')) ?>" method="post" class="service-login-form" data-login-form>
         <?= csrf_field() ?>
         <label class="service-field">
@@ -100,10 +100,10 @@ $steps = $isLogin
           <?php endforeach; ?>
         </div>
         <?php if (!$oauthReady['google']): ?>
-          <p id="service-oauth-note" class="service-oauth-note" role="note"><?= e(t('ปุ่ม Google จะเปิดใช้งานหลังผู้ดูแลตั้งค่า Client ID, Secret และ Callback URL ในไฟล์ภายในเครื่อง', 'Google sign-in will activate after the administrator sets its client ID, secret, and callback URL in the local config file.')) ?></p>
+          <p id="service-oauth-note" class="service-oauth-note" role="note"><?= e(pt('login_google_off')) ?></p>
         <?php endif; ?>
       </div>
-      <div class="cert-status-note" role="note"><span class="cert-status-icon" aria-hidden="true"><?= render_icon('people', 16) ?></span><p><strong><?= e(t('สำหรับบัญชี Google', 'For Google accounts')) ?></strong><span><?= e(t('ต้องเข้าสู่ระบบด้วย Google เดียวกับที่ใช้ลงทะเบียน ระบบจะไม่สร้างหรือเชื่อมบัญชีจากอีเมลให้อัตโนมัติ', 'Sign in with the same Google account used at registration. Accounts are not created or linked automatically by email.')) ?></span></p></div>
+      <div class="cert-status-note" role="note"><span class="cert-status-icon" aria-hidden="true"><?= render_icon('people', 16) ?></span><p><strong><?= e(pt('login_note_title')) ?></strong><span><?= e(pt('login_note')) ?></span></p></div>
   <?php else: ?>
     <form action="index.php" method="get" class="service-cert-form" data-cert-search>
       <input type="hidden" name="page" value="certificates">
@@ -123,7 +123,7 @@ $steps = $isLogin
         <span class="cert-result-icon"><?= render_icon('search', 16) ?></span>
         <div>
           <p class="cert-result-title"><?= e(t('ยังไม่พบใบประกาศนียบัตรสำหรับ', 'No certificate found yet for')) ?> <span class="cert-result-name">“<?= e($certName) ?>”</span></p>
-          <p class="cert-result-desc"><?= e(t('ใบประกาศนียบัตรของ Rajabhat Expo 2027 จะเปิดให้ค้นหาและดาวน์โหลดหลังจบงาน หากมีข้อสงสัยโปรดติดต่อฝ่ายลงทะเบียนของงาน', 'Rajabhat Expo 2027 certificates will be available to search and download after the event. For questions, please contact the registration desk.')) ?></p>
+          <p class="cert-result-desc"><?= e(pt('cert_none')) ?></p>
         </div>
       </div>
     <?php endif; ?>
@@ -131,15 +131,15 @@ $steps = $isLogin
     <div class="cert-status-note" role="note">
       <span class="cert-status-icon" aria-hidden="true"><?= render_icon('cal', 16) ?></span>
       <p>
-        <strong><?= e(t('เปิดให้บริการหลังจบงาน', 'Available after the event')) ?></strong>
-        <span><?= e(t('ค้นหา ดาวน์โหลด และพิมพ์ใบประกาศนียบัตรได้ที่หน้านี้', 'Search, download and print your certificate on this page.')) ?></span>
+        <strong><?= e(pt('cert_note_title')) ?></strong>
+        <span><?= e(pt('cert_note')) ?></span>
       </p>
     </div>
   <?php endif; ?>
 </div>
 <aside class="service-aside">
   <p class="kicker-gold service-aside-kicker"><?= e(t("ขั้นตอนการใช้งาน", "How it works")) ?></p>
-  <h2 class="service-aside-title"><?= e($isLogin ? t("เข้าใช้งานระบบสมาชิกใน 3 ขั้นตอน", "Member access in 3 steps") : t("รับใบประกาศนียบัตรใน 3 ขั้นตอน", "Get your certificate in 3 steps")) ?></h2>
+  <h2 class="service-aside-title"><?= e($isLogin ? pt('login_steps_title') : pt('cert_steps_title')) ?></h2>
   <ol class="service-steps">
     <?php foreach ($steps as $i => [$icon, $title, $desc]): ?>
       <li class="service-step">
@@ -153,7 +153,7 @@ $steps = $isLogin
   </ol>
   <div class="service-aside-help">
     <?= render_icon("star", 18) ?>
-    <p><?= e($isLogin ? t("หากจำอีเมลหรือรหัสผ่านที่ตั้งไว้ไม่ได้ โปรดติดต่อฝ่ายลงทะเบียนของงาน", "Can't remember your email or password? Contact the registration desk.") : t("หากค้นหาไม่พบ ลองพิมพ์เฉพาะชื่อหรือเฉพาะนามสกุล หรือติดต่อฝ่ายลงทะเบียนของงาน", "If nothing is found, try only the first or last name, or contact the registration desk.")) ?></p>
+    <p><?= e($isLogin ? pt('login_help') : pt('cert_help')) ?></p>
   </div>
 </aside>
 </div>

@@ -1,0 +1,7 @@
+/* About page: pictures that admins add to a section or a card (always shown whole, never cropped) */
+.ei-card-img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.ei-row-img { display: block; width: auto; max-width: min(100%, 26rem); height: auto; margin-top: .85rem; border-radius: 14px; }
+
+/* cards that are "icon + text" in one row: the picture takes its own row on top */
+.ei-has-img { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; align-content: start; }
+.ei-has-img > .ei-card-img { grid-column: 1 / -1; }

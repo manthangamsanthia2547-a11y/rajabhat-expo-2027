@@ -1,5 +1,7 @@
 <?php
 declare(strict_types=1);
+
+$contact = site_contact();
 ?>
   </main>
   <footer class="bg-royal-footer footer-tech relative overflow-hidden">
@@ -17,7 +19,7 @@ declare(strict_types=1);
         </div>
         <p class="mt-4 font-bold text-white"><?= e(t(SITE['titleTH'], SITE['titleEN'])) ?></p>
         <p class="text-pearl-soft mt-2 text-sm leading-relaxed">
-          <?= e(t('Research Synergy · พลังวิจัย ภูมิปัญญาอีสาน เชื่อมต่ออนาคตไทยด้วยวิจัยและนวัตกรรม', 'Research Synergy · Harnessing research and Isan wisdom to connect Thailand’s future through innovation')) ?>
+          <?= e($contact['footer_tagline']) ?>
         </p>
       </div>
       <div>
@@ -29,15 +31,16 @@ declare(strict_types=1);
         <p class="text-pearl-soft flex gap-2 text-sm leading-relaxed">
           <span class="text-gold-champagne"><?= render_icon('pin', 17) ?></span>
           <span>
-            <?= e(t('หอประชุมราชภัฏรังสฤษฏ์', 'Rajabhat Rangsarit Auditorium')) ?><br>
-            <?= e(t('มหาวิทยาลัยราชภัฏนครราชสีมา (NRRU)', 'Nakhon Ratchasima Rajabhat University')) ?>
+            <?= e($contact['venue_name']) ?><br>
+            <?= e($contact['venue_org']) ?>
           </span>
         </p>
       </div>
       <div>
         <h2 class="text-gold-champagne mb-3 font-bold"><?= e(t('ติดต่อเรา', 'Contact Us')) ?></h2>
-        <p class="text-pearl-soft text-sm"><?= e(t('มีคำถามเกี่ยวกับงาน ส่งข้อความถึงทีมงานได้ที่หน้าติดต่อเรา', 'Questions about the expo? Send the team a message.')) ?></p>
-        <a class="footer-link mt-1 inline-flex min-h-9 items-center text-sm" href="<?= e(page_url('contact')) ?>"><?= e(t('ติดต่อทีมงาน', 'Contact the team')) ?></a>
+        <p class="text-pearl-soft text-sm"><?= e(pt('footer_contact')) ?></p>
+        <a class="footer-link mt-1 inline-flex min-h-9 items-center text-sm" href="<?= e(page_url('contact')) ?>"><?= e(pt('footer_contact_link')) ?></a>
+        <?= render_contact_lines($contact, 'footer-contact-lines') ?>
         <?php if (($channels = site_channels()) !== []): ?>
         <ul class="qr-list" aria-label="<?= e(t('QR Code ช่องทางติดต่อ', 'Contact QR codes')) ?>">
           <?php foreach ($channels as $c): ?>
@@ -53,11 +56,10 @@ declare(strict_types=1);
       </div>
     </div>
     <div class="<?= WRAP_CLASS ?> footer-bottom-bar relative flex flex-wrap items-center justify-between gap-x-4 py-3.5 text-sm">
-      <span>© 2027 Rajabhat Expo · NRRU</span>
+      <span><?= e($contact['copyright']) ?></span>
       <div class="footer-cookie">
         <a href="<?= e(page_url('cookie-policy')) ?>" class="footer-link inline-flex min-h-11 items-center"><?= e(t('นโยบายคุกกี้', 'Cookie policy')) ?></a>
         <button type="button" class="footer-link min-h-11 items-center" data-cookie-settings hidden><?= e(t('ตั้งค่าคุกกี้', 'Cookie settings')) ?></button>
-        <a href="<?= e(page_url('design-system')) ?>" class="footer-link inline-flex min-h-11 items-center">Design System</a>
       </div>
     </div>
   </footer>
@@ -68,14 +70,14 @@ declare(strict_types=1);
   <div id="site-mascot" class="site-mascot" hidden>
     <div class="mascot-bubble" role="status">
       <button type="button" class="mascot-close" aria-label="<?= e(t('ปิดข้อความ', 'Close message')) ?>">×</button>
-      <strong><?= e(t('สวัสดีครับ 👋', 'Hello! 👋')) ?></strong>
-      <span><?= e(t('ยินดีต้อนรับสู่ Rajabhat Expo 2027', 'Welcome to Rajabhat Expo 2027')) ?></span>
-      <a href="<?= e(page_url('register')) ?>" class="mascot-cta"><?= e(t('ลงทะเบียนเลย →', 'Register now →')) ?></a>
+      <strong><?= e(pt('mascot_hello')) ?></strong>
+      <span><?= e(pt('mascot_text')) ?></span>
+      <a href="<?= e(page_url('register')) ?>" class="mascot-cta"><?= e(pt('mascot_cta')) ?></a>
     </div>
     <button type="button" class="mascot-figure" aria-label="<?= e(t('ทักทายน้อง', 'Say hi')) ?>">
       <img src="<?= e(asset_url(($mascot = site_mascot())['src'])) ?>" alt="<?= e(t('มาสคอตงาน Rajabhat Expo 2027', 'Rajabhat Expo 2027 mascot')) ?>" width="<?= $mascot['w'] ?>" height="<?= $mascot['h'] ?>" loading="lazy" decoding="async">
       <span class="mascot-shadow" aria-hidden="true"></span>
-      <span class="mascot-hello" aria-hidden="true">สวัสดีครับ 👋</span>
+      <span class="mascot-hello" aria-hidden="true"><?= e(pt('mascot_hello')) ?></span>
     </button>
   </div>
   <?php require __DIR__ . '/accessibility.php'; ?>
