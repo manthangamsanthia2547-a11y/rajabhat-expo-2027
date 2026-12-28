@@ -1,7 +1,12 @@
 /* ==========================================================================
    Mascot "น้องราชภัฏ" — Floating character on the right edge (Royal Blue & Gold)
    ========================================================================== */
-:root { --mascot-w: clamp(80px, 6.4vw, 104px); }
+/* --mascot-scale is set on <html> from the back office (settings > mascot) */
+:root {
+  --mascot-scale: 1;
+  --mascot-w: calc(clamp(80px, 6.4vw, 104px) * var(--mascot-scale));
+  --mascot-h: min(calc(170px * var(--mascot-scale)), 55vh);
+}
 .site-mascot {
   position: fixed;
   left: auto;
@@ -34,7 +39,7 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 170px;
+  max-height: var(--mascot-h);
   object-fit: contain;
   object-position: 50% 100%;
   position: relative;
@@ -128,7 +133,7 @@
 }
 
 @media (max-width: 767px) {
-  :root { --mascot-w: 56px; }
+  :root { --mascot-w: calc(56px * var(--mascot-scale)); }
   .site-mascot { display: flex; right: 6px; }
   /* scrolling down to read: step aside so no content is covered; scrolling up brings it back */
   .site-mascot.is-tucked { transform: translateY(110%); visibility: hidden; transition: transform 0.3s ease, visibility 0s 0.3s; }

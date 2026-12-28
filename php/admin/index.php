@@ -116,6 +116,15 @@ if ($isPost) {
                 $errors['url'] = 'กรุณาวางลิงก์';
             }
         }
+        // กิจกรรม: มีรูปแล้วไม่ต้องกรอกชื่อ และไม่เลือกวันก็ได้ (= ตลอดงาน)
+        if (!empty($ent['image_only']) && (string) ($vals['title'] ?? '') === '') {
+            if ((string) ($vals['image'] ?? '') === '') {
+                $errors += ['title' => 'กรุณากรอกชื่อกิจกรรม หรือใส่รูปอย่างเดียวก็ได้'];
+            } elseif (($_POST['day'] ?? '') === '') {
+                $vals['day'] = 0;
+                unset($errors['day']);
+            }
+        }
         if ($formType !== null) {
             $vals[$ent['type_field']] = $formType;
         }
@@ -655,7 +664,7 @@ if ($action === 'list') {
                     echo '<td class="nowrap">' . e($v !== '' ? $v : '—') . '</td>';
                     break;
                 default:
-                    echo '<td>' . e(mb_strimwidth($v, 0, 80, '…', 'UTF-8')) . '</td>';
+                    echo '<td>' . ($v === '' && $col === 'title' && !empty($ent['image_only']) ? '<span class="pill">' . ui_icon('image', 15) . 'รูปอย่างเดียว</span>' : e(mb_strimwidth($v, 0, 80, '…', 'UTF-8'))) . '</td>';
             }
         }
         if ($canMove) {
@@ -836,7 +845,7 @@ if ($action === 'edit') {
             if ($val !== '' && !isset($opts[$val])) {
                 $opts[$val] = 'วันที่ ' . (int) $val . ' (ไม่อยู่ในวันที่จัดงานที่ตั้งไว้)';
             }
-            $h .= '<select id="f_' . e($col) . '" name="' . e($col) . '" class="pubsel" required><option value=""' . ($val === '' ? ' selected' : '') . '>— เลือกวันที่ —</option>';
+            $h .= '<select id="f_' . e($col) . '" name="' . e($col) . '" class="pubsel"><option value=""' . ($val === '' ? ' selected' : '') . '>— เลือกวันที่ —</option>';
             foreach ($opts as $v => $text) {
                 $h .= '<option value="' . e((string) $v) . '"' . ((string) $v === $val ? ' selected' : '') . '>' . e($text) . '</option>';
             }
@@ -906,6 +915,9 @@ if ($action === 'edit') {
             'en' => ['English', 'EN', 'ไม่บังคับ · ถ้าเว้นว่าง เว็บไซต์จะแสดงเป็นภาษาไทย', ''],
             'zh' => ['中文 (จีน)', '中', 'ไม่บังคับ · ถ้าเว้นว่าง เว็บไซต์จะแสดงเป็นภาษาไทย', ''],
         ];
+        if (!empty($ent['image_only'])) {
+            $langs['th'][2] = 'ภาษาหลัก · เว้นว่างได้ถ้าใส่รูปอย่างเดียว';
+        }
         foreach ($langs as $lg => [$full, $badge, $hint, $cls]) {
             $html = '';
             foreach ($i18n as $base) {
@@ -928,6 +940,14 @@ if ($action === 'edit') {
     }
     if ($top !== '') {
         $tabs = '<section class="info-sec top-sec"><h3>' . ui_icon($ent['top_title'][0] ?? 'calendar', 18) . e($ent['top_title'][1] ?? 'ประเภทและเวลา') . '</h3><div class="info-grid g3">' . $top . '</div></section>' . $tabs;
+    }
+
+    // กิจกรรม: ช่องรูปอยู่เหนือข้อความ เพราะใส่รูปอย่างเดียวก็บันทึกได้
+    if (!empty($ent['image_only'])) {
+        $topCols += ['image' => true, 'image_alt' => true];
+        $media = '<section class="info-sec"><h3>' . ui_icon('image', 18) . 'รูปกิจกรรม</h3><p class="meta">ใส่รูปอย่างเดียวก็บันทึกได้ ไม่ต้องกรอกชื่อ วันที่ หรือรายละเอียด</p><div class="info-grid">' . $render($fieldMap['image']) . $render($fieldMap['image_alt']) . '</div></section>';
+        $cut = (int) strpos($tabs, '<section class="lang-sec');
+        $tabs = substr($tabs, 0, $cut) . $media . substr($tabs, $cut);
     }
 
     $info = '';
@@ -1105,6 +1125,14 @@ if ($action === 'settings') {
             } elseif ($type === 'image') {
                 echo ui_upload_field('s_' . $k, $k, $valOf($k), 'image', $req, $k === 'mascot_image' ? MASCOT_DEFAULT : '')
                     . (isset($errs[$k]) ? '<p class="ferr" role="alert">' . e($errs[$k]) . '</p>' : '') . '<small class="hint">' . e($hint) . '</small>';
+            } elseif ($type === 'percent') {
+                $err = $errs[$k] ?? null;
+                echo '<div class="mascot-size" data-mascot-size><div class="ms-prev"><img alt="ตัวอย่างขนาดมาสคอต" data-prev-for="mascot_image" src="' . e(admin_thumb_src(site_mascot()['src'])) . '"></div><div class="ms-ctl">'
+                    . '<button type="button" class="btn navy" data-step="-10" aria-label="ย่อมาสคอต">−</button>'
+                    . '<span class="ms-val"><input id="s_' . e($k) . '" name="' . e($k) . '" type="number" inputmode="numeric" min="' . MASCOT_SIZE_MIN . '" max="' . MASCOT_SIZE_MAX . '" step="1" value="' . e($valOf($k)) . '"' . ($err !== null ? ' class="is-invalid" aria-invalid="true" aria-describedby="err_' . e($k) . '"' : '') . '>%</span>'
+                    . '<button type="button" class="btn navy" data-step="10" aria-label="ขยายมาสคอต">+</button>'
+                    . '<button type="button" class="btn soft" data-step="0">ขนาดปกติ</button></div></div>'
+                    . ($err !== null ? '<p class="ferr" id="err_' . e($k) . '" role="alert">' . e($err) . '</p>' : '') . '<small class="hint">' . e($hint) . '</small>';
             } else {
                 echo $input($k, $type, $max, $req, $label) . ($hint !== '' ? '<small class="hint">' . e($hint) . '</small>' : '');
             }

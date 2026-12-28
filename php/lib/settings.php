@@ -111,6 +111,7 @@ const SETTINGS_GROUPS = [
         'icon'   => 'image',
         'fields' => [
             'mascot_image' => ['รูปมาสคอต', 'image', 500, false, false, ['', ''], 'แนะนำรูป PNG หรือ WebP พื้นหลังโปร่งใส แนวตั้ง · ใช้ทั้งมุมจอและหน้า "ไม่พบหน้าที่ต้องการ"'],
+            'mascot_size'  => ['ขนาดมาสคอต', 'percent', 3, false, false, ['100', ''], 'กด − หรือ + เพื่อย่อหรือขยายมาสคอตที่มุมจอ · 100% คือขนาดปกติ · มีผลเมื่อกด "บันทึกการตั้งค่า"'],
         ],
     ],
     'privacy' => [
@@ -255,6 +256,16 @@ function setting(string $key, string $lang = 'th'): string
 
 /** รูปมาสคอตที่มากับเว็บ ใช้เมื่อยังไม่ได้อัปรูปใหม่ */
 const MASCOT_DEFAULT = 'assets/media/brand/mascot.webp';
+
+const MASCOT_SIZE_MIN = 50;
+const MASCOT_SIZE_MAX = 200;
+
+/** ขนาดมาสคอตที่มุมจอเทียบกับขนาดปกติ (1.0) */
+function mascot_scale(): float
+{
+    $v = (int) setting('mascot_size');
+    return $v < MASCOT_SIZE_MIN || $v > MASCOT_SIZE_MAX ? 1.0 : $v / 100;
+}
 
 /** รูปมาสคอตที่ใช้อยู่ พร้อมขนาดจริงของรูป @return array{src: string, w: int, h: int} */
 function site_mascot(): array
@@ -463,6 +474,11 @@ function settings_from_post(array $post): array
                                 $err = "$label ไม่ถูกต้อง ($num) แต่ละเบอร์ต้องมีตัวเลข 9–12 หลัก";
                                 break;
                             }
+                        }
+                        break;
+                    case 'percent':
+                        if (!preg_match('/^\d{1,3}$/', $v) || (int) $v < MASCOT_SIZE_MIN || (int) $v > MASCOT_SIZE_MAX) {
+                            $err = "$label ต้องเป็นตัวเลข " . MASCOT_SIZE_MIN . '–' . MASCOT_SIZE_MAX;
                         }
                         break;
                     case 'date':

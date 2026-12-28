@@ -56,6 +56,9 @@ function about_default_rows(): array
     $add('head', ['title' => $d['teachers']['title'], 'description' => $d['teachers']['desc']], ['code' => 'teachers']);
     $add('head', ['title' => ['กิจกรรมเพิ่มเติม', 'Additional Events']], ['code' => 'extras']);
 
+    foreach (about_default_texts() as $x) {
+        $rows[] = $x;
+    }
     foreach ($d['facts'] as $x) {
         $add('fact', ['title' => $x['label'], 'value' => $x['value']]);
     }
@@ -108,6 +111,12 @@ function about_default_rows(): array
         $add('extra', ['title' => $x['title'], 'value' => $x['date'], 'theme' => $x['time'], 'subtitle' => $x['place']]);
     }
     return $rows;
+}
+
+/** หัวข้อและเนื้อหาตั้งต้น (ส่วน 'text') @return list<array<string, string>> */
+function about_default_texts(): array
+{
+    return array_map(static fn (array $x): array => ['section' => 'text'] + $x, require __DIR__ . '/../data/about_texts.php');
 }
 
 /** แถวที่แสดงบนเว็บ (เฉพาะที่ตั้งเป็น "แสดง") */
@@ -181,6 +190,7 @@ function event_info(): array
     }
     return $info = [
         'heads'     => $heads,
+        'texts'     => $list('text'),   // desc เป็น HTML ที่กรองแล้ว แสดงด้วย render_rich_body()
         'facts'     => $list('fact'),
         'venues'    => $venues,
         'steps'     => $list('step'),

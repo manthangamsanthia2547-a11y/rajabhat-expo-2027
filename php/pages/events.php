@@ -77,24 +77,35 @@ foreach ($dayOptions as $dOpt) {
       </h2>
       <div class="<?= $page === 'exhibition' ? 'exhibition-grid' : 'timeline-track timeline-list sm:pl-8' ?>">
         <?php foreach ($rows as $item): ?>
-          <?php $rawCat = (string) ($item['cat'] ?? 'ทั่วไป'); ?>
+          <?php
+          $rawCat = (string) ($item['cat'] ?? 'ทั่วไป');
+          $hasTitle = trim((string) ($item['title'] ?? '')) !== '';
+          // แอดมินใส่แค่รูป: แสดงรูปเต็มใบ กดเพื่อเปิดดูขนาดจริง
+          $imageOnly = !empty($item['img']) && trim(($item['title'] ?? '') . ($item['time'] ?? '') . ($item['venue'] ?? '') . ($item['host'] ?? '') . ($item['desc'] ?? '')) === '';
+          $imgAlt = (string) ($item['alt'] ?? '') ?: (string) ($item['title'] ?? '') ?: t('รูปกิจกรรม', 'Event image');
+          ?>
           <div class="<?= $page === 'exhibition' ? '' : 'timeline-item' ?>">
             <?php if ($page !== 'exhibition'): ?><span class="timeline-dot" aria-hidden="true"></span><?php endif; ?>
+            <?php if ($imageOnly): ?>
+            <a class="<?= PANEL_CLASS ?> card-soft-hover event-card-image" href="<?= e(resolve_media($item['img'])) ?>" target="_blank" rel="noopener"><?= render_img($item['img'], $imgAlt) ?></a>
+            <?php else: ?>
             <article class="<?= PANEL_CLASS ?> card-soft-hover overflow-hidden <?= $page === 'exhibition' ? 'event-card-exhibition' : 'event-card-timeline' ?>">
+              <?php if ((string) ($item['time'] ?? '') !== '' || $hasTitle): ?>
               <div class="event-card-time">
                 <span class="event-time-pill">
                   <span class="event-time-dot" aria-hidden="true"></span>
                   <?= e($item['time'] ?? '') ?>
                 </span>
               </div>
+              <?php endif; ?>
               <div class="event-card-body">
                 <?php if (!empty($item['img'])): ?>
-                  <?= render_img($item['img'], (string) ($item['alt'] ?? $item['title'] ?? ''), 'event-card-photo') ?>
+                  <?= render_img($item['img'], $imgAlt, 'event-card-photo') ?>
                 <?php endif; ?>
                 <span class="event-cat-badge" data-cat="<?= e($rawCat) ?>">
                   <?= e(cat_label($rawCat)) ?>
                 </span>
-                <h3 class="text-royal-ink event-card-title text-lg font-bold"><?= e($item['title'] ?? '') ?></h3>
+                <?php if ($hasTitle): ?><h3 class="text-royal-ink event-card-title text-lg font-bold"><?= e($item['title']) ?></h3><?php endif; ?>
                 <?php if (!empty($item['venue']) || !empty($item['host'])): ?>
                   <div class="event-meta-list">
                     <?php if (!empty($item['venue'])): ?>
@@ -110,6 +121,7 @@ foreach ($dayOptions as $dOpt) {
                 <?php endif; ?>
               </div>
             </article>
+            <?php endif; ?>
           </div>
         <?php endforeach; ?>
       </div>

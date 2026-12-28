@@ -220,3 +220,9 @@
   gap: 0.55rem;
 }
 
+
+/* Event with only an image: show the whole picture; no time column when there is no time */
+.event-card-image { display: block; overflow: hidden; width: fit-content; max-width: 100%; }
+.event-card-image img { display: block; width: auto; max-width: 100%; height: auto; max-height: 48rem; }
+.event-card-image:focus-visible { outline: 3px solid #d6ad68; outline-offset: 3px; }
+.event-card-body:first-child { grid-column: 1 / -1; }

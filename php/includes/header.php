@@ -63,7 +63,7 @@ foreach (site_menu() as ['page' => $id, 'label' => $menuLabel, 'href' => $menuHr
     $desktopLinksHtml .= '<a href="' . e($menuHref) . '"' . $aria . ' class="' . $cls . '">' . $labelHtml . '</a>';
 }
 ?><!doctype html>
-<html lang="<?= e($lang) ?>">
+<html lang="<?= e($lang) ?>"<?= ($mascotScale = mascot_scale()) !== 1.0 ? ' style="--mascot-scale:' . $mascotScale . '"' : '' ?>>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">

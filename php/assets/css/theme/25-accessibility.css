@@ -2,11 +2,10 @@
    Accessibility menu, tooltips and display modes
    Settings are classes on <html>: a11y-size-1..3, a11y-contrast, a11y-gray, a11y-links, a11y-still
    ========================================================== */
-.a11y { --a11y-edge: clamp(8px, 1.4vw, 20px); position: fixed; right: var(--a11y-edge); bottom: calc(1rem + var(--ck-h, 0px)); z-index: 46; }
-/* centered above the mascot (15-mascot.css: image up to 170px tall), with room for its "hello" bubble */
+.a11y { --a11y-edge: clamp(8px, 1.4vw, 20px); position: fixed; right: 0; bottom: calc(1rem + var(--ck-h, 0px)); z-index: 46; } /* tab flush with the scrollbar */
+/* above the mascot (15-mascot.css: image up to --mascot-h tall), with room for its "hello" bubble */
 body.has-mascot .a11y {
-  right: calc(var(--a11y-edge) + (var(--mascot-w) - 48px) / 2);
-  bottom: max(calc(1rem + var(--ck-h, 0px)), calc(min(170px, var(--mascot-w) * 1.65) + 44px));
+  bottom: max(calc(1rem + var(--ck-h, 0px)), calc(min(var(--mascot-h), var(--mascot-w) * 1.65) + 44px));
 }
 /* phones: step aside while scrolling down, like the mascot; keyboard focus always brings it back */
 @media (max-width: 767px) {
@@ -15,8 +14,8 @@ body.has-mascot .a11y {
 }
 .a11y[hidden], .a11y-panel[hidden], .tip[hidden] { display: none; }
 .a11y-btn {
-  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
-  border: 2px solid #fff; background: #0b2f83; color: #fff; box-shadow: 0 10px 24px -8px rgba(7, 23, 61, .6);
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px 0 0 16px; cursor: pointer;
+  border: 2px solid #fff; border-right: 0; background: #0b2f83; color: #fff; box-shadow: 0 10px 24px -8px rgba(7, 23, 61, .6);
 }
 .a11y-btn:hover { background: #1e4fb8; }
 .a11y-panel {

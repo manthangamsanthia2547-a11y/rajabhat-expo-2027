@@ -8,7 +8,7 @@
     var input = ev.target;
     if (!input.matches || !input.matches('input[type=file][data-preview]')) { return; }
     var file = input.files && input.files[0];
-    var img = document.querySelector('img[data-prev-for="' + input.getAttribute('data-preview') + '"]');
+    var imgs = document.querySelectorAll('img[data-prev-for="' + input.getAttribute('data-preview') + '"]');
     // รูปผิดชนิดหรือใหญ่เกิน: บอกทันทีและไม่ให้ส่งฟอร์ม (เซิร์ฟเวอร์ตรวจซ้ำอีกครั้ง)
     var max = Number(input.getAttribute('data-max'));
     var bad = '';
@@ -18,11 +18,13 @@
     }
     input.setCustomValidity(bad);
     if (bad) { input.reportValidity(); return; }
-    if (!file || !img || !/^image\//.test(file.type)) { return; }
+    if (!file || !imgs.length || !/^image\//.test(file.type)) { return; }
     var reader = new FileReader();
     reader.onload = function () {
-      img.src = String(reader.result);
-      img.classList.remove('empty');
+      imgs.forEach(function (img) {
+        img.src = String(reader.result);
+        img.classList.remove('empty');
+      });
     };
     reader.readAsDataURL(file);
   });
@@ -85,6 +87,30 @@
     };
     menuPage.addEventListener('change', menuSync);
     menuSync();
+  }
+
+  // ปรับขนาดมาสคอต: − / + พร้อมตัวอย่างเท่าขนาดบนเว็บ (จอคอมพิวเตอร์)
+  var ms = document.querySelector('[data-mascot-size]');
+  if (ms) {
+    var msIn = ms.querySelector('input');
+    var msSync = function () {
+      var v = Math.min(Number(msIn.max), Math.max(Number(msIn.min), Number(msIn.value) || 100));
+      var img = ms.querySelector('img');
+      img.style.width = (104 * v / 100) + 'px';
+      img.style.maxHeight = (170 * v / 100) + 'px';
+      ms.querySelector('[data-step="-10"]').disabled = v <= Number(msIn.min);
+      ms.querySelector('[data-step="10"]').disabled = v >= Number(msIn.max);
+      return v;
+    };
+    ms.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-step]');
+      if (!b) { return; }
+      var step = Number(b.getAttribute('data-step'));
+      msIn.value = String(step === 0 ? 100 : Math.min(Number(msIn.max), Math.max(Number(msIn.min), msSync() + step)));
+      msSync();
+    });
+    msIn.addEventListener('input', msSync);
+    msSync();
   }
 
   // เพิ่ม/ลบสถานที่จัดงานในหน้าตั้งค่า (มีผลเมื่อกดบันทึก)
