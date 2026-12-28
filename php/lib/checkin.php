@@ -22,15 +22,18 @@ function checkin_type_supported(string $type): bool
     return array_key_exists($type, checkin_participant_types());
 }
 
-/** @return string[] ตัวเลือกสถานที่จัดกิจกรรม (ดึงจากตั้งค่าเว็บไซต์เป็นหลัก) */
+/** @return string[] ตัวเลือกสถานที่จัดกิจกรรม (ดึงจากช่อง "หน่วยงาน" ของสถานที่จัดงานในตั้งค่าเว็บไซต์) */
 function checkin_venue_options(): array
 {
     $out = [];
     if (function_exists('settings_venues')) {
         foreach (settings_venues() as $v) {
-            $name = trim((string) ($v['name'] ?? ''));
-            if ($name !== '' && !in_array($name, $out, true)) {
-                $out[] = $name;
+            $label = trim((string) ($v['org'] ?? ''));
+            if ($label === '') {
+                $label = trim((string) ($v['name'] ?? ''));
+            }
+            if ($label !== '' && !in_array($label, $out, true)) {
+                $out[] = $label;
             }
         }
     }
