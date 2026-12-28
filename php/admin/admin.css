@@ -510,3 +510,5 @@ button[disabled]{cursor:progress;opacity:.75}
 tr:has(.status.off) .thumb{opacity:.5}
 @media (max-width:700px){.seg-parts{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.5rem}.seg-parts a{flex:none}}
 .thumb.none.lost{background:#fdecea;color:var(--red);font-size:.78rem;font-weight:700}
+.sched-import{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1rem 1.2rem 0;padding:1rem 1.2rem;border:1px solid #e8d4a4;border-radius:12px;background:var(--gold-soft);color:var(--navy)}
+.sched-import p{margin:.2rem 0 0;color:var(--muted)}

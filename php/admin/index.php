@@ -233,6 +233,10 @@ if ($isPost) {
         a_redirect(admin_list_return($key, $_POST));
     }
 
+    if ($action === 'schedule_import') {
+        schedule_import_run();
+    }
+
     if ($action === 'move') {
         // เลื่อนขึ้น/ลง 1 ตำแหน่ง: เรียงเลข sort_order ใหม่ 0..n-1 ตามลำดับที่แสดงอยู่ แล้วสลับกับแถวข้างเคียง
         $key = is_string($_GET['e'] ?? null) ? $_GET['e'] : '';
@@ -589,6 +593,9 @@ if ($action === 'list') {
                 . e($tl) . ' <span>' . number_format($n) . '</span></a>';
         }
         echo '</nav>';
+    }
+    if ($key === 'events' && in_array($state['tp'], ['', 'schedule'], true)) {
+        echo schedule_import_box();
     }
     echo '<form method="get" class="search"><input type="hidden" name="a" value="list"><input type="hidden" name="e" value="' . e($key) . '">'
         . ($state['tp'] !== '' ? '<input type="hidden" name="tp" value="' . e($state['tp']) . '">' : '')
