@@ -83,13 +83,6 @@ $memberCount = min(200, max(1, count($memberNames), count($memberTitles), count(
       </select>
     </label>
     <label class="service-field">
-      <span class="service-field-label"><?= e(t('วันที่เข้าร่วม', 'Attendance date')) ?> <span class="service-req">*</span></span>
-      <select name="day" required class="<?= FIELD_CLASS ?> reg-input">
-        <option value=""><?= e(t('เลือกวัน...', 'Select a day...')) ?></option>
-        <?php foreach ($days as $code => $label): ?><option value="<?= e($code) ?>"<?= $registrationValue('day') === $code ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
-      </select>
-    </label>
-    <label class="service-field reg-span-2">
       <span class="service-field-label"><?= e(t('จังหวัด (ไม่บังคับ)', 'Province (optional)')) ?></span>
       <input type="text" name="province" maxlength="100" autocomplete="address-level1" value="<?= e($registrationValue('province')) ?>" placeholder="<?= e(t('เช่น นครราชสีมา', 'e.g. Nakhon Ratchasima')) ?>" class="<?= FIELD_CLASS ?> reg-input">
     </label>

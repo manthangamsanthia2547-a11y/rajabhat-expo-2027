@@ -845,3 +845,43 @@ select.reg-input { cursor: pointer; }
   .reg-create-panel { align-items: stretch; }
   .reg-create-button { width: 100%; }
 }
+
+/* Password visibility toggle (consistent across Chrome, Edge, Safari, Firefox) */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+.pw-field-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.pw-field-wrap > input {
+  width: 100%;
+  padding-right: 3rem;
+}
+.pw-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: 0.55rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #4a5b7c;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.pw-toggle-btn:hover {
+  color: #07173d;
+  background: rgba(19, 43, 99, 0.08);
+}
+.pw-toggle-btn:focus-visible {
+  outline: 2px solid #2f519f;
+  outline-offset: 1px;
+}

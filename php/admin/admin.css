@@ -512,3 +512,41 @@ tr:has(.status.off) .thumb{opacity:.5}
 .thumb.none.lost{background:#fdecea;color:var(--red);font-size:.78rem;font-weight:700}
 .sched-import{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1rem 1.2rem 0;padding:1rem 1.2rem;border:1px solid #e8d4a4;border-radius:12px;background:var(--gold-soft);color:var(--navy)}
 .sched-import p{margin:.2rem 0 0;color:var(--muted)}
+/* แดชบอร์ดเช็กอินกิจกรรมและวิเคราะห์ข้อมูล */
+.ck-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.85rem;padding:1.1rem 1.2rem}
+.ck-kpi{display:grid;gap:.2rem;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#fff,#f9fbfe);border-left:4px solid var(--navy)}
+.ck-kpi.gold{border-left-color:var(--gold)}
+.ck-kpi.ok{border-left-color:var(--ok)}
+.ck-kpi-label{font-size:.84rem;font-weight:700;color:var(--muted)}
+.ck-kpi-val{font-size:1.75rem;font-weight:800;line-height:1.15;color:var(--navy)}
+.ck-kpi-sub{font-size:.82rem;color:var(--muted)}
+.ck-dash-list{display:grid;gap:.6rem;padding:0 1.2rem 1.2rem}
+.ck-dash-compact{padding:0}
+.ck-dash-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(120px,1fr) auto;gap:.85rem;align-items:center;padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;color:var(--ink);transition:border-color .15s,background .15s,transform .1s}
+.ck-dash-row:hover{border-color:var(--gold);background:#fffaf0;transform:translateY(-1px)}
+.ck-dash-name{min-width:0}
+.ck-dash-name b{display:block;color:var(--navy);font-size:.96rem}
+.ck-dash-name small{color:var(--muted);font-size:.82rem}
+.ck-prog{width:100%;height:10px;border:0;border-radius:999px;background:#eaeff7;overflow:hidden;appearance:none;-webkit-appearance:none}
+.ck-prog::-webkit-progress-bar{background:#eaeff7;border-radius:999px}
+.ck-prog::-webkit-progress-value{background:linear-gradient(90deg,var(--navy),var(--gold));border-radius:999px}
+.ck-prog::-moz-progress-bar{background:linear-gradient(90deg,var(--navy),var(--gold));border-radius:999px}
+.ck-dash-count{font-weight:800;color:var(--navy);white-space:nowrap;display:inline-flex;align-items:center;gap:.35rem}
+.ck-link-title{color:var(--navy);text-decoration:none;font-weight:700}
+.ck-link-title:hover{color:var(--blue);text-decoration:underline}
+.ck-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem;padding:1rem 1.2rem .25rem;align-items:end}
+.ck-f{display:grid;gap:.3rem;min-width:0}
+.ck-f label{font-size:.82rem;font-weight:700;color:var(--navy)}
+.ck-f-wide{grid-column:span 2}
+.ck-f-actions{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.ck-comp-wrap{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.ck-donut-svg{flex:none}
+.ck-legend{display:grid;gap:.6rem;flex:1;min-width:200px}
+.ck-leg-row{display:flex;align-items:center;gap:.55rem;font-size:.93rem}
+.ck-leg-label{flex:1;color:var(--ink)}
+.ck-dot{width:12px;height:12px;border-radius:50%;flex:none}
+.dot-individual{background:#101f46}
+.dot-presenter{background:#d8b36a}
+.dot-booth{background:#1e7b46}
+.ck-method-strip{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.45rem;padding-top:.65rem;border-top:1px solid var(--line)}
+@media (max-width:720px){.ck-dash-row{grid-template-columns:1fr auto}.ck-prog{display:none}.ck-f-wide{grid-column:auto}}

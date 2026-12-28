@@ -166,7 +166,7 @@ function members_edit_page(string $user): void
         . $input('email', true, 'type="email"') . $input('phone', true, 'type="tel" inputmode="tel"') . $input('org', $isGroup) . $input('province', false) . '</div></div>'
         . '<div class="info-sec"><h3>' . ui_icon('ticket', 20) . 'การเข้าร่วมงาน</h3><div class="info-grid">'
         . $select('type', member_admin_type_choices($member)) . $select('participant_category', registration_participant_categories())
-        . ($isGroup ? $select('member_type', member_admin_group_types()) : '') . $select('day', registration_day_options()) . '</div></div>'
+        . ($isGroup ? $select('member_type', member_admin_group_types()) : '') . '</div></div>'
         . '<div class="actions"><button class="btn navy" type="submit" data-busy="กำลังบันทึก…">' . ui_icon('save', 17) . 'บันทึก</button>'
         . '<a class="btn ghost" href="' . e(a_url(['a' => 'members'] + $state)) . '">ยกเลิก</a><span class="grow"></span>'
         . members_delete_link($member + ['group_size' => count($group)], 'btn red-btn', ui_icon('trash', 17) . 'ลบสมาชิก') . '</div></form></section>';

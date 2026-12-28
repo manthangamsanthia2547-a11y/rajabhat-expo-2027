@@ -7,7 +7,6 @@ $participantCode = (string) ($flow['participant_type'] ?? '');
 $isGroup = $participantCode === 'group';
 $method = (string) ($flow['method'] ?? 'create');
 $participantCategories = registration_participant_categories();
-$days = registration_day_options();
 $registrationIdentity = is_array($_SESSION['registration_identity'] ?? null) ? $_SESSION['registration_identity'] : [];
 $registrationOld = is_array($_SESSION['registration_form_old'] ?? null) ? $_SESSION['registration_form_old'] : [];
 $registrationErrors = is_array($_SESSION['registration_form_errors'] ?? null) ? $_SESSION['registration_form_errors'] : [];
@@ -145,13 +144,6 @@ $registrationAccountFields = static function () use ($method): string {
             </select>
           </label>
           <label class="service-field">
-            <span class="service-field-label"><?= e(t('วันที่เข้าร่วม', 'Attendance date')) ?> <span class="service-req">*</span></span>
-            <select name="day" required class="<?= FIELD_CLASS ?> reg-input">
-              <option value=""><?= e(t('เลือกวัน...', 'Select a day...')) ?></option>
-              <?php foreach ($days as $code => $label): ?><option value="<?= e($code) ?>"<?= $registrationValue('day') === $code ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
-            </select>
-          </label>
-          <label class="service-field">
             <span class="service-field-label"><?= e(t('หน่วยงาน/สังกัด', 'Affiliation / organization')) ?></span>
             <input type="text" name="org" maxlength="255" autocomplete="organization" value="<?= e($registrationValue('org')) ?>" placeholder="<?= e(t('เช่น มหาวิทยาลัยราชภัฏนครราชสีมา', 'e.g. Nakhon Ratchasima Rajabhat University')) ?>" class="<?= FIELD_CLASS ?> reg-input">
           </label>
@@ -171,3 +163,4 @@ $registrationAccountFields = static function () use ($method): string {
   </div>
 </div>
 <script defer src="<?= e(asset_url('assets/js/register-form.js')) ?>"></script>
+<script defer src="<?= e(asset_url('assets/js/password-toggle.js')) ?>"></script>

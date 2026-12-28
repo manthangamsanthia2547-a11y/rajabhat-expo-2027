@@ -15,7 +15,6 @@ $fullNameTh = trim(implode(' ', array_filter([
 ], static fn (string $part): bool => trim($part) !== '')));
 $fullNameEn = trim((string) ($profileAccount['first_name_en'] ?? '') . ' ' . (string) ($profileAccount['last_name_en'] ?? ''));
 $categories = registration_participant_categories();
-$days = registration_day_options();
 $providerLabel = match ((string) ($profileAccount['auth_provider'] ?? '')) {
     'google' => 'Google',
     'microsoft' => 'Microsoft',
@@ -31,7 +30,6 @@ $profileFields = [
     ['pin', t('จังหวัด', 'Province'), (string) ($profileAccount['province'] ?? '')],
     ['grad', t('รูปแบบการลงทะเบียน', 'Registration type'), registration_type_label((string) ($profileAccount['participant_type'] ?? ''))],
     ['people', t('ประเภทผู้เข้าร่วม', 'Participant type'), $categories[(string) ($profileAccount['participant_category'] ?? '')] ?? ''],
-    ['cal', t('วันที่เข้าร่วม', 'Attendance date'), $days[(string) ($profileAccount['attendance_day'] ?? '')] ?? (string) ($profileAccount['attendance_day'] ?? '')],
     ['login', t('วิธีเข้าสู่ระบบ', 'Sign-in method'), $providerLabel],
 ];
 $profileFields = array_values(array_filter(

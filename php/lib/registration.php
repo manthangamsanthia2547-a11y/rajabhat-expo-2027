@@ -722,9 +722,6 @@ function registration_person_errors(array $v, bool $isGroup): array
     if (!preg_match('/^[0-9+() .-]{8,30}$/', $v['phone']) || strlen($digits) < 9 || strlen($digits) > 12) {
         $errors['phone'] = 'กรุณากรอกเบอร์โทรศัพท์ที่มีตัวเลข 9–12 หลัก';
     }
-    if (!array_key_exists($v['day'], registration_day_options())) {
-        $errors['day'] = 'กรุณาเลือกวันที่เข้าร่วม';
-    }
     if ($isGroup && $v['org'] === '') {
         $errors['org'] = 'กรุณากรอกสถานศึกษา/หน่วยงาน';
     }

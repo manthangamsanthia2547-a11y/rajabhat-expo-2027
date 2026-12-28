@@ -22,15 +22,18 @@ function checkin_type_supported(string $type): bool
     return array_key_exists($type, checkin_participant_types());
 }
 
-/** @return string[] ตัวเลือกสถานที่จัดกิจกรรม (ดึงจากตั้งค่าเว็บไซต์เป็นหลัก) */
+/** @return string[] ตัวเลือกสถานที่จัดกิจกรรม (ดึงจากช่อง "หน่วยงาน" ของสถานที่จัดงานในตั้งค่าเว็บไซต์) */
 function checkin_venue_options(): array
 {
     $out = [];
     if (function_exists('settings_venues')) {
         foreach (settings_venues() as $v) {
-            $name = trim((string) ($v['name'] ?? ''));
-            if ($name !== '' && !in_array($name, $out, true)) {
-                $out[] = $name;
+            $label = trim((string) ($v['org'] ?? ''));
+            if ($label === '') {
+                $label = trim((string) ($v['name'] ?? ''));
+            }
+            if ($label !== '' && !in_array($label, $out, true)) {
+                $out[] = $label;
             }
         }
     }
@@ -691,4 +694,274 @@ function checkin_admin_set_member_activities(int $regId, array $selectedActivity
     }
 
     return ['ok' => true, 'added' => count($toAdd), 'removed' => count($toRemove), 'error' => ''];
+}
+
+/**
+ * สถิติภาพรวมสำหรับแดชบอร์ดเช็กอินกิจกรรมในหน้าหลังบ้าน
+ * @return array<string, mixed>
+ */
+function checkin_admin_dashboard_stats(): array
+{
+    checkin_ensure_schema();
+    $activities = checkin_admin_activity_stats();
+    $activeCount = 0;
+    $totalCheckins = 0;
+    foreach ($activities as $a) {
+        if ((int) ($a['is_active'] ?? 0) === 1) {
+            $activeCount++;
+        }
+        $totalCheckins += (int) ($a['checkin_count'] ?? 0);
+    }
+
+    $members = checkin_admin_member_summary();
+    $uniqueAttendees = 0;
+    $passedMembers = 0;
+    $byType = [];
+    foreach (checkin_participant_types() as $code => $label) {
+        $byType[$code] = ['label' => $label, 'total' => 0, 'attended' => 0, 'passed' => 0];
+    }
+    foreach ($members as $m) {
+        $t = (string) ($m['participant_type'] ?? '');
+        $attended = ((int) ($m['completed_count'] ?? 0)) > 0;
+        $passed = !empty($m['passed']);
+        if ($attended) {
+            $uniqueAttendees++;
+        }
+        if ($passed) {
+            $passedMembers++;
+        }
+        if (isset($byType[$t])) {
+            $byType[$t]['total']++;
+            if ($attended) {
+                $byType[$t]['attended']++;
+            }
+            if ($passed) {
+                $byType[$t]['passed']++;
+            }
+        }
+    }
+
+    return [
+        'total_activities'  => count($activities),
+        'active_activities' => $activeCount,
+        'total_checkins'    => $totalCheckins,
+        'unique_attendees'  => $uniqueAttendees,
+        'eligible_members'  => count($members),
+        'passed_members'    => $passedMembers,
+        'by_type'           => $byType,
+        'activities'        => $activities,
+    ];
+}
+
+/**
+ * รายละเอียดผู้เข้าร่วมกิจกรรม 1 รายการ (ค้นหาและกรองตามประเภทได้)
+ * @return ?array<string, mixed>
+ */
+function checkin_admin_activity_detail(int $activityId, string $typeFilter = '', string $q = ''): ?array
+{
+    $act = checkin_activity_by_id($activityId);
+    if ($act === null) {
+        return null;
+    }
+
+    $params = [$activityId];
+    $where = ['c.activity_id = ?'];
+    if ($typeFilter !== '' && checkin_type_supported($typeFilter)) {
+        $where[] = 'r.participant_type = ?';
+        $params[] = $typeFilter;
+    }
+    $qTrim = trim($q);
+    if ($qTrim !== '') {
+        $like = '%' . addcslashes($qTrim, '%_\\') . '%';
+        $where[] = "(r.first_name_th LIKE ? OR r.last_name_th LIKE ? OR CONCAT_WS(' ', r.first_name_th, r.last_name_th) LIKE ? OR CONCAT_WS(' ', r.first_name_en, r.last_name_en) LIKE ? OR r.email LIKE ? OR r.organization LIKE ?)";
+        array_push($params, $like, $like, $like, $like, $like, $like);
+    }
+
+    $attendees = db_all(
+        'SELECT c.id AS checkin_id, c.method, c.checked_in_at,
+                r.id AS reg_id, r.title_code, r.first_name_th, r.last_name_th, r.first_name_en, r.last_name_en,
+                r.email, r.organization, r.participant_type
+         FROM event_checkins c
+         INNER JOIN event_registrations r ON r.id = c.registration_id
+         WHERE ' . implode(' AND ', $where) . '
+         ORDER BY c.checked_in_at DESC, c.id DESC',
+        $params
+    );
+
+    // ยอดรวมทั้งหมดของกิจกรรมนี้ (ไม่ขึ้นกับตัวกรอง)
+    $allRows = db_all(
+        'SELECT c.method, r.participant_type
+         FROM event_checkins c
+         INNER JOIN event_registrations r ON r.id = c.registration_id
+         WHERE c.activity_id = ?',
+        [$activityId]
+    );
+    $byType = [];
+    foreach (array_keys(checkin_participant_types()) as $code) {
+        $byType[$code] = 0;
+    }
+    $byMethod = ['qr' => 0, 'manual' => 0, 'admin' => 0];
+    foreach ($allRows as $row) {
+        $pt = (string) ($row['participant_type'] ?? '');
+        if (isset($byType[$pt])) {
+            $byType[$pt]++;
+        }
+        $md = (string) ($row['method'] ?? 'qr');
+        $byMethod[isset($byMethod[$md]) ? $md : 'qr']++;
+    }
+
+    return [
+        'activity'       => $act,
+        'total_checkins' => count($allRows),
+        'by_type'        => $byType,
+        'by_method'      => $byMethod,
+        'attendees'      => $attendees,
+    ];
+}
+
+/**
+ * ข้อมูลวิเคราะห์แบบละเอียดสำหรับแดชบอร์ดเช็กอินกิจกรรม (รองรับตัวกรองทุกมิติ)
+ * @param array<string, mixed> $filters
+ * @return array<string, mixed>
+ */
+function checkin_admin_analytics(array $filters = []): array
+{
+    checkin_ensure_schema();
+    $dateFrom = is_string($filters['date_from'] ?? null) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_from'])
+        ? $filters['date_from'] : '';
+    $dateTo = is_string($filters['date_to'] ?? null) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters['date_to'])
+        ? $filters['date_to'] : '';
+    $venue = trim((string) ($filters['venue'] ?? ''));
+    $activityId = (int) ($filters['activity_id'] ?? 0);
+    $type = trim((string) ($filters['type'] ?? ''));
+    $method = trim((string) ($filters['method'] ?? ''));
+    $q = trim((string) ($filters['q'] ?? ''));
+
+    $where = ['1=1'];
+    $params = [];
+    if ($dateFrom !== '') {
+        $where[] = 'DATE(c.checked_in_at) >= ?';
+        $params[] = $dateFrom;
+    }
+    if ($dateTo !== '') {
+        $where[] = 'DATE(c.checked_in_at) <= ?';
+        $params[] = $dateTo;
+    }
+    if ($venue !== '') {
+        $where[] = 'a.venue = ?';
+        $params[] = $venue;
+    }
+    if ($activityId > 0) {
+        $where[] = 'c.activity_id = ?';
+        $params[] = $activityId;
+    }
+    if ($type !== '' && checkin_type_supported($type)) {
+        $where[] = 'r.participant_type = ?';
+        $params[] = $type;
+    }
+    if (in_array($method, ['qr', 'manual', 'admin'], true)) {
+        $where[] = 'c.method = ?';
+        $params[] = $method;
+    }
+    if ($q !== '') {
+        $like = '%' . addcslashes($q, '%_\\') . '%';
+        $where[] = "(r.first_name_th LIKE ? OR r.last_name_th LIKE ? OR CONCAT_WS(' ', r.first_name_th, r.last_name_th) LIKE ? OR CONCAT_WS(' ', r.first_name_en, r.last_name_en) LIKE ? OR r.email LIKE ? OR r.organization LIKE ? OR a.title LIKE ?)";
+        array_push($params, $like, $like, $like, $like, $like, $like, $like);
+    }
+
+    $records = db_all(
+        'SELECT c.id AS checkin_id, c.activity_id, c.method, c.checked_in_at,
+                a.title AS activity_title, a.venue AS activity_venue, a.location AS activity_location, a.short_code,
+                r.id AS reg_id, r.title_code, r.first_name_th, r.last_name_th, r.first_name_en, r.last_name_en,
+                r.email, r.organization, r.participant_type
+         FROM event_checkins c
+         INNER JOIN event_activities a ON a.id = c.activity_id
+         INNER JOIN event_registrations r ON r.id = c.registration_id
+         WHERE ' . implode(' AND ', $where) . '
+         ORDER BY c.checked_in_at DESC, c.id DESC',
+        $params
+    );
+
+    $types = checkin_participant_types();
+    $byType = [];
+    foreach (array_keys($types) as $code) {
+        $byType[$code] = 0;
+    }
+    $byMethod = ['qr' => 0, 'manual' => 0, 'admin' => 0];
+    $byDay = [];
+    $byAct = [];
+    $uniqueRegs = [];
+
+    foreach ($records as $row) {
+        $uniqueRegs[(int) $row['reg_id']] = true;
+        $pt = (string) ($row['participant_type'] ?? '');
+        if (isset($byType[$pt])) {
+            $byType[$pt]++;
+        }
+        $md = (string) ($row['method'] ?? 'qr');
+        $byMethod[isset($byMethod[$md]) ? $md : 'qr']++;
+
+        $day = substr((string) ($row['checked_in_at'] ?? ''), 0, 10);
+        if ($day !== '') {
+            $byDay[$day] = ($byDay[$day] ?? 0) + 1;
+        }
+        $aid = (int) $row['activity_id'];
+        if (!isset($byAct[$aid])) {
+            $byAct[$aid] = [
+                'id'    => $aid,
+                'title' => (string) $row['activity_title'],
+                'place' => checkin_activity_place(['venue' => $row['activity_venue'], 'location' => $row['activity_location']]),
+                'count' => 0,
+            ];
+        }
+        $byAct[$aid]['count']++;
+    }
+
+    // สร้างจุดกราฟรายวัน (อย่างน้อย 7 วันย้อนหลัง หรือตามช่วงที่กรอง)
+    $endTs = $dateTo !== '' ? (int) strtotime($dateTo) : time();
+    $startTs = $dateFrom !== '' ? (int) strtotime($dateFrom) : strtotime('-6 day', $endTs);
+    if ($startTs > $endTs) {
+        [$startTs, $endTs] = [$endTs, $startTs];
+    }
+    $daysSpan = min(90, max(1, (int) round(($endTs - $startTs) / 86400) + 1));
+    $trendPoints = [];
+    for ($i = 0; $i < $daysSpan; $i++) {
+        $ts = strtotime("+$i day", $startTs);
+        $dKey = date('Y-m-d', $ts);
+        $trendPoints[] = [date('j/n', $ts), $byDay[$dKey] ?? 0];
+    }
+
+    // เรียงกิจกรรมตามจำนวนเช็กอินมากไปน้อย
+    $comparisons = array_values($byAct);
+    usort($comparisons, static fn (array $a, array $b): int => $b['count'] <=> $a['count']);
+
+    // ยอดภาพรวมสมาชิกและเกียรติบัตร (กรองตามประเภทถ้าเลือก)
+    $allMembers = checkin_admin_member_summary($type);
+    $passedCount = 0;
+    foreach ($allMembers as $m) {
+        if (!empty($m['passed'])) {
+            $passedCount++;
+        }
+    }
+
+    // รายการสถานที่และกิจกรรมสำหรับตัวกรอง (ใช้ชุดเดียวกับหน้าสร้าง QR)
+    $allActivities = checkin_activities(false);
+    $venueList = checkin_venue_options();
+
+    return [
+        'filters'          => compact('dateFrom', 'dateTo', 'venue', 'activityId', 'type', 'method', 'q'),
+        'total_checkins'   => count($records),
+        'unique_attendees' => count($uniqueRegs),
+        'eligible_members' => count($allMembers),
+        'passed_members'   => $passedCount,
+        'active_act_count' => count($comparisons),
+        'total_act_count'  => count($allActivities),
+        'trend_points'     => $trendPoints,
+        'comparisons'      => $comparisons,
+        'by_type'          => $byType,
+        'by_method'        => $byMethod,
+        'records'          => $records,
+        'all_activities'   => $allActivities,
+        'all_venues'       => $venueList,
+    ];
 }

@@ -50,7 +50,6 @@ $profileSelect = static function (string $name, string $label, string $empty, ar
     <?= $profileInput('first_name_en', t('ชื่อภาษาอังกฤษ', 'Given name (English)'), true, 'type="text"') ?>
     <?= $profileInput('last_name_en', t('นามสกุลภาษาอังกฤษ', 'Family name (English)'), true, 'type="text"') ?>
     <?= $profileSelect('participant_category', t('ประเภทผู้เข้าร่วม', 'Participant type'), t('เลือกประเภท...', 'Select a type...'), $categories) ?>
-    <?= $profileSelect('day', t('วันที่เข้าร่วม', 'Attendance date'), t('เลือกวัน...', 'Select a day...'), $days) ?>
     <?= $profileInput('org', $profileIsGroup ? t('สถานศึกษา/หน่วยงาน', 'School / organization') : t('หน่วยงาน/สังกัด', 'Affiliation / organization'), $profileIsGroup, 'type="text" autocomplete="organization"') ?>
     <?= $profileInput('province', t('จังหวัด (ไม่บังคับ)', 'Province (optional)'), false, 'type="text" autocomplete="address-level1"') ?>
     <p class="reg-form-sub reg-span-2">

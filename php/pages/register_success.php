@@ -11,7 +11,6 @@ if ($hasData) {
     $title = registration_title_label((string) ($record['title_code'] ?? ''));
     $nameTh = trim($title . ' ' . (string) ($record['first_name_th'] ?? '') . ' ' . (string) ($record['last_name_th'] ?? ''));
     $nameEn = trim((string) ($record['first_name_en'] ?? '') . ' ' . (string) ($record['last_name_en'] ?? ''));
-    $dayLabels = registration_day_options();
     $providerLabels = [
         'create' => t('สร้างบัญชีเอง', 'Created account'),
         'google' => 'Google',
@@ -24,7 +23,6 @@ if ($hasData) {
         [t('เบอร์โทรศัพท์', 'Phone number'), (string) ($record['phone'] ?? '')],
         [t('รูปแบบการลงทะเบียน', 'Registration type'), registration_type_label((string) ($record['participant_type'] ?? ''))],
         [t('ประเภทผู้เข้าร่วม', 'Participant type'), $participantCategoryLabels[(string) ($record['participant_category'] ?? '')] ?? ''],
-        [t('วันที่เข้าร่วม', 'Attendance date'), $dayLabels[(string) ($record['attendance_day'] ?? '')] ?? (string) ($record['attendance_day'] ?? '')],
         [t('หน่วยงาน/สังกัด', 'Affiliation / organization'), (string) ($record['organization'] ?? '')],
         [t('จังหวัด', 'Province'), (string) ($record['province'] ?? '')],
         [t('วิธีลงทะเบียน', 'Registration method'), $providerLabels[(string) ($record['auth_provider'] ?? '')] ?? ''],

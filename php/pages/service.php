@@ -161,6 +161,7 @@ $steps = $isLogin
 <script defer src="<?= e(asset_url('assets/js/cert-search.js')) ?>"></script>
 <?php else: ?>
 <script defer src="<?= e(asset_url('assets/js/login-form.js')) ?>"></script>
+<script defer src="<?= e(asset_url('assets/js/password-toggle.js')) ?>"></script>
 <?php endif; ?>
 <?php
 echo render_page_end();

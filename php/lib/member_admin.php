@@ -20,7 +20,6 @@ const MEMBER_ADMIN_FIELDS = [
     'type'                 => ['participant_type', 30, 'รูปแบบการลงทะเบียน'],
     'participant_category' => ['participant_category', 60, 'ประเภทผู้เข้าร่วม'],
     'member_type'          => ['member_type', 60, 'ประเภทสมาชิกในกลุ่ม'],
-    'day'                  => ['attendance_day', 20, 'วันที่เข้าร่วม'],
 ];
 
 /** ไม่รวม password_hash และเนื้อหานโยบาย เพื่อไม่ให้หลุดไปถึงหน้าจอ */
