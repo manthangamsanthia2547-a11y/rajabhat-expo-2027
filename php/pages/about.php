@@ -19,6 +19,17 @@ $showExample = $show('example', $info['example'] !== []);
 echo render_page_start('about', $ov ? tr($ov['subtitle']) : '');
 ?>
 
+<!-- หัวข้อและเนื้อหาที่เพิ่มได้จากหลังบ้าน (เมนู "เกี่ยวกับงาน") -->
+<?php foreach ($info['texts'] as $x): ?>
+<section class="about-text">
+  <?= render_section_head(tr($x['title']), 'Rajabhat Expo 2027') ?>
+  <?php if ($x['img'] !== ''): ?>
+    <?= render_img($x['img'], $x['alt'] ?: tr($x['title']), 'about-text-img') ?>
+  <?php endif; ?>
+  <?php if (tr($x['desc']) !== ''): ?><div class="rich-body highlight-desc"><?= render_rich_body(tr($x['desc']), tr($x['title'])) ?></div><?php endif; ?>
+</section>
+<?php endforeach; ?>
+
 <!-- 1. ภาพรวมงาน -->
 <?php if ($ov): ?>
 <div class="about-hero-grid">

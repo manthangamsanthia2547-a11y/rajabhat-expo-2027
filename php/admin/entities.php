@@ -157,6 +157,8 @@ const ADMIN_ENTITIES = [
         // หมวดหมู่ที่ใส่ให้เมื่อเว้นว่าง (ใช้เป็นป้ายและตัวกรองบนหน้าเว็บ)
         'type_default_cat' => ['schedule' => 'ทั่วไป', 'exhibition' => 'นิทรรศการ', 'conference' => 'ประชุมเสวนา'],
         'top_fields'   => ['type', 'day', 'time_text'],
+        // มีรูปแล้วเว้นช่องอื่นได้ทั้งหมด (ตรวจใน index.php a=save)
+        'image_only'   => true,
         'new_order'    => 'bottom',
         'order_by'     => "FIELD(type, 'schedule', 'exhibition', 'conference'), sort_order ASC, id ASC",
         'search'       => ['title', 'venue'],
@@ -167,7 +169,7 @@ const ADMIN_ENTITIES = [
             ['type',        'ประเภท',                'select',    ['schedule' => 'กำหนดการ', 'exhibition' => 'นิทรรศการ', 'conference' => 'ประชุมเสวนา'], true],
             ['day',         'วันที่จัดงาน',            'eventday',  0,   false],
             ['time_text',   'เวลา',                  'timerange', 60,  false],
-            ['title',       'ชื่อกิจกรรม',             'text',      600, true],
+            ['title',       'ชื่อกิจกรรม',             'text',      600, false],
             ['venue',       'สถานที่',                'text',      500, false],
             ['description', 'รายละเอียด',             'textarea',  2000, false],
             ['image',       'รูปกิจกรรม',              'upload_image', 500, false],
@@ -297,6 +299,7 @@ const ADMIN_ENTITIES = [
         'table'        => 'about_items',
         'type_field'   => 'section',
         'type_options' => [
+            'text' => 'หัวข้อและเนื้อหา (เพิ่มได้ไม่จำกัด)',
             'head' => 'หัวข้อและรูปของแต่ละส่วน', 'fact' => 'ตัวเลขเด่น', 'venue' => 'พื้นที่จัดงาน', 'step' => 'ลำดับการเที่ยวงาน', 'connect' => 'ระบบเชื่อมพื้นที่',
             'pavilion' => 'Pavilion', 'capacity' => 'ขนาดหอประชุม', 'zone' => 'โซนนิทรรศการ', 'booth' => 'บูธ', 'special' => 'พื้นที่พิเศษ',
             'part' => 'พื้นที่เซ็นทรัล', 'entrance' => 'ทางเข้า–ออกเซ็นทรัล', 'spot' => 'จุดสำคัญลานย่าโม', 'market' => 'ตลาดเดินเดิ่น',
@@ -312,6 +315,7 @@ const ADMIN_ENTITIES = [
         'fields'       => [['title', 'หัวข้อ', 'text', 500, true]],
         // ส่วน => [ช่องที่แปล 3 ภาษา, ช่องอื่น] · 'head-<code>' = หัวข้อที่มีช่องมากกว่าชื่อ
         'forms'        => [
+            'text'           => [[['title', 'หัวข้อ', 'text', 500, true], ['description', 'เนื้อหา', 'rich', 20000, false]], [['image', 'รูปประกอบ (ไม่บังคับ)', 'upload_image', 500, false], ['image_alt', 'คำอธิบายรูป', 'alt', 300, false]]],
             'head'           => [[['title', 'หัวข้อ', 'text', 500, true]], []],
             'head-intro'     => [[
                 ['title', 'หัวข้อ', 'text', 500, true], ['subtitle', 'ข้อความใต้ชื่อหน้า', 'text', 500, false], ['theme', 'คำโปรย', 'text', 500, false],

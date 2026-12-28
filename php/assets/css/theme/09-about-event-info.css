@@ -483,3 +483,9 @@
 .ei-extra-date span { color: #2f519f; font-size: 0.85rem; font-weight: 600; }
 .ei-extra-pin { flex-shrink: 0; margin-top: 0.15rem; color: #2f519f; }
 
+
+/* Headings with free text, added from the back office */
+.about-text { margin-bottom: clamp(2.25rem, 5vw, 3.5rem); }
+.about-text .rich-body { max-width: none; overflow-wrap: break-word; }
+.about-text .rich-body li { margin-bottom: 0.35rem; }
+.about-text-img { display: block; width: auto; max-width: 100%; max-height: 32rem; margin: 0 auto 1.5rem; border-radius: 18px; }

@@ -81,7 +81,7 @@ function db_value(string $sql, array $params = [])
     return $v === false ? null : $v;
 }
 
-const DB_SCHEMA_VERSION = '16';
+const DB_SCHEMA_VERSION = '17';
 
 /** แบบฟอร์มลงทะเบียนตามลำดับการ์ดเดิม (ต้องตรงกับ registration_card_types()) */
 const REGISTRATION_FORM_CODES = ['presenter', 'individual', 'group', 'booth'];
@@ -458,6 +458,31 @@ function db_seed_menu_about(): void
     }
 }
 
+/** v17: หัวข้อ "เกี่ยวกับงาน" และ "วัตถุประสงค์" — ทำครั้งเดียว ถ้าแอดมินลบภายหลังจะไม่เติมกลับ */
+function db_seed_about_texts(): void
+{
+    require_once __DIR__ . '/about.php';
+    $pdo = db();
+    db_value("SELECT GET_LOCK('expo_seed_v17', 10)");   // กันสองคนเปิดเว็บพร้อมกันแล้วเติมซ้ำ
+    try {
+        if ((int) db_value("SELECT v FROM site_meta WHERE k = 'schema_ver'") >= 17 || (int) db_value("SELECT COUNT(*) FROM about_items WHERE section = 'text'") > 0) {
+            return;
+        }
+        $pdo->beginTransaction();
+        foreach (about_default_texts() as $i => $r) {
+            db_query('INSERT INTO about_items (section, title, description, sort_order) VALUES (?, ?, ?, ?)', [$r['section'], $r['title'], $r['description'], $i]);
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    } finally {
+        db_value("SELECT RELEASE_LOCK('expo_seed_v17')");
+    }
+}
+
 /** เพิ่มคอลัมน์/ตารางที่ยังไม่มี (ปลอดภัยถ้าเรียกซ้ำ) แล้วบันทึกเวอร์ชันใน site_meta */
 function db_ensure_schema(): void
 {
@@ -482,6 +507,9 @@ function db_ensure_schema(): void
     }
     if ((int) db_value("SELECT v FROM site_meta WHERE k = 'schema_ver'") < 15) {
         db_seed_menu_about();
+    }
+    if ((int) db_value("SELECT v FROM site_meta WHERE k = 'schema_ver'") < 17) {
+        db_seed_about_texts();
     }
     db_query("REPLACE INTO site_meta (k, v) VALUES ('schema_ver', ?)", [DB_SCHEMA_VERSION]);
 }
