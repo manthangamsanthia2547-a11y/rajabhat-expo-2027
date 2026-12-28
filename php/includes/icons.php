@@ -24,6 +24,14 @@ function render_icon(string $name, int $size = 20): string
         'photo'    => 'M3 4h18v16H3zm0 13 6-6 5 5 3-3 4 4m-5-8h.01',
         'chart'    => 'M4 3v17h17M8 16v-4m5 4V7m5 9V4',
         'down'     => 'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',
+        'edit'     => 'm4 20 1-5L16 4l4 4L9 19zM13 7l4 4',
+        'mail'     => 'M3 5h18v14H3zm0 1 9 7 9-7',
+        'phone'    => 'M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z',
+        'building' => 'M4 21V7l9-4v18M13 9h7v12M2 21h20M8.5 9v.01M8.5 13v.01M8.5 17v.01M16.5 13v.01M16.5 17v.01',
+        'login'    => 'M10 4h9v16h-9M3 12h11m-4-4 4 4-4 4',
+        'logout'   => 'M14 4H5v16h9M10 12h11m-4-4 4 4-4 4',
+        'headset'  => 'M4 14v-2a8 8 0 0 1 16 0v2M4 13h3v6H4zm13 0h3v6h-3zm3 6a3 3 0 0 1-3 3h-4',
+        'help'     => 'M8.5 8.5a3.5 3.5 0 1 1 5.2 3.1C12.5 12.3 12 13 12 14.5M12 19v.01',
     ];
 
     $d = $paths[$name] ?? $paths['star'];
