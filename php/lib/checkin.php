@@ -884,26 +884,37 @@ function checkin_admin_analytics(array $filters = []): array
 
     $types = checkin_participant_types();
     $byType = [];
+    $byTypeUsers = [];
     foreach (array_keys($types) as $code) {
         $byType[$code] = 0;
+        $byTypeUsers[$code] = [];
     }
     $byMethod = ['qr' => 0, 'manual' => 0, 'admin' => 0];
-    $byDay = [];
+    $byDayUsers = [];
+    $byVenueUsers = [];
     $byAct = [];
     $uniqueRegs = [];
 
     foreach ($records as $row) {
-        $uniqueRegs[(int) $row['reg_id']] = true;
+        $rid = (int) $row['reg_id'];
+        $uniqueRegs[$rid] = true;
         $pt = (string) ($row['participant_type'] ?? '');
         if (isset($byType[$pt])) {
             $byType[$pt]++;
+            $byTypeUsers[$pt][$rid] = true;
         }
         $md = (string) ($row['method'] ?? 'qr');
         $byMethod[isset($byMethod[$md]) ? $md : 'qr']++;
 
+        $vName = trim((string) ($row['activity_venue'] ?? ''));
+        if ($vName === '') {
+            $vName = 'ไม่ระบุสถานที่';
+        }
+        $byVenueUsers[$vName][$rid] = true;
+
         $day = substr((string) ($row['checked_in_at'] ?? ''), 0, 10);
         if ($day !== '') {
-            $byDay[$day] = ($byDay[$day] ?? 0) + 1;
+            $byDayUsers[$day][$rid] = true;
         }
         $aid = (int) $row['activity_id'];
         if (!isset($byAct[$aid])) {
@@ -917,7 +928,18 @@ function checkin_admin_analytics(array $filters = []): array
         $byAct[$aid]['count']++;
     }
 
-    // สร้างจุดกราฟรายวัน (อย่างน้อย 7 วันย้อนหลัง หรือตามช่วงที่กรอง)
+    $byTypeUnique = [];
+    foreach ($byTypeUsers as $code => $map) {
+        $byTypeUnique[$code] = count($map);
+    }
+
+    $byVenueUnique = [];
+    foreach ($byVenueUsers as $vName => $map) {
+        $byVenueUnique[$vName] = count($map);
+    }
+    arsort($byVenueUnique);
+
+    // สร้างจุดกราฟรายวัน (นับจำนวนผู้ใช้ไม่ซ้ำคนต่อวัน)
     $endTs = $dateTo !== '' ? (int) strtotime($dateTo) : time();
     $startTs = $dateFrom !== '' ? (int) strtotime($dateFrom) : strtotime('-6 day', $endTs);
     if ($startTs > $endTs) {
@@ -928,10 +950,10 @@ function checkin_admin_analytics(array $filters = []): array
     for ($i = 0; $i < $daysSpan; $i++) {
         $ts = strtotime("+$i day", $startTs);
         $dKey = date('Y-m-d', $ts);
-        $trendPoints[] = [date('j/n', $ts), $byDay[$dKey] ?? 0];
+        $trendPoints[] = [date('j/n', $ts), isset($byDayUsers[$dKey]) ? count($byDayUsers[$dKey]) : 0];
     }
 
-    // เรียงกิจกรรมตามจำนวนเช็กอินมากไปน้อย
+    // เรียงกิจกรรมตามจำนวนผู้เข้าร่วมมากไปน้อย
     $comparisons = array_values($byAct);
     usort($comparisons, static fn (array $a, array $b): int => $b['count'] <=> $a['count']);
 
@@ -943,25 +965,30 @@ function checkin_admin_analytics(array $filters = []): array
             $passedCount++;
         }
     }
+    $eligibleCount = count($allMembers);
+    $uniqueCount = count($uniqueRegs);
 
     // รายการสถานที่และกิจกรรมสำหรับตัวกรอง (ใช้ชุดเดียวกับหน้าสร้าง QR)
     $allActivities = checkin_activities(false);
     $venueList = checkin_venue_options();
 
     return [
-        'filters'          => compact('dateFrom', 'dateTo', 'venue', 'activityId', 'type', 'method', 'q'),
-        'total_checkins'   => count($records),
-        'unique_attendees' => count($uniqueRegs),
-        'eligible_members' => count($allMembers),
-        'passed_members'   => $passedCount,
-        'active_act_count' => count($comparisons),
-        'total_act_count'  => count($allActivities),
-        'trend_points'     => $trendPoints,
-        'comparisons'      => $comparisons,
-        'by_type'          => $byType,
-        'by_method'        => $byMethod,
-        'records'          => $records,
-        'all_activities'   => $allActivities,
-        'all_venues'       => $venueList,
+        'filters'           => compact('dateFrom', 'dateTo', 'venue', 'activityId', 'type', 'method', 'q'),
+        'total_checkins'    => count($records),
+        'unique_attendees'  => $uniqueCount,
+        'not_attended'      => max(0, $eligibleCount - $uniqueCount),
+        'eligible_members'  => $eligibleCount,
+        'passed_members'    => $passedCount,
+        'active_act_count'  => count($comparisons),
+        'total_act_count'   => count($allActivities),
+        'trend_points'      => $trendPoints,
+        'comparisons'       => $comparisons,
+        'by_type'           => $byType,
+        'by_type_users'     => $byTypeUnique,
+        'by_venue_users'    => $byVenueUnique,
+        'by_method'         => $byMethod,
+        'records'           => $records,
+        'all_activities'    => $allActivities,
+        'all_venues'        => $venueList,
     ];
 }
