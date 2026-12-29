@@ -213,6 +213,58 @@ const PAGE_TEXTS = [
     ],
 ];
 
+/**
+ * หน้าที่เปลี่ยนรูปแบนเนอร์หัวหน้าได้จากหลังบ้าน => รูปเดิมของเว็บ (ใช้แสดงตัวอย่าง ตัวจริงกำหนดใน CSS)
+ * รูปที่อัปเก็บใน site_settings ชื่อ cover_<หน้า>
+ */
+const PAGE_BANNER_IMAGES = [
+    'about'        => 'assets/media/covers/cover-about-hall.jpg',
+    'schedule'     => 'assets/media/covers/cover-schedule-purple.jpg',
+    'exhibition'   => 'assets/media/covers/cover-exhibition-purple.jpg',
+    'conference'   => 'assets/media/covers/cover-conference-purple.jpg',
+    'speakers'     => 'assets/media/covers/cover-speakers.jpg',
+    'documents'    => 'assets/media/covers/cover-documents.jpg',
+    'news'         => 'assets/media/covers/cover-news.jpg',
+    'statistics'   => 'assets/media/covers/cover-statistics-chart.jpg',
+    'register'     => 'assets/media/covers/cover-register.jpg',
+    'login'        => 'assets/media/covers/cover-login.jpg',
+    'certificates' => 'assets/media/covers/cover-certificates.jpg',
+    'contact'      => 'assets/media/covers/cover-contact-calendar.jpg',
+];
+
+/** รูปแบนเนอร์หัวหน้าที่แอดมินอัปไว้ · '' = ใช้รูปเดิมของเว็บ (รวมกรณีไฟล์หาย) */
+function page_cover(string $page): string
+{
+    $src = isset(PAGE_BANNER_IMAGES[$page]) ? (string) (settings_stored()['cover_' . $page] ?? '') : '';
+    return preg_match('#^uploads/[\w/.-]+$#', $src) && is_file(dirname(__DIR__) . '/' . $src) ? $src : '';
+}
+
+/** บันทึกรูปแบนเนอร์หัวหน้า · '' = กลับไปใช้รูปเดิมของเว็บ */
+function page_cover_save(string $page, string $src): void
+{
+    if ($src === '') {
+        db_query('DELETE FROM site_settings WHERE k = ?', ['cover_' . $page]);
+    } else {
+        db_query('INSERT INTO site_settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', ['cover_' . $page, $src]);
+    }
+    settings_stored(true);
+}
+
+/** CSS ของรูปแบนเนอร์ที่แอดมินเปลี่ยน (header.php ใส่ต่อท้าย CSS ของธีม) · url ต้องเริ่มจากรากเว็บเพราะตัวแปรถูกใช้ในไฟล์ CSS */
+function page_covers_css(): string
+{
+    $base = rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/'))), '/') . '/';
+    $css = '';
+    foreach (array_keys(PAGE_BANNER_IMAGES) as $page) {
+        $src = page_cover($page);
+        if ($src !== '') {
+            $css .= str_repeat('.page-header-banner', 4) . '.page-header-' . $page
+                . '{--page-cover:url("' . implode('/', array_map('rawurlencode', explode('/', $base . $src))) . '");background-position:center,center,right center}';
+        }
+    }
+    return $css;
+}
+
 /** นิยามของทุกข้อความ (คีย์ => field) */
 function page_text_fields(): array
 {

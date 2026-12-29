@@ -446,7 +446,7 @@ function field_to_form(array $f, mixed $dbValue): string
 
 /**
  * สถานะของหน้ารายการ (ค้นหา/ตัวกรอง/หน้า) จาก GET หรือ POST — ใช้กลับไปหน้าเดิมหลังสลับสถานะ/จัดลำดับ
- * @return array{q: string, st: string, cat: string, tp: string, p: int}
+ * @return array{q: string, st: string, cat: string, tp: string, p: int, sort: string}
  */
 function admin_list_state(array $src): array
 {
@@ -457,6 +457,7 @@ function admin_list_state(array $src): array
         'cat' => clean_text_raw($src['cat'] ?? '', 100),
         'tp'  => is_string($src['tp'] ?? null) && preg_match('/^[a-z]{1,20}$/', $src['tp']) ? $src['tp'] : '',
         'p'   => max(1, (int) ($src['p'] ?? 1)),
+        'sort' => ($src['sort'] ?? '') === '1' ? '1' : '',   // กำลังจัดลำดับ
     ];
 }
 
@@ -472,7 +473,7 @@ function admin_list_return(string $key, array $src): array
 function admin_list_hidden(array $state): string
 {
     $h = '';
-    foreach (['q', 'st', 'cat', 'tp', 'p'] as $k) {
+    foreach (['q', 'st', 'cat', 'tp', 'p', 'sort'] as $k) {
         if ((string) $state[$k] !== '') {
             $h .= '<input type="hidden" name="' . $k . '" value="' . e((string) $state[$k]) . '">';
         }

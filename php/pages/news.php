@@ -11,10 +11,12 @@ if ($newsId !== '') {
     $current = news_find($newsId);
     if ($current !== null) {
         echo render_page_start('news');
-        $imgSrc = resolve_media($current['img'] ?? '') ?: MEDIA['heroBanner'];
+        $imgSrc = resolve_media($current['img'] ?? '');
         ?>
         <article class="<?= PANEL_CLASS ?> mx-auto max-w-4xl overflow-hidden">
-          <?= render_img($imgSrc, (string) ($current['alt'] ?? $current['title'] ?? ''), 'max-h-[540px] w-full bg-[#f0f1f4] object-contain') ?>
+          <?php if ($imgSrc !== ''): ?>
+            <?= render_img($imgSrc, (string) ($current['alt'] ?? $current['title'] ?? ''), 'max-h-[540px] w-full bg-[#f0f1f4] object-contain') ?>
+          <?php endif; ?>
           <div class="p-6 sm:p-8">
             <p class="text-muted-plum text-sm font-bold">
               <?= e(cat_label((string) ($current['cat'] ?? ''))) ?> · <?= e((string) ($current['date'] ?? '')) ?> · <?= number_format((int) ($current['views'] ?? 0)) ?> <?= e(t('ครั้ง', 'views')) ?>

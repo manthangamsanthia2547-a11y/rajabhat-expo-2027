@@ -1,0 +1,160 @@
+/* ปุ่มสลับโหมด */
+.theme-btn{border:0;background:none;font:inherit;font-weight:600;color:var(--ink);padding:.5rem .8rem;border-radius:8px;cursor:pointer}
+.theme-btn:hover{background:#ebeced}
+.theme-btn>span{display:flex;align-items:center;gap:.45rem}
+.theme-btn .to-light,.dark .theme-btn .to-dark{display:none}
+.dark .theme-btn .to-light{display:flex}
+@media (max-width:520px){.theme-btn{padding:.5rem}.theme-btn>span>span{display:none}}
+
+/* โหมดสีดำ: เปลี่ยนเฉพาะสี ตำแหน่งและขนาดเท่าเดิม · เวลาพิมพ์ใช้สีขาวเสมอ */
+/* โลโก้: พื้นดำใช้แบบตัวหนังสือสีขาว */
+.brand .logo-dark,.dark .brand .logo-light{display:none}
+.dark .brand .logo-dark{display:block}
+@media screen{
+.dark .band{color:var(--ink);border-color:var(--line)}
+.dark .band p{color:var(--muted)}
+.dark .band-ic{color:#a3c4fb}
+.dark .band .btn.soft{background:#3a404a;color:var(--ink);border-color:#77808e}
+body.dark,.dark .sidebar,.dark .topbar,.dark .subtabs{--navy:#f4f5f7;--navy2:#a3c4fb;--blue:#a3c4fb;--ink:#f4f5f7;--muted:#c8ced7;--line:#4b525e;--bg:#3a404a;--soft:#3a404a;--gold-soft:#30405c;--red:#ffaaa2;--shadow:0 6px 22px rgba(0,0,0,.4)}
+body.dark{--a:#a3c4fb;background:#1d2025;color-scheme:dark}
+.dark.one :is(.c-sched,.c-pic,.c-news,.c-people,.c-none,.c-view){--c:#a3c4fb}
+.dark.one .c-alert{--c:#ffaaa2}
+
+/* พื้นกล่อง */
+.dark :is(.sidebar,.topbar,.panel,.lang-sec,.drop,.dlg,.fcard,.rte,.sticky-actions,.card){background:#2a2e35}
+.dark.one :is(.stats,.qacts){background:#2a2e35}
+.dark :is(.info-sec,.side-card,.side-card.pub,.ck-box,.ck-member-summary,.ck-kpi,.ck-dash-row,.counts li,.msg,.ptiles a,.plinks a){background:#333840;border-color:var(--line)}
+.dark :is(.cur-file,.gal-item,.ck-item,.mv,.seg a,.cover-prev,.ms-prev,.fthumb,.thumb){background:#3a404a;border-color:var(--line)}
+.dark :is(.drop a,.drop button,.usermenu summary,.hamburger,.power button,.theme-btn,.top-mail,.dlg-x):hover,.dark .top-mail.on{background:#454c57;color:#fff}
+.dark .sidebar nav a{color:#e6e9ee}
+.dark .sidebar nav a:hover,.dark .to-site:hover{background:#3a404a;color:#fff}
+.dark .sidebar nav a.on,.dark .sidebar nav a.on:hover{background:#4b525e;color:#fff}
+.dark .to-site{color:var(--ink);border-color:var(--line)}
+.dark .brand{border-color:var(--line)}
+.dark .brand-text,.dark .subtabs a{color:#dde1e7}
+.dark .subtabs{box-shadow:inset 0 -1px var(--line)}
+.dark .subtabs a:hover,.dark .subtabs a.on{color:#a3c4fb}
+.dark .subtabs a.on{border-color:#a3c4fb}
+.dark .top-mail{color:var(--ink)}
+.dark .avatar{background:#4b525e;color:#fff}
+.dark .badge{background:#c8382e;color:#fff}
+
+/* ช่องกรอก */
+.dark :is(input,textarea,select,.pubsel,.ck-select,.filein):not([type=checkbox],[type=radio]){background-color:#3a404a;color:var(--ink);border-color:#77808e}
+.dark ::placeholder{color:#bac1cb}
+.dark :is(.pubsel,.ck-select){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23eceef1' stroke-width='2.4'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E")}
+.dark .readonly-input{color:#dde1e7}
+.dark :is(.dropz,.dropzone){background:#333840;border-color:#77808e}
+.dark :is(.dropz .filein){background:none}
+.dark .filein::file-selector-button{background:#2f6bd0;color:#fff}
+.dark .lang-sec header,.dark .lang-sec.req header,.dark.one .lang-sec.req header{background:#333840;border-color:var(--line)}
+.dark .lang-sec.req{border-color:#5f7cab}
+.dark .lang-sec header b{background:#2f6bd0;color:#fff}
+.dark .lang-sec.req header b{background:#d8b36a;color:#101f46}
+.dark :is(.lt-b,.lt:first-child .lt-b){background:#454c57;border-color:var(--line)}
+.dark .switch .track{background:#77808e}
+.dark .switch .sw-on b{color:#7fd6a2}
+.dark .switch .sw-off b{color:#f0c069}
+.dark :is(.chk,.ferr){color:#ffb0a8}
+.dark .gal-item:has(input:not(:checked)){background:#4a2826;border-color:#7b3a35}
+.dark :is(.trange span,.fold>summary span,.ck-desc,.list-help p){color:#c8ced7}
+
+/* กล่องเขียนข่าว: ปุ่มเป็นสีดำ แต่พื้นที่พิมพ์เป็นสีขาวเหมือนหน้าเว็บจริง */
+.dark .rte,.dark .rte-pop,.dark .rte-block{border-color:#77808e}
+.dark .rte-bar,.dark.one .rte-bar{background:#333840;border-color:var(--line)}
+.dark .rte-pop,.dark .rte-reset{background:#3a404a}
+.dark .rte-btn:hover{background:#4b525e;border-color:#77808e}
+.dark .rte-btn.on{background:#d8b36a;color:#101f46}
+.dark .rte-linkbar{background:#30405c;border-color:#5f7cab}
+.dark .rte-msg.busy{background:#2c4a7c}
+.dark .rte-area{--navy:#101f46;--blue:#193b78;--ink:#16223d;--line:#e2e8f0;background:#fff;color:#16223d;color-scheme:light}
+
+/* ปุ่ม: ความหมายของสีเหมือนโหมดสีขาว */
+body.dark :is(.btn.navy,.btn.gold),body.dark.one .band .btn.gold{background:#2f6bd0;color:#fff}
+body.dark :is(.btn.navy,.btn.gold):hover,body.dark.one .band .btn.gold:hover{background:#255ab3}
+.dark :is(.btn.soft,.btn.ghost),.dark.one .band .btn.soft{background:#3a404a;color:var(--ink);border-color:#77808e}
+.dark :is(.btn.soft,.btn.ghost):hover,.dark.one .band .btn.soft:hover{background:#4b525e}
+.dark .btn.red-btn{background:#c8382e;color:#fff}
+.dark .mini.gold,.dark.one .mini.gold{background:#2c4a7c;color:#e3edff}
+.dark .mini.gold:hover,.dark.one .mini.gold:hover{background:#2f6bd0;color:#fff}
+.dark .mini.red,.dark.one .mini.red{background:#5c2b28;color:#ffd0ca}
+.dark .mini.red:hover,.dark.one .mini.red:hover{background:#c8382e;color:#fff}
+.dark .mini.navy,.dark .fact .mini:not(.gold):not(.red){background:#454c57;color:var(--ink)}
+.dark .status.on,.dark.one .status.on{background:#1f4d35;color:#b4f0cd}
+.dark .status.off,.dark.one .status.off{background:#454c57;color:#dde1e7}
+.dark .pg.on{background:#2f6bd0;color:#fff}
+.dark a.pg:hover{background:#454c57}
+.dark .seg a[aria-current=page],.dark .mv:hover:not(:disabled){background:#2f6bd0;border-color:#2f6bd0;color:#fff}
+.dark .seg a span{background:#4b525e}
+.dark .seg a[aria-current=page] span{color:#101f46}
+.dark .tab.on,.dark.one .tab.on{background:#2f6bd0;color:#fff}
+.dark .tab:hover:not(.on){background:#454c57}
+
+/* ตาราง ป้าย และข้อความแจ้ง */
+.dark .grid-table th{color:var(--muted);border-color:var(--line)}
+.dark :is(.grid-table td,.frow,.form .actions,.lt){border-color:var(--line)}
+.dark .grid-table tbody tr:hover td{background:#333840}
+.dark .grid-table tr.unread td{background:#30405c}
+.dark :is(.pill,.pill.off,.plinks b,code){background:#454c57;color:var(--ink)}
+.dark .pill.ok{background:#1f4d35;color:#b4f0cd}
+.dark .pill.tp-schedule{background:#2c4a7c;color:#e3edff}
+.dark .pill.tp-exhibition{background:#3d331c;color:#f0d595}
+.dark .pill.tp-conference{background:#1f4d35;color:#b4f0cd}
+.dark .thumb.none.lost,.dark .dlg-ic{background:#5c2b28;color:#ffd0ca}
+.dark .flash.ok{background:#1f4d35;color:#b4f0cd;border-color:#2b6243}
+.dark :is(.flash.error,.rte-msg.error){background:#5c2b28;color:#ffd0ca;border-color:#7b3a35}
+.dark .sched-import{border-color:#5f7cab}
+.dark .ck-item:has(input:checked),.dark .ck-dash-row:hover{background:#30405c;border-color:#d8b36a}
+.dark :is(.ck-item,.ptiles a,.plinks a):hover,.dark.one .qacts a:hover,.dark.one .qacts a:focus-visible{background:#3a404a}
+.dark .qacts a,.dark .stat[class*="c-"] :is(small,i){color:var(--muted)}
+.dark .last em{color:#ffaaa2}
+.dark :is(.more-pages,.more-stats)>summary{border-color:var(--line)}
+
+/* กราฟ */
+.dark meter,.dark .ck-prog{background:#454c57}
+.dark meter::-webkit-meter-bar,.dark .ck-prog::-webkit-progress-bar{background:#454c57}
+.dark meter::-webkit-meter-optimum-value,.dark .ck-prog::-webkit-progress-value{background:#a3c4fb}
+.dark meter::-moz-meter-bar,.dark .ck-prog::-moz-progress-bar{background:#a3c4fb}
+.dark .chart text{fill:#c8ced7}
+.dark .chart line{stroke:#4b525e}
+.dark .chart [fill="#fff"]:not(text){fill:#2a2e35}
+.dark .chart [stroke="#2f519f"]{stroke:#a3c4fb}
+.dark .chart [fill="#2f519f"]{fill:#a3c4fb}
+.dark .chart rect~text:last-child{fill:#101f46}
+.dark .dot-individual{background:#a3c4fb}
+.dark .qr-poster{--navy:#101f46;--ink:#16223d;--line:#e2e8f0;--muted:#55627a;color:#16223d;color-scheme:light}
+}
+
+/* จำนวนข้อความที่ยังไม่อ่าน: แดงทึบเลขขาว เห็นชัดทั้งสองโหมด */
+body.app .top-mail .badge{display:inline-grid;place-items:center;min-width:1.6rem;height:1.6rem;margin-left:0;padding:0 .4rem;background:#c8202a;color:#fff;font-size:.95rem;font-weight:700;line-height:1}
+
+@media screen{
+.dark .panel{border-color:#4b525e}
+.dark .grid-table tr.unread td:first-child{box-shadow:inset 4px 0 #a3c4fb}
+.dark .theme-btn:focus-visible{outline:2px solid #a3c4fb;box-shadow:none}
+}
+.theme-btn:focus:not(:focus-visible){outline:0;box-shadow:none}
+
+@media screen{
+body.dark :is(.dropz,.dropzone){background:#333840;border-color:#77808e}
+body.dark .dropz:is(:hover,:focus-within){border-color:#a3c4fb}
+body.dark :is(.dropz,.dropzone).over{background:#30405c;border-color:#a3c4fb}
+body.dark .filein::file-selector-button{background:#2f6bd0}
+body.dark .filein::file-selector-button:hover{background:#255ab3}
+}
+
+@media screen{.dark .lgroup span{background:#4b525e}.dark .edit-save{border-color:#4b525e;box-shadow:0 -4px 16px rgba(0,0,0,.35)}}
+
+@media screen{.dark .pcards a{background:#333840;border-color:#4b525e}.dark .pcards a:hover,.dark .pcards a:focus-visible{border-color:#a3c4fb;box-shadow:none}.dark .pcards.small svg{color:#a3c4fb}.dark .pcards img{filter:brightness(.88)}}
+
+@media screen{
+.dark .steps,.dark .steps li+li{border-color:#4b525e}.dark .steps a{background:#333840;color:#f4f5f7}.dark .steps a:hover,.dark .steps a:focus-visible{background:#3a404a}
+.dark .steps i{background:#2f6bd0}.dark .steps small,.dark .steps em{color:#c8ced7}
+body.dark .seg a{border-color:#4b525e}body.dark .seg a[aria-current=page]{background:#2f6bd0;border-color:#2f6bd0}body.dark .plinks svg{color:#a3c4fb}
+}
+
+@media screen{body.dark .subtabs a.on{color:#a3c4fb;border-color:#a3c4fb}body.dark .ck-kpi:not(.green){--navy:#f4f5f7}.dark .steps u{background:#4b525e;color:#f4f5f7}}
+
+@media screen{.dark .txs,.dark .tx+.tx{border-color:#4b525e}.dark .tx summary{color:#f4f5f7}.dark .tx summary:hover,.dark .tx[open] summary{background:#3a404a}.dark .tx summary small{color:#c8ced7}.dark .tx summary u{color:#a3c4fb}.dark .tx.changed summary u{background:#5a4415;color:#ffe2a6}}
+
+@media screen{.dark .steps i,.dark .txbox>summary i{background:#3d4757;color:#cfe0ff}.dark .steps img{background:#3d4757}.dark .txbox>summary{color:#f4f5f7}.dark .txbox>summary:hover{background:#333840}.dark .txbox>summary small,.dark .txbox>summary em{color:#c8ced7}.dark .txbox>summary u{background:#4b525e;color:#f4f5f7}}

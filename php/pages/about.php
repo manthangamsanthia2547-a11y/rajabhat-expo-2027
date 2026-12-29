@@ -50,7 +50,7 @@ echo render_page_start('about', $ov ? tr($ov['subtitle']) : '');
       </figure>
     <?php endif; ?>
     <?php if (tr($x['desc']) !== ''): ?>
-      <div class="rich-body about-editorial-body"><?= render_rich_body(tr($x['desc']), tr($x['title'])) ?></div>
+      <div class="rich-body about-editorial-body"><?= preg_replace('~(<p\b[^>]*>)(?:&nbsp;|[\s\x{00A0}])+~u', '$1', render_rich_body(tr($x['desc']), tr($x['title']))) /* ตัดเว้นวรรคที่พิมพ์ไว้หน้าย่อหน้า ให้ CSS เยื้องเท่ากันทุกย่อหน้า */ ?></div>
     <?php endif; ?>
   </div>
 </section>

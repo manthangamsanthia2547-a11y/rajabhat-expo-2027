@@ -78,6 +78,9 @@ foreach (site_menu() as ['page' => $id, 'label' => $menuLabel, 'href' => $menuHr
   foreach ($themeCss as $cssFile): ?>
   <link rel="stylesheet" href="<?= e(asset_url('assets/css/theme/' . basename($cssFile))) ?>">
 <?php endforeach; ?>
+<?php if (($coversCss = page_covers_css()) !== ''): /* รูปแบนเนอร์หัวหน้าที่เปลี่ยนจากหลังบ้าน */ ?>
+  <style><?= $coversCss ?></style>
+<?php endif; ?>
   <?php /* no defer: applies saved text size/contrast before the page is drawn */ ?>
   <script src="<?= e(asset_url('assets/js/a11y-init.js')) ?>"></script>
 </head>

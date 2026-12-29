@@ -3,6 +3,17 @@
 (function () {
   'use strict';
 
+  // ปุ่มสลับโหมดสีดำ/สีขาว: จำไว้ในคุกกี้ 1 ปี หน้าถัดไปเซิร์ฟเวอร์จึงแสดงสีเดิมทันที
+  var themeBtn = document.querySelector('[data-theme-toggle]');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      var dark = document.body.classList.toggle('dark');
+      themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      document.cookie = 'admin_theme=' + (dark ? 'dark' : 'light') + '; path=' + location.pathname.replace(/[^/]*$/, '')
+        + '; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    });
+  }
+
   // ลิงก์มาที่หมวดในหน้าตั้งค่า (#contact ฯลฯ): เปิดหมวดที่พับอยู่ให้
   var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
   if (target && target.tagName === 'DETAILS') { target.open = true; target.scrollIntoView(); }
@@ -193,13 +204,14 @@
 
   // คัดลอกลิงก์ไฟล์ในหน้าคลังไฟล์
   document.addEventListener('click', function (ev) {
-    var btn = ev.target.closest ? ev.target.closest('[data-copy]') : null;
+    var btn = ev.target.closest ? ev.target.closest('[data-copy],[data-copy-text]') : null;
     if (!btn) { return; }
-    var url = new URL('../' + btn.getAttribute('data-copy'), window.location.href).href;
+    var plain = btn.getAttribute('data-copy-text');
+    var url = plain !== null ? plain : new URL('../' + btn.getAttribute('data-copy'), window.location.href).href;
     var done = function () {
       var old = btn.innerHTML;
       btn.classList.add('copied');
-      btn.textContent = 'คัดลอกลิงก์แล้ว';
+      btn.textContent = plain !== null ? 'คัดลอกแล้ว' : 'คัดลอกลิงก์แล้ว';
       setTimeout(function () { btn.classList.remove('copied'); btn.innerHTML = old; }, 1600);
     };
     if (navigator.clipboard && window.isSecureContext) {
@@ -224,7 +236,7 @@
       document.getElementById('del-form').setAttribute('action', url.pathname + url.search);
       document.getElementById('del-label').textContent = link.getAttribute('data-label') || 'รายการนี้';
       document.getElementById('del-note').textContent = link.hasAttribute('data-undo')
-        ? 'กู้คืนได้ภายหลังที่เมนู "ประวัติการแก้ไข"' : 'เมื่อลบแล้วจะไม่สามารถกู้คืนได้';
+        ? 'กู้คืนได้ที่ ตั้งค่า › ประวัติการแก้ไข' : 'เมื่อลบแล้วจะไม่สามารถกู้คืนได้';
       resetBusy(dlg);
       dlg.showModal();
       var cancel = dlg.querySelector('.dlg-act [data-close]');
@@ -354,3 +366,69 @@
     });
   }
 })();
+
+/* แก้หน้าเว็บ: แถวข้อความโชว์ข้อความที่กำลังพิมพ์ และบอกว่ายังไม่ได้บันทึก */
+(function () {
+  document.querySelectorAll('details.tx').forEach(function (row) {
+    var small = row.querySelector('summary small'), tag = row.querySelector('summary u'), th = row.querySelector('.lt input,.lt textarea');
+    var fields = Array.prototype.slice.call(row.querySelectorAll('.lt input,.lt textarea'));
+    var draw = function () {
+      var changed = fields.some(function (i) { return i.value !== i.defaultValue; });
+      small.textContent = th.value.trim() || small.dataset.empty;
+      row.classList.toggle('changed', changed);
+      tag.textContent = changed ? 'ยังไม่บันทึก' : (row.open ? 'ปิด' : 'แก้ไข');
+    };
+    row.addEventListener('input', draw);
+    row.addEventListener('toggle', function () { draw(); if (row.open) { th.focus({ preventScroll: true }); } });
+    row.addEventListener('invalid', function () { row.open = true; row.closest('.txbox').open = true; }, true);
+    draw();
+  });
+})();
+
+/* จอมือถือ: ตารางรายการแสดงเป็นการ์ด (หัวคอลัมน์ไปอยู่หน้าค่าแต่ละช่อง) */
+(function () {
+  document.querySelectorAll('.grid-table').forEach(function (table) {
+    var heads = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+    if (!heads.length) { return; }
+    table.querySelectorAll('tbody tr').forEach(function (tr) {
+      if (tr.cells.length !== heads.length) { return; }
+      var main = tr.querySelector('.row-t');
+      main = main ? main.closest('td') : (tr.cells[heads.indexOf('หัวข้อ')] || null);
+      Array.prototype.forEach.call(tr.cells, function (td, i) {
+        td.setAttribute('data-label', heads[i]);
+        var text = td.textContent.trim();
+        if (heads[i] === '#' || heads[i] === 'อัปเดต' || heads[i] === 'เข้าชม' || ((text === '' || text === '—') && !td.querySelector('img,button,a'))) { td.classList.add('tc-skip'); return; }
+        if (!main && !td.classList.contains('act') && !td.querySelector('img')&& !td.querySelector('button')) { main = td; }
+      });
+      if (main) { main.classList.add('tc-main'); }
+      Array.prototype.forEach.call(tr.cells, function (td) {   // ห่อเนื้อหาไว้ก้อนเดียว ป้ายอยู่ซ้าย ค่าอยู่ขวา
+        if (td === main || td.classList.contains('act') || td.classList.contains('tc-skip')) { return; }
+        var box = document.createElement('span');
+        while (td.firstChild) { box.appendChild(td.firstChild); }
+        td.appendChild(box);
+      });
+    });
+    table.classList.add('tcards');
+  });
+})();
+
+// ช่องลิงก์: เลือกหน้าในเว็บจากรายการ · "ลิงก์อื่น" = เปิดช่องให้วางลิงก์เอง (ปิด JavaScript = ใช้ช่องพิมพ์ตามเดิม)
+document.querySelectorAll('select[data-link-for]').forEach(function (sel) {
+  var input = document.getElementById(sel.getAttribute('data-link-for'));
+  if (!input) { return; }
+  var gap = input.style.marginTop;
+  function sync() {
+    input.hidden = sel.value !== 'other';
+    input.style.display = input.hidden ? 'none' : '';
+    input.style.marginTop = input.hidden ? gap : '8px';
+  }
+  sel.hidden = false;
+  sel.addEventListener('change', function () {
+    input.value = sel.value === 'other' ? '' : sel.value;
+    sync();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    if (sel.value === 'other') { input.focus(); }
+  });
+  if (sel.form) { sel.form.addEventListener('reset', function () { setTimeout(sync, 0); }); }
+  sync();
+});

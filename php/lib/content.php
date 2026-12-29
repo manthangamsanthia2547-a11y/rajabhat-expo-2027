@@ -142,7 +142,9 @@ function db_content_arrays(): array
                 continue;
             }
             $item = ['title' => content_pick($r, 'title', $lg), 'desc' => content_pick($r, 'description', $lg)];
-            if ($key === 'registration') {
+            if ($key === 'highlights') {
+                $item['url'] = trim((string) $r['url']);   // กดการ์ดแล้วไปที่ ('' = ไม่มีลิงก์)
+            } elseif ($key === 'registration') {
                 $item['url'] = (string) $r['url'];
                 // หมายเลขแบบฟอร์มที่ผูกกับการ์ดนี้ (null = ยังไม่ได้เลือกแบบฟอร์ม) ไม่เปลี่ยนตามลำดับหรือการซ่อนการ์ด
                 $slot = array_search((string) ($r['code'] ?? ''), REGISTRATION_FORM_CODES, true);
