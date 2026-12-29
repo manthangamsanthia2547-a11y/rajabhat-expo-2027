@@ -547,7 +547,7 @@ function checkin_admin_member_summary(string $typeFilter = '', string $statusFil
 
     $members = db_all(
         'SELECT r.id, r.title_code, r.first_name_th, r.last_name_th, r.first_name_en, r.last_name_en,
-                r.email, r.organization, r.participant_type
+                r.email, r.organization, r.participant_type, r.participant_category
          FROM event_registrations r
          WHERE ' . implode(' AND ', $where) . '
          ORDER BY r.id DESC',
@@ -855,8 +855,9 @@ function checkin_admin_analytics(array $filters = []): array
         $where[] = 'c.activity_id = ?';
         $params[] = $activityId;
     }
-    if ($type !== '' && checkin_type_supported($type)) {
-        $where[] = 'r.participant_type = ?';
+    $categories = registration_participant_categories();
+    if ($type !== '' && array_key_exists($type, $categories)) {
+        $where[] = 'r.participant_category = ?';
         $params[] = $type;
     }
     if (in_array($method, ['qr', 'manual', 'admin'], true)) {
@@ -873,7 +874,7 @@ function checkin_admin_analytics(array $filters = []): array
         'SELECT c.id AS checkin_id, c.activity_id, c.method, c.checked_in_at,
                 a.title AS activity_title, a.venue AS activity_venue, a.location AS activity_location, a.short_code,
                 r.id AS reg_id, r.title_code, r.first_name_th, r.last_name_th, r.first_name_en, r.last_name_en,
-                r.email, r.organization, r.participant_type
+                r.email, r.organization, r.participant_type, r.participant_category
          FROM event_checkins c
          INNER JOIN event_activities a ON a.id = c.activity_id
          INNER JOIN event_registrations r ON r.id = c.registration_id
@@ -889,6 +890,13 @@ function checkin_admin_analytics(array $filters = []): array
         $byType[$code] = 0;
         $byTypeUsers[$code] = [];
     }
+    $categories = registration_participant_categories();
+    $byCategoryUsers = [];
+    foreach (array_keys($categories) as $catCode) {
+        $byCategoryUsers[$catCode] = [];
+    }
+    $byCategoryUsers['unspecified'] = [];
+
     $byMethod = ['qr' => 0, 'manual' => 0, 'admin' => 0];
     $byDayUsers = [];
     $byVenueUsers = [];
@@ -902,6 +910,12 @@ function checkin_admin_analytics(array $filters = []): array
         if (isset($byType[$pt])) {
             $byType[$pt]++;
             $byTypeUsers[$pt][$rid] = true;
+        }
+        $pc = trim((string) ($row['participant_category'] ?? ''));
+        if ($pc !== '' && isset($byCategoryUsers[$pc])) {
+            $byCategoryUsers[$pc][$rid] = true;
+        } else {
+            $byCategoryUsers['unspecified'][$rid] = true;
         }
         $md = (string) ($row['method'] ?? 'qr');
         $byMethod[isset($byMethod[$md]) ? $md : 'qr']++;
@@ -933,6 +947,11 @@ function checkin_admin_analytics(array $filters = []): array
         $byTypeUnique[$code] = count($map);
     }
 
+    $byCategoryUnique = [];
+    foreach ($byCategoryUsers as $catCode => $map) {
+        $byCategoryUnique[$catCode] = count($map);
+    }
+
     $byVenueUnique = [];
     foreach ($byVenueUsers as $vName => $map) {
         $byVenueUnique[$vName] = count($map);
@@ -957,8 +976,14 @@ function checkin_admin_analytics(array $filters = []): array
     $comparisons = array_values($byAct);
     usort($comparisons, static fn (array $a, array $b): int => $b['count'] <=> $a['count']);
 
-    // ยอดภาพรวมสมาชิกและเกียรติบัตร (กรองตามประเภทถ้าเลือก)
-    $allMembers = checkin_admin_member_summary($type);
+    // ยอดภาพรวมสมาชิกและเกียรติบัตร (กรองตามประเภทผู้ใช้ถ้าเลือก)
+    $allMembers = checkin_admin_member_summary();
+    if ($type !== '' && array_key_exists($type, $categories)) {
+        $allMembers = array_values(array_filter(
+            $allMembers,
+            static fn (array $m): bool => (string) ($m['participant_category'] ?? '') === $type
+        ));
+    }
     $passedCount = 0;
     foreach ($allMembers as $m) {
         if (!empty($m['passed'])) {
@@ -985,6 +1010,7 @@ function checkin_admin_analytics(array $filters = []): array
         'comparisons'       => $comparisons,
         'by_type'           => $byType,
         'by_type_users'     => $byTypeUnique,
+        'by_category_users' => $byCategoryUnique,
         'by_venue_users'    => $byVenueUnique,
         'by_method'         => $byMethod,
         'records'           => $records,
