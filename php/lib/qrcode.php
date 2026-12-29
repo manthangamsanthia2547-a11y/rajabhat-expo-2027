@@ -348,19 +348,84 @@ function qrcode_data_uri(string $text, int $pixelSize = 280): string
 }
 
 /**
- * Pure-PHP SVG Poster พร้อมชื่อกิจกรรม สถานที่ QR Code และรหัสสั้น (รองรับภาษาไทยครบ)
+ * แบ่งข้อความยาว (รองรับภาษาไทย) เป็นบรรทัดย่อยไม่เกิน $maxLines บรรทัดสำหรับวางใน SVG Poster
+ *
+ * @return list<string>
+ */
+function qrcode_wrap_lines(string $text, int $maxChars = 26, int $maxLines = 2): array
+{
+    $clean = trim((string) preg_replace('/\s+/u', ' ', $text));
+    if ($clean === '') {
+        return ['กิจกรรมเข้าร่วมงาน'];
+    }
+    if (mb_strlen($clean, 'UTF-8') <= $maxChars) {
+        return [$clean];
+    }
+
+    $lines = [];
+    $rest = $clean;
+    while ($rest !== '' && count($lines) < $maxLines) {
+        if (mb_strlen($rest, 'UTF-8') <= $maxChars) {
+            $lines[] = $rest;
+            $rest = '';
+            break;
+        }
+        if (count($lines) === $maxLines - 1) {
+            $lines[] = rtrim(mb_strimwidth($rest, 0, $maxChars, '…', 'UTF-8'));
+            $rest = '';
+            break;
+        }
+        $slice = mb_substr($rest, 0, $maxChars + 1, 'UTF-8');
+        $breakPos = mb_strrpos($slice, ' ', 0, 'UTF-8');
+        if ($breakPos !== false && $breakPos >= (int) floor($maxChars * 0.45)) {
+            $lines[] = trim(mb_substr($rest, 0, $breakPos, 'UTF-8'));
+            $rest = ltrim(mb_substr($rest, $breakPos + 1, null, 'UTF-8'));
+        } else {
+            $lines[] = mb_substr($rest, 0, $maxChars, 'UTF-8');
+            $rest = ltrim(mb_substr($rest, $maxChars, null, 'UTF-8'));
+        }
+    }
+    return $lines !== [] ? $lines : [$clean];
+}
+
+/**
+ * Pure-PHP SVG Poster ธีม Rajabhat Expo 2027 (น้ำเงินกรมท่า-ทอง)
+ * พร้อมชื่อกิจกรรม สถานที่ QR Code และรหัสสั้น (รองรับภาษาไทยครบ)
  */
 function qrcode_poster_svg(string $text, string $title, string $place = '', string $shortCode = '', int $pixelSize = 640): string
 {
     $matrix = qrcode_matrix($text);
     $n = count($matrix);
     $quiet = 2;
-    $qrBox = 440;
     $w = 600;
-    $h = 740;
-    $cell = $qrBox / ($n + $quiet * 2);
+    $h = 800;
+
+    $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_XML1, 'UTF-8');
+    $font = "Sarabun, 'Noto Sans Thai', Tahoma, sans-serif";
+
+    $titleLines = qrcode_wrap_lines($title, 26, 2);
+    $lineCount = count($titleLines);
+    $firstLen = mb_strlen($titleLines[0], 'UTF-8');
+    if ($lineCount === 1) {
+        $titleSize = $firstLen <= 18 ? 30 : 25;
+    } else {
+        $titleSize = 23;
+    }
+
+    $placeText = trim($place);
+    $placeSafe = $placeText !== '' ? $esc(mb_strimwidth($placeText, 0, 52, '…', 'UTF-8')) : '';
+    $shortSafe = $esc(trim($shortCode));
+
+    // คำนวณตำแหน่ง Y ของหัวข้อและกล่อง QR ให้สมดุล
+    $titleStartY = $lineCount === 1 ? 182 : 172;
+    $titleBottomY = $titleStartY + ($lineCount - 1) * 34;
+    $placeY = $titleBottomY + 30;
+    $dividerY = $placeSafe !== '' ? ($placeY + 18) : ($titleBottomY + 20);
+
+    $qrBox = 368;
     $qrX = ($w - $qrBox) / 2.0;
-    $qrY = 175.0;
+    $qrY = (float) ($dividerY + 26);
+    $cell = $qrBox / ($n + $quiet * 2);
 
     $paths = [];
     for ($r = 0; $r < $n; $r++) {
@@ -373,24 +438,72 @@ function qrcode_poster_svg(string $text, string $title, string $place = '', stri
             }
         }
     }
-    $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_XML1, 'UTF-8');
-    $titleSafe = $esc(mb_strimwidth(trim($title), 0, 56, '…', 'UTF-8'));
-    $placeSafe = $esc(mb_strimwidth(trim($place), 0, 68, '…', 'UTF-8'));
-    $shortSafe = $esc(trim($shortCode));
-    $font = "Sarabun, 'Noto Sans Thai', Tahoma, sans-serif";
+
+    $frameX = $qrX - 18;
+    $frameY = $qrY - 18;
+    $frameW = $qrBox + 36;
+    $frameH = $qrBox + 36;
+    $cLen = 26;
+    $fx2 = $frameX + $frameW;
+    $fy2 = $frameY + $frameH;
+
+    $shortPillY = (int) round($frameY + $frameH + 26);
+    $hintY = $shortSafe !== '' ? ($shortPillY + 66) : ($shortPillY + 22);
     $outH = (int) round($pixelSize * ($h / $w));
 
+    $titleSvg = '';
+    foreach ($titleLines as $idx => $line) {
+        $ly = $titleStartY + $idx * 34;
+        $titleSvg .= '<text x="300" y="' . $ly . '" text-anchor="middle" font-family="' . $font
+            . '" font-size="' . $titleSize . '" font-weight="800" fill="#101f46">' . $esc($line) . '</text>';
+    }
+
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $w . ' ' . $h . '" width="' . $pixelSize . '" height="' . $outH . '">'
-        . '<rect width="100%" height="100%" fill="#ffffff"/>'
-        . '<rect x="18" y="18" width="' . ($w - 36) . '" height="' . ($h - 36) . '" rx="24" fill="#ffffff" stroke="#d8b36a" stroke-width="3"/>'
-        . '<text x="300" y="64" text-anchor="middle" font-family="' . $font . '" font-size="16" font-weight="700" fill="#b88d3d">RAJABHAT EXPO 2027 · CHECK-IN</text>'
-        . '<text x="300" y="110" text-anchor="middle" font-family="' . $font . '" font-size="26" font-weight="800" fill="#101f46">' . $titleSafe . '</text>'
-        . ($placeSafe !== '' ? '<text x="300" y="146" text-anchor="middle" font-family="' . $font . '" font-size="17" fill="#475569">' . $placeSafe . '</text>' : '')
-        . '<rect x="' . ($qrX - 10) . '" y="' . ($qrY - 10) . '" width="' . ($qrBox + 20) . '" height="' . ($qrBox + 20) . '" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>'
+        . '<defs>'
+        . '<linearGradient id="qrHdr" x1="0%" y1="0%" x2="100%" y2="100%">'
+        . '<stop offset="0%" stop-color="#101f46"/>'
+        . '<stop offset="100%" stop-color="#193b78"/>'
+        . '</linearGradient>'
+        . '<linearGradient id="qrGold" x1="0%" y1="0%" x2="100%" y2="0%">'
+        . '<stop offset="0%" stop-color="#c99f4c"/>'
+        . '<stop offset="50%" stop-color="#e4c57e"/>'
+        . '<stop offset="100%" stop-color="#c99f4c"/>'
+        . '</linearGradient>'
+        . '<clipPath id="qrCardClip"><rect x="16" y="16" width="568" height="768" rx="26"/></clipPath>'
+        . '</defs>'
+        . '<rect width="100%" height="100%" fill="#f4f7fc"/>'
+        . '<g clip-path="url(#qrCardClip)">'
+        . '<rect x="16" y="16" width="568" height="768" fill="#ffffff"/>'
+        . '<rect x="16" y="16" width="568" height="114" fill="url(#qrHdr)"/>'
+        . '<polygon points="488,16 516,16 474,130 446,130" fill="#d8b36a" opacity="0.28"/>'
+        . '<polygon points="526,16 544,16 502,130 484,130" fill="#d8b36a" opacity="0.16"/>'
+        . '<rect x="16" y="126" width="568" height="5" fill="url(#qrGold)"/>'
+        . '<rect x="142" y="33" width="316" height="30" rx="15" fill="#d8b36a" opacity="0.2"/>'
+        . '<text x="300" y="53" text-anchor="middle" font-family="' . $font . '" font-size="13" font-weight="700" letter-spacing="1.2" fill="#f5deab">RAJABHAT EXPO 2027 · CHECK-IN</text>'
+        . '<text x="300" y="96" text-anchor="middle" font-family="' . $font . '" font-size="22" font-weight="700" fill="#ffffff">จุดสแกนเช็กอินเข้าร่วมกิจกรรม</text>'
+        . $titleSvg
+        . ($placeSafe !== '' ? '<text x="300" y="' . $placeY . '" text-anchor="middle" font-family="' . $font . '" font-size="16" font-weight="500" fill="#475569">' . $placeSafe . '</text>' : '')
+        . '<rect x="266" y="' . $dividerY . '" width="68" height="4" rx="2" fill="url(#qrGold)"/>'
+        . '<rect x="' . $frameX . '" y="' . $frameY . '" width="' . $frameW . '" height="' . $frameH . '" rx="22" fill="#ffffff" stroke="#dce5f2" stroke-width="2"/>'
+        . '<path d="M' . ($frameX + 10) . ',' . ($frameY + $cLen) . 'V' . ($frameY + 10) . 'H' . ($frameX + $cLen)
+        . 'M' . ($fx2 - $cLen) . ',' . ($frameY + 10) . 'H' . ($fx2 - 10) . 'V' . ($frameY + $cLen)
+        . 'M' . ($frameX + 10) . ',' . ($fy2 - $cLen) . 'V' . ($fy2 - 10) . 'H' . ($frameX + $cLen)
+        . 'M' . ($fx2 - $cLen) . ',' . ($fy2 - 10) . 'H' . ($fx2 - 10) . 'V' . ($fy2 - $cLen)
+        . '" fill="none" stroke="#d8b36a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
         . '<path d="' . implode('', $paths) . '" fill="#101f46" shape-rendering="crispEdges"/>'
-        . ($shortSafe !== '' ? '<text x="300" y="665" text-anchor="middle" font-family="' . $font . '" font-size="22" font-weight="700" fill="#101f46">รหัสสั้น: ' . $shortSafe . '</text>' : '')
-        . '<text x="300" y="698" text-anchor="middle" font-family="' . $font . '" font-size="14" fill="#64748b">สแกน QR Code เพื่อเช็กอินเข้าร่วมกิจกรรม</text>'
+        . ($shortSafe !== ''
+            ? '<rect x="145" y="' . $shortPillY . '" width="310" height="44" rx="22" fill="#f6f9ff" stroke="#d8b36a" stroke-width="1.8"/>'
+              . '<text x="300" y="' . ($shortPillY + 29) . '" text-anchor="middle" font-family="' . $font . '" font-size="19" font-weight="700" fill="#101f46">รหัสสั้น: ' . $shortSafe . '</text>'
+            : '')
+        . '<text x="300" y="' . $hintY . '" text-anchor="middle" font-family="' . $font . '" font-size="14" font-weight="500" fill="#64748b">เปิดกล้องมือถือสแกน QR Code เพื่อบันทึกการเข้าร่วมกิจกรรม</text>'
+        . '</g>'
+        . '<rect x="16" y="16" width="568" height="768" rx="26" fill="none" stroke="#d8b36a" stroke-width="3"/>'
         . '</svg>';
+}
+
+function qrcode_poster_data_uri(string $text, string $title, string $place = '', string $shortCode = '', int $pixelSize = 640): string
+{
+    return 'data:image/svg+xml;base64,' . base64_encode(qrcode_poster_svg($text, $title, $place, $shortCode, $pixelSize));
 }
 
 function qrcode_png_chunk(string $type, string $data): string

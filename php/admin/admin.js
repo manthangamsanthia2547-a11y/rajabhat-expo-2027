@@ -308,4 +308,49 @@
       ev.target.close();
     }
   });
+
+  // ดาวน์โหลดป้าย QR แบบ PNG พร้อมชื่อกิจกรรมภาษาไทย (วาดจาก SVG Poster ลง Canvas 2x คมชัด)
+  var qrDlForm = document.querySelector('[data-qr-dl-form]');
+  if (qrDlForm) {
+    qrDlForm.addEventListener('submit', function (ev) {
+      var fmtSel = qrDlForm.querySelector('select[name="fmt"]');
+      if (!fmtSel || fmtSel.value !== 'png') { return; }
+      var posterImg = document.querySelector('[data-qr-poster-img]');
+      if (!posterImg || !posterImg.src) { return; }
+      ev.preventDefault();
+      var baseName = qrDlForm.getAttribute('data-qr-filename') || 'activity-qr';
+      var render = function (imgEl) {
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = 1200;
+          canvas.height = 1600;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(function (blob) {
+            if (!blob) { qrDlForm.submit(); return; }
+            var objUrl = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = objUrl;
+            a.download = baseName + '.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(objUrl); }, 2000);
+          }, 'image/png');
+        } catch (e) {
+          qrDlForm.submit();
+        }
+      };
+      if (posterImg.complete && posterImg.naturalWidth > 0) {
+        render(posterImg);
+      } else {
+        var tmp = new Image();
+        tmp.onload = function () { render(tmp); };
+        tmp.onerror = function () { qrDlForm.submit(); };
+        tmp.src = posterImg.src;
+      }
+    });
+  }
 })();

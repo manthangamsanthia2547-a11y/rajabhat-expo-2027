@@ -99,6 +99,33 @@ function checkins_csv_cell(mixed $value): string
     return $s;
 }
 
+/**
+ * สร้างชื่อไฟล์ดาวน์โหลดจากชื่อกิจกรรม (รองรับภาษาไทยตามมาตรฐาน RFC 5987)
+ *
+ * @return array{base: string, utf8: string, ascii: string, header: string}
+ */
+function checkins_download_filename(string $title, string $fallbackCode, string $ext): array
+{
+    $clean = trim($title);
+    // ลบอักขระต้องห้ามของชื่อไฟล์ใน Windows/macOS/Linux
+    $clean = (string) preg_replace('/[\\\\\/:*?"<>|\x00-\x1F]+/u', ' ', $clean);
+    $clean = (string) preg_replace('/\s+/u', '-', trim($clean));
+    $clean = trim($clean, " .-_");
+    if ($clean !== '') {
+        $clean = trim(mb_substr($clean, 0, 80, 'UTF-8'), " .-_");
+    }
+    $asciiFallback = preg_replace('/[^A-Za-z0-9_-]/', '', $fallbackCode) ?: 'activity-qr';
+    $base = $clean !== '' ? $clean : ('qr-' . $asciiFallback);
+    $utf8 = $base . '.' . $ext;
+    $ascii = preg_replace('/[^A-Za-z0-9._-]/', '', $base);
+    if ($ascii === '' || $ascii === null) {
+        $ascii = 'qr-' . $asciiFallback;
+    }
+    $ascii .= '.' . $ext;
+    $header = 'attachment; filename="' . $ascii . '"; filename*=UTF-8\'\'' . rawurlencode($utf8);
+    return ['base' => $base, 'utf8' => $utf8, 'ascii' => $ascii, 'header' => $header];
+}
+
 function checkins_page(string $action, string $user): void
 {
     checkin_ensure_schema();
@@ -117,10 +144,11 @@ function checkins_page(string $action, string $user): void
             $fmt = 'svg';
         }
         $url = checkin_activity_qr_url($act);
-        $safeFile = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $act['code']) ?: ('activity-' . $id);
+        $fallbackCode = (string) ($act['code'] ?? ('activity-' . $id));
+        $fn = checkins_download_filename((string) ($act['title'] ?? ''), $fallbackCode, $fmt);
         if ($fmt === 'svg') {
             header('Content-Type: image/svg+xml; charset=utf-8');
-            header('Content-Disposition: attachment; filename="qr-' . $safeFile . '.svg"');
+            header('Content-Disposition: ' . $fn['header']);
             echo qrcode_poster_svg(
                 $url,
                 (string) ($act['title'] ?? ''),
@@ -130,11 +158,11 @@ function checkins_page(string $action, string $user): void
             );
         } elseif ($fmt === 'pdf') {
             header('Content-Type: application/pdf');
-            header('Content-Disposition: attachment; filename="qr-' . $safeFile . '.pdf"');
+            header('Content-Disposition: ' . $fn['header']);
             echo qrcode_pdf($url, (string) ($act['short_code'] ?? ''), (string) ($act['code'] ?? ''));
         } else {
             header('Content-Type: image/png');
-            header('Content-Disposition: attachment; filename="qr-' . $safeFile . '.png"');
+            header('Content-Disposition: ' . $fn['header']);
             echo qrcode_png($url, 14);
         }
         exit;
@@ -321,21 +349,7 @@ function checkins_list_page(string $user): void
         . '<div class="ck-kpi ok"><span class="ck-kpi-label">ผ่านเกณฑ์เกียรติบัตร</span><b class="ck-kpi-val">' . number_format((int) $dash['passed_members']) . '</b><span class="ck-kpi-sub">คิดเป็น ' . $passRate . '% ของผู้สมัครทั้งหมด</span></div>'
         . '</div></section>';
 
-    // 1. ตั้งค่าเกณฑ์จำนวนกิจกรรมขั้นต่ำแยกตามประเภทผู้เข้าร่วม
-    echo '<section class="panel">'
-        . ui_band('ticket', 'ตั้งค่าเกณฑ์ผ่านงานและรับเกียรติบัตร', 'กำหนดจำนวนกิจกรรมขั้นต่ำแยกตามประเภทผู้เข้าร่วม (ไม่รวมแบบกลุ่ม)')
-        . '<form method="post" class="form" action="' . e(a_url(['a' => 'checkin_criteria_save'])) . '">' . csrf_field();
-
-    foreach ($types as $code => $label) {
-        $val = $criteria[$code] ?? 0;
-        echo '<div class="frow"><label for="min_' . e($code) . '">เกณฑ์ขั้นต่ำ: ' . e($label) . '</label>'
-            . '<div><input id="min_' . e($code) . '" name="min_' . e($code) . '" type="number" min="0" max="99" required value="' . $val . '">'
-            . '<p class="hint">จำนวนกิจกรรมขั้นต่ำที่ต้องเช็กอิน (และต้องผ่านกิจกรรมบังคับของประเภทนี้ครบทุกข้อ)</p></div></div>';
-    }
-    echo '<div class="actions"><button class="btn navy" type="submit" data-busy="กำลังบันทึก…">' . ui_icon('save', 17) . 'บันทึกเกณฑ์ผ่านงาน</button></div>'
-        . '</form></section>';
-
-    // 2. รายการกิจกรรม QR
+    // 1. รายการกิจกรรม QR
     $actTotal = count($activities);
     echo '<section class="panel">'
         . ui_band('star', 'รายการกิจกรรมและป้าย QR Code', 'ทั้งหมด ' . number_format($actTotal) . ' กิจกรรม · คลิกป้ายสถานะเพื่อเปิด/ปิดรับสแกน หรือกดลูกศรขึ้น/ลงเพื่อจัดลำดับ', $createBtn)
@@ -384,6 +398,20 @@ function checkins_list_page(string $user): void
         echo '<tr><td colspan="8" class="empty">ยังไม่มีกิจกรรม QR · กดปุ่ม "สร้างกิจกรรม / QR ใหม่" ด้านบนเพื่อเริ่มต้น</td></tr>';
     }
     echo '</tbody></table></div><div class="tfoot"><span>ทั้งหมด ' . number_format($actTotal) . ' กิจกรรม</span></div></section>';
+
+    // 2. ตั้งค่าเกณฑ์จำนวนกิจกรรมขั้นต่ำแยกตามประเภทผู้เข้าร่วม
+    echo '<section class="panel">'
+        . ui_band('ticket', 'ตั้งค่าเกณฑ์ผ่านงานและรับเกียรติบัตร', 'กำหนดจำนวนกิจกรรมขั้นต่ำแยกตามประเภทผู้เข้าร่วม (ไม่รวมแบบกลุ่ม)')
+        . '<form method="post" class="form" action="' . e(a_url(['a' => 'checkin_criteria_save'])) . '">' . csrf_field();
+
+    foreach ($types as $code => $label) {
+        $val = $criteria[$code] ?? 0;
+        echo '<div class="frow"><label for="min_' . e($code) . '">เกณฑ์ขั้นต่ำ: ' . e($label) . '</label>'
+            . '<div><input id="min_' . e($code) . '" name="min_' . e($code) . '" type="number" min="0" max="99" required value="' . $val . '">'
+            . '<p class="hint">จำนวนกิจกรรมขั้นต่ำที่ต้องเช็กอิน (และต้องผ่านกิจกรรมบังคับของประเภทนี้ครบทุกข้อ)</p></div></div>';
+    }
+    echo '<div class="actions"><button class="btn navy" type="submit" data-busy="กำลังบันทึก…">' . ui_icon('save', 17) . 'บันทึกเกณฑ์ผ่านงาน</button></div>'
+        . '</form></section>';
 
     // 3. รายชื่อผู้เข้าร่วมและสิทธิ์เกียรติบัตร (แบ่งหน้า 10 รายการ)
     $mTotal = count($members);
@@ -523,8 +551,9 @@ function checkins_qr_page(string $user): void
         a_redirect(['a' => 'checkins']);
     }
     $qrUrl = checkin_activity_qr_url($act);
-    $qrImg = qrcode_data_uri($qrUrl, 320);
     $place = checkin_activity_place($act);
+    $posterImg = qrcode_poster_data_uri($qrUrl, (string) ($act['title'] ?? ''), $place, (string) ($act['short_code'] ?? ''), 640);
+    $dlMeta = checkins_download_filename((string) ($act['title'] ?? ''), (string) ($act['code'] ?? ('activity-' . $id)), 'png');
     $types = checkin_participant_types();
     $mandLabels = [];
     foreach (checkin_parse_mandatory_types((string) ($act['mandatory_types'] ?? '')) as $mt) {
@@ -535,24 +564,23 @@ function checkins_qr_page(string $user): void
         . '<a class="btn ghost" href="' . e(a_url(['a' => 'checkins'])) . '">' . ui_icon('back', 16) . 'กลับรายการ</a>';
     admin_layout_start('ป้าย QR: ' . (string) $act['title'], $user, 'checkins');
     echo '<section class="panel">'
-        . ui_band('ticket', 'ป้าย QR Code สำหรับพิมพ์ติดหน้าจุดกิจกรรม', 'เลือกชนิดไฟล์ที่ต้องการดาวน์โหลด (PNG / SVG / PDF) เพื่อนำไปพิมพ์หรือใช้งาน', $rightBtns)
+        . ui_band('ticket', 'ป้าย QR Code สำหรับพิมพ์ติดหน้าจุดกิจกรรม', 'ป้ายมีชื่อกิจกรรม สถานที่ และรหัสสั้นครบถ้วน · บันทึกชื่อไฟล์ตามชื่อกิจกรรมอัตโนมัติ', $rightBtns)
         . '<div class="qr-poster">'
-        . '<h2>' . e((string) $act['title']) . '</h2>'
-        . ($place !== '' ? '<p class="qr-place">' . e($place) . '</p>' : '')
-        . '<img class="qr-img" src="' . e($qrImg) . '" width="280" height="280" alt="QR Code ' . e((string) $act['title']) . '">'
-        . '<form method="get" action="index.php" class="qr-dl-form">'
+        . '<img class="qr-poster-img" data-qr-poster-img src="' . e($posterImg) . '" width="360" height="480" alt="ป้าย QR Code ' . e((string) $act['title']) . '">'
+        . '<form method="get" action="index.php" class="qr-dl-form" data-qr-dl-form data-qr-filename="' . e($dlMeta['base']) . '">'
         . '<input type="hidden" name="a" value="checkin_qr_download">'
         . '<input type="hidden" name="id" value="' . $id . '">'
         . '<label class="sr-only" for="qr_fmt">เลือกชนิดไฟล์</label>'
         . '<select id="qr_fmt" name="fmt" class="ck-select">'
-        . '<option value="svg">ป้ายเวกเตอร์ SVG (.svg · มีชื่อกิจกรรมภาษาไทย)</option>'
-        . '<option value="png">ไฟล์รูปภาพ PNG (.png)</option>'
+        . '<option value="png">ไฟล์รูปภาพ PNG (.png · พร้อมชื่อกิจกรรม)</option>'
+        . '<option value="svg">ป้ายเวกเตอร์ SVG (.svg · คมชัดทุกขนาด)</option>'
         . '<option value="pdf">ไฟล์ PDF A4 (.pdf)</option>'
         . '</select>'
         . '<button type="submit" class="btn gold">' . ui_icon('file', 17) . 'ดาวน์โหลด</button>'
         . '<button type="button" class="btn navy" data-print-page>' . ui_icon('eye', 17) . 'พิมพ์ป้าย (A4)</button>'
         . '</form>'
         . '<div class="qr-meta">'
+        . '<p><strong>ชื่อไฟล์ที่บันทึก:</strong> <code>' . e($dlMeta['base']) . '</code></p>'
         . '<p><strong>รหัสสั้น (กรณีพิมพ์กรอก):</strong> <code>' . e((string) $act['short_code']) . '</code></p>'
         . '<p><strong>รหัส QR:</strong> <code>' . e((string) $act['code']) . '</code></p>'
         . '<p><strong>ลิงก์เช็กอิน:</strong> <a href="' . e($qrUrl) . '" target="_blank" rel="noopener">' . e($qrUrl) . '</a></p>'
@@ -747,7 +775,7 @@ function checkins_donut_svg(array $segments, int $total): string
     return '<svg class="ck-donut-svg" viewBox="0 0 120 120" width="150" height="150" role="img" aria-label="สัดส่วนผู้เข้าร่วมกิจกรรม">'
         . $circles
         . '<text x="60" y="56" text-anchor="middle" font-size="20" font-weight="800" fill="#101f46">' . number_format($total) . '</text>'
-        . '<text x="60" y="73" text-anchor="middle" font-size="10" font-weight="700" fill="#55627a">เช็กอิน</text>'
+        . '<text x="60" y="73" text-anchor="middle" font-size="10" font-weight="700" fill="#55627a">คน</text>'
         . '</svg>';
 }
 
@@ -815,40 +843,100 @@ function checkins_dashboard_page(string $user): void
         . ($hasFilter ? '<a class="btn ghost" href="' . e(a_url(['a' => 'checkin_dashboard'])) . '">ล้างตัวกรอง</a>' : '')
         . '</div></form>'
 
-        // 1. KPIs (4 การ์ด)
+        // 1. KPIs (4 การ์ด — เน้นจำนวนผู้ใช้ทั้งหมดและจำนวนผู้ใช้ที่เข้าร่วม)
         . '<div class="ck-kpi-grid">'
-        . '<div class="ck-kpi gold"><span class="ck-kpi-label">1. ยอดเช็กอิน (ตามตัวกรอง)</span><b class="ck-kpi-val">' . number_format((int) $data['total_checkins']) . '</b><span class="ck-kpi-sub">QR ' . (int) $data['by_method']['qr'] . ' · รหัสสั้น ' . (int) $data['by_method']['manual'] . ' · แอดมิน ' . (int) $data['by_method']['admin'] . '</span></div>'
-        . '<div class="ck-kpi"><span class="ck-kpi-label">ผู้เข้าร่วมไม่ซ้ำคน</span><b class="ck-kpi-val">' . number_format((int) $data['unique_attendees']) . '</b><span class="ck-kpi-sub">จากผู้สมัคร ' . number_format((int) $data['eligible_members']) . ' คน</span></div>'
-        . '<div class="ck-kpi ok"><span class="ck-kpi-label">ผ่านเกณฑ์เกียรติบัตร</span><b class="ck-kpi-val">' . number_format((int) $data['passed_members']) . '</b><span class="ck-kpi-sub">คิดเป็น ' . $passRate . '% ของผู้สมัคร</span></div>'
-        . '<div class="ck-kpi"><span class="ck-kpi-label">กิจกรรมที่มีการเช็กอิน</span><b class="ck-kpi-val">' . number_format((int) $data['active_act_count']) . ' / ' . number_format((int) $data['total_act_count']) . '</b><span class="ck-kpi-sub">กิจกรรมในระบบ</span></div>'
+        . '<div class="ck-kpi"><span class="ck-kpi-label">ผู้ใช้ทั้งหมด (ผู้ลงทะเบียน)</span><b class="ck-kpi-val">' . number_format((int) $data['eligible_members']) . '</b><span class="ck-kpi-sub">คน (ไม่รวมผู้สมัครแบบกลุ่ม)</span></div>'
+        . '<div class="ck-kpi gold"><span class="ck-kpi-label">ผู้ใช้ที่เข้าร่วมกิจกรรมแล้ว</span><b class="ck-kpi-val">' . number_format((int) $data['unique_attendees']) . '</b><span class="ck-kpi-sub">คิดเป็น ' . ($data['eligible_members'] > 0 ? (int) round(($data['unique_attendees'] / $data['eligible_members']) * 100) : 0) . '% · เช็กอินสะสม ' . number_format((int) $data['total_checkins']) . ' ครั้ง</span></div>'
+        . '<div class="ck-kpi"><span class="ck-kpi-label">ผู้ใช้ที่ยังไม่เข้าร่วม</span><b class="ck-kpi-val">' . number_format((int) $data['not_attended']) . '</b><span class="ck-kpi-sub">คิดเป็น ' . ($data['eligible_members'] > 0 ? (int) round(($data['not_attended'] / $data['eligible_members']) * 100) : 0) . '% ของผู้ใช้ทั้งหมด</span></div>'
+        . '<div class="ck-kpi ok"><span class="ck-kpi-label">ผ่านเกณฑ์เกียรติบัตร</span><b class="ck-kpi-val">' . number_format((int) $data['passed_members']) . '</b><span class="ck-kpi-sub">คิดเป็น ' . $passRate . '% · กิจกรรมที่มีผู้เข้า ' . (int) $data['active_act_count'] . '/' . (int) $data['total_act_count'] . '</span></div>'
         . '</div></section>';
 
-    // 2. Trends (กราฟเส้นแนวโน้มการเช็กอินรายวัน)
+    // 2. Trends (กราฟเส้นแนวโน้มจำนวนผู้ใช้ที่เข้าร่วมรายวัน)
     echo '<section class="panel"><div class="band slim"><span class="band-ic">' . ui_icon('chart', 22) . '</span>'
-        . '<div class="band-t"><h2>2. แนวโน้มการเช็กอินรายวัน (Trends)</h2><p>จำนวนการเช็กอินแต่ละวันในช่วงวันที่ที่เลือก</p></div></div>'
+        . '<div class="band-t"><h2>2. แนวโน้มจำนวนผู้เข้าร่วมรายวัน (Trends)</h2><p>จำนวนผู้ใช้ (คน) ที่เช็กอินเข้าร่วมกิจกรรมในแต่ละวัน</p></div></div>'
         . '<div class="chart-wrap">' . ui_line_chart($data['trend_points']) . '</div></section>';
 
-    // 3. Comparisons & 4. Composition (2 คอลัมน์)
-    $maxComp = 1;
-    foreach ($data['comparisons'] as $c) {
-        if ((int) $c['count'] > $maxComp) {
-            $maxComp = (int) $c['count'];
-        }
+    // 3. สัดส่วนผู้ใช้ตามสถานที่ (By Venue) & 4. สัดส่วนผู้ใช้ที่เข้าร่วม (Composition) (2 คอลัมน์)
+    $venueColors = ['#101f46', '#d8b36a', '#1e7b46', '#2f519f', '#9c6b2f', '#5375c5'];
+    $venueSegments = [];
+    $venueUserTotal = 0;
+    $vIdx = 0;
+    foreach ($data['by_venue_users'] as $vName => $vCount) {
+        $cnt = (int) $vCount;
+        $venueUserTotal += $cnt;
+        $venueSegments[] = [
+            'label' => (string) $vName,
+            'count' => $cnt,
+            'color' => $venueColors[$vIdx % count($venueColors)],
+            'cls'   => 'dot-v' . ($vIdx % count($venueColors)),
+        ];
+        $vIdx++;
     }
     $palette = ['individual' => '#101f46', 'presenter' => '#d8b36a', 'booth' => '#1e7b46'];
     $segments = [];
     foreach ($types as $code => $label) {
         $segments[] = [
             'label' => $label,
-            'count' => (int) ($data['by_type'][$code] ?? 0),
+            'count' => (int) ($data['by_type_users'][$code] ?? 0),
             'color' => $palette[$code] ?? '#5375c5',
             'cls'   => 'dot-' . $code,
         ];
     }
 
     echo '<div class="cols">'
-        . '<section class="panel"><div class="band slim"><span class="band-ic">' . ui_icon('star', 20) . '</span>'
-        . '<div class="band-t"><h2>3. เปรียบเทียบรายกิจกรรม (Comparisons)</h2><p>คลิกกิจกรรมเพื่อดูรายชื่อผู้เข้าร่วมเฉพาะกิจกรรมนั้น</p></div></div><div class="pad">';
+        . '<section class="panel"><div class="band slim"><span class="band-ic">' . ui_icon('building', 20) . '</span>'
+        . '<div class="band-t"><h2>3. สัดส่วนผู้ใช้ตามสถานที่ (By Venue)</h2><p>จำนวนผู้ใช้ไม่ซ้ำคนในแต่ละสถานที่ · คลิกชื่อสถานที่เพื่อกรองข้อมูลเฉพาะสถานที่นั้น</p></div></div>'
+        . '<div class="pad ck-comp-wrap">';
+    if ($venueSegments === []) {
+        echo '<p class="muted">ยังไม่มีข้อมูลผู้เข้าร่วมแยกตามสถานที่ตามตัวกรองที่เลือก</p>';
+    } else {
+        echo checkins_donut_svg($venueSegments, $venueUserTotal) . '<div class="ck-legend">';
+        $vBase = max(1, $venueUserTotal);
+        foreach ($venueSegments as $seg) {
+            $pct = (int) round(($seg['count'] / $vBase) * 100);
+            $vFilterUrl = a_url(array_filter([
+                'a'           => 'checkin_dashboard',
+                'date_from'   => $f['dateFrom'],
+                'date_to'     => $f['dateTo'],
+                'venue'       => $seg['label'] === 'ไม่ระบุสถานที่' ? '' : $seg['label'],
+                'type'        => $f['type'],
+                'method'      => $f['method'],
+                'q'           => $f['q'],
+            ]));
+            echo '<div class="ck-leg-row"><span class="ck-dot ' . e($seg['cls']) . '"></span>'
+                . '<a class="ck-leg-label ck-link-title" href="' . e($vFilterUrl) . '">' . e($seg['label']) . '</a>'
+                . '<b>' . number_format($seg['count']) . ' คน (' . $pct . '%)</b></div>';
+        }
+        echo '</div>';
+    }
+    echo '</div></section>'
+        . '<section class="panel"><div class="band slim"><span class="band-ic">' . ui_icon('users', 20) . '</span>'
+        . '<div class="band-t"><h2>4. สัดส่วนผู้ใช้ที่เข้าร่วม (Composition)</h2><p>นับจำนวนผู้ใช้ (คน) แยกตามประเภทผู้เข้าร่วม และช่องทางการเช็กอิน</p></div></div>'
+        . '<div class="pad ck-comp-wrap">'
+        . checkins_donut_svg($segments, (int) $data['unique_attendees'])
+        . '<div class="ck-legend">';
+    $totUsers = max(1, (int) $data['unique_attendees']);
+    foreach ($segments as $seg) {
+        $pct = (int) $data['unique_attendees'] > 0 ? (int) round(($seg['count'] / $totUsers) * 100) : 0;
+        echo '<div class="ck-leg-row"><span class="ck-dot ' . e($seg['cls']) . '"></span>'
+            . '<span class="ck-leg-label">' . e($seg['label']) . '</span>'
+            . '<b>' . number_format($seg['count']) . ' คน (' . $pct . '%)</b></div>';
+    }
+    echo '<div class="ck-method-strip">'
+        . '<span class="pill">สแกน QR: ' . number_format((int) $data['by_method']['qr']) . '</span>'
+        . '<span class="pill">รหัสสั้น: ' . number_format((int) $data['by_method']['manual']) . '</span>'
+        . '<span class="pill">แอดมิน: ' . number_format((int) $data['by_method']['admin']) . '</span>'
+        . '</div></div></div></section></div>';
+
+    // 5. เปรียบเทียบรายกิจกรรม (Comparisons) (เต็มความกว้าง)
+    $maxComp = 1;
+    foreach ($data['comparisons'] as $c) {
+        if ((int) $c['count'] > $maxComp) {
+            $maxComp = (int) $c['count'];
+        }
+    }
+    echo '<section class="panel"><div class="band slim"><span class="band-ic">' . ui_icon('star', 20) . '</span>'
+        . '<div class="band-t"><h2>5. เปรียบเทียบรายกิจกรรม (Comparisons)</h2><p>จำนวนผู้ใช้ (คน) ที่เข้าร่วมแต่ละกิจกรรม · คลิกเพื่อดูรายชื่อ</p></div></div><div class="pad">';
     if ($data['comparisons'] === []) {
         echo '<p class="muted">ยังไม่มีข้อมูลการเช็กอินตามตัวกรองที่เลือก</p>';
     } else {
@@ -857,31 +945,14 @@ function checkins_dashboard_page(string $user): void
             echo '<a class="ck-dash-row" href="' . e(a_url(['a' => 'checkin_activity_detail', 'id' => (int) $c['id']])) . '">'
                 . '<div class="ck-dash-name"><b>' . e((string) $c['title']) . '</b>'
                 . ((string) $c['place'] !== '' ? '<small>' . e((string) $c['place']) . '</small>' : '') . '</div>'
-                . '<progress class="ck-prog" value="' . (int) $c['count'] . '" max="' . $maxComp . '" aria-label="จำนวนเช็กอิน"></progress>'
+                . '<progress class="ck-prog" value="' . (int) $c['count'] . '" max="' . $maxComp . '" aria-label="จำนวนผู้เข้าร่วม"></progress>'
                 . '<span class="ck-dash-count">' . number_format((int) $c['count']) . ' คน ' . ui_icon('chevron', 15) . '</span></a>';
         }
         echo '</div>';
     }
-    echo '</div></section>'
-        . '<section class="panel"><div class="band slim"><span class="band-ic">' . ui_icon('users', 20) . '</span>'
-        . '<div class="band-t"><h2>4. สัดส่วนผู้เข้าร่วม (Composition)</h2><p>แยกตามประเภทผู้เข้าร่วมและช่องทางการเช็กอิน</p></div></div>'
-        . '<div class="pad ck-comp-wrap">'
-        . checkins_donut_svg($segments, (int) $data['total_checkins'])
-        . '<div class="ck-legend">';
-    $tot = max(1, (int) $data['total_checkins']);
-    foreach ($segments as $seg) {
-        $pct = (int) $data['total_checkins'] > 0 ? (int) round(($seg['count'] / $tot) * 100) : 0;
-        echo '<div class="ck-leg-row"><span class="ck-dot ' . e($seg['cls']) . '"></span>'
-            . '<span class="ck-leg-label">' . e($seg['label']) . '</span>'
-            . '<b>' . number_format($seg['count']) . ' (' . $pct . '%)</b></div>';
-    }
-    echo '<div class="ck-method-strip">'
-        . '<span class="pill">สแกน QR: ' . number_format((int) $data['by_method']['qr']) . '</span>'
-        . '<span class="pill">รหัสสั้น: ' . number_format((int) $data['by_method']['manual']) . '</span>'
-        . '<span class="pill">แอดมิน: ' . number_format((int) $data['by_method']['admin']) . '</span>'
-        . '</div></div></div></section></div>';
+    echo '</div></section>';
 
-    // 5. ตารางบันทึกการเช็กอินละเอียดทั้งหมดตามตัวกรอง (แบ่งหน้า 15 รายการ)
+    // 6. ตารางบันทึกการเช็กอินละเอียดทั้งหมดตามตัวกรอง (แบ่งหน้า 15 รายการ)
     $records = $data['records'];
     $rTotal = count($records);
     $rPer = 15;
