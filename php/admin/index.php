@@ -1163,9 +1163,10 @@ if ($action === 'settings') {
 }
 
 if ($action === 'users') {
-    $admins =db_all('SELECT id, username, created_at FROM admins ORDER BY id');
+    $admins = db_all('SELECT id, username, created_at FROM admins ORDER BY id');
+    $addBtn = '<button type="button" class="btn gold" data-modal-open="add-admin-modal">' . ui_icon('plus', 17) . 'เพิ่มผู้ดูแลระบบ</button>';
     admin_layout_start('ผู้ดูแลระบบ', $user, 'users');
-    echo '<section class="panel">' . ui_band('users', 'จัดการผู้ดูแลระบบ', 'เพิ่ม ลบ และเปลี่ยนรหัสผ่านของผู้ดูแล')
+    echo '<section class="panel">' . ui_band('users', 'จัดการผู้ดูแลระบบ', 'เพิ่ม ลบ และเปลี่ยนรหัสผ่านของผู้ดูแล', $addBtn)
         . '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">#</th><th>ชื่อผู้ใช้</th><th class="c">สร้างเมื่อ</th><th class="c">จัดการ</th></tr></thead><tbody>';
     foreach ($admins as $i => $a) {
         $self = $a['username'] === $user;
@@ -1174,19 +1175,23 @@ if ($action === 'users') {
             . ($self ? '—' : admin_delete_link('users', (int) $a['id'], 'ผู้ดูแลระบบ "' . $a['username'] . '"', 'mini red', ui_icon('trash', 15) . 'ลบ'))
             . '</td></tr>';
     }
-    echo '</tbody></table></div></section><div class="cols">'
-        . '<section class="panel"><div class="band slim"><div class="band-t"><h2>เพิ่มผู้ดูแลระบบ</h2></div></div>'
-        . '<form method="post" class="form" action="' . e(a_url(['a' => 'user_add'])) . '">' . csrf_field()
-        . '<div class="frow"><label for="u_name">ชื่อผู้ใช้</label><div><input id="u_name" name="username" required maxlength="60" autocomplete="off"></div></div>'
-        . '<div class="frow"><label for="u_pw">รหัสผ่าน (อย่างน้อย 10 ตัว)</label><div><input id="u_pw" name="password" type="password" required autocomplete="new-password"></div></div>'
-        . '<div class="frow"><label for="u_pw2">ยืนยันรหัสผ่าน</label><div><input id="u_pw2" name="password2" type="password" required autocomplete="new-password"></div></div>'
-        . '<div class="actions"><button class="btn navy" type="submit" data-busy="กำลังบันทึก…">' . ui_icon('plus', 17) . 'เพิ่มผู้ดูแล</button></div></form></section>'
+    echo '</tbody></table></div></section>'
         . '<section class="panel"><div class="band slim"><div class="band-t"><h2>เปลี่ยนรหัสผ่านของฉัน</h2></div></div>'
         . '<form method="post" class="form" action="' . e(a_url(['a' => 'user_pw'])) . '">' . csrf_field()
         . '<div class="frow"><label for="p_cur">รหัสผ่านปัจจุบัน</label><div><input id="p_cur" name="current" type="password" required autocomplete="current-password"></div></div>'
         . '<div class="frow"><label for="p_new">รหัสผ่านใหม่</label><div><input id="p_new" name="password" type="password" required autocomplete="new-password"></div></div>'
         . '<div class="frow"><label for="p_new2">ยืนยันรหัสผ่านใหม่</label><div><input id="p_new2" name="password2" type="password" required autocomplete="new-password"></div></div>'
-        . '<div class="actions"><button class="btn navy" type="submit" data-busy="กำลังบันทึก…">' . ui_icon('save', 17) . 'เปลี่ยนรหัสผ่าน</button></div></form></section></div>';
+        . '<div class="actions"><button class="btn navy" type="submit" data-busy="กำลังบันทึก…">' . ui_icon('save', 17) . 'เปลี่ยนรหัสผ่าน</button></div></form></section>'
+        . '<dialog id="add-admin-modal" class="adm-modal" aria-labelledby="add-admin-title">'
+        . '<div class="adm-modal-card">'
+        . '<div class="band slim"><span class="band-ic">' . ui_icon('plus', 20) . '</span><div class="band-t"><h2 id="add-admin-title">เพิ่มผู้ดูแลระบบ</h2></div>'
+        . '<div class="band-r"><button type="button" class="modal-x" data-modal-close aria-label="ปิดหน้าต่าง">' . ui_icon('x', 18) . '</button></div></div>'
+        . '<form method="post" class="form" action="' . e(a_url(['a' => 'user_add'])) . '">' . csrf_field()
+        . '<div class="frow"><label for="u_name">ชื่อผู้ใช้ <span class="req">*</span></label><div><input id="u_name" name="username" required maxlength="60" autocomplete="off" placeholder="a-z, 0-9, _ . - (3–60 ตัว)"></div></div>'
+        . '<div class="frow"><label for="u_pw">รหัสผ่าน (อย่างน้อย 10 ตัว) <span class="req">*</span></label><div><input id="u_pw" name="password" type="password" required minlength="10" autocomplete="new-password"></div></div>'
+        . '<div class="frow"><label for="u_pw2">ยืนยันรหัสผ่าน <span class="req">*</span></label><div><input id="u_pw2" name="password2" type="password" required minlength="10" autocomplete="new-password"></div></div>'
+        . '<div class="actions"><button class="btn gold" type="submit" data-busy="กำลังบันทึก…">' . ui_icon('plus', 17) . 'เพิ่มผู้ดูแล</button>'
+        . '<button type="button" class="btn ghost" data-modal-close>ยกเลิก</button></div></form></div></dialog>';
     admin_layout_end();
     exit;
 }

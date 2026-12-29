@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 $contact = site_contact();
+$footerVenues = site_venues();
 ?>
   </main>
   <footer class="bg-royal-footer footer-tech relative overflow-hidden">
@@ -28,13 +29,28 @@ $contact = site_contact();
           <span class="text-gold-champagne"><?= render_icon('cal', 17) ?></span>
           <?= e(t(SITE['dateTH'], SITE['dateEN'])) ?>
         </p>
-        <p class="text-pearl-soft flex gap-2 text-sm leading-relaxed">
-          <span class="text-gold-champagne"><?= render_icon('pin', 17) ?></span>
-          <span>
-            <?= e($contact['venue_name']) ?><br>
-            <?= e($contact['venue_org']) ?>
-          </span>
-        </p>
+        <?php if ($footerVenues !== []): ?>
+          <?php foreach ($footerVenues as $fv): ?>
+            <p class="text-pearl-soft mb-2 flex gap-2 text-sm leading-relaxed">
+              <span class="text-gold-champagne shrink-0"><?= render_icon('pin', 17) ?></span>
+              <span>
+                <?= e($fv['name']) ?>
+                <?php if ($fv['org'] !== ''): ?><br><?= e($fv['org']) ?><?php endif; ?>
+                <?php if ($fv['map_url'] !== ''): ?>
+                  <br><a class="footer-link text-xs" href="<?= e($fv['map_url']) ?>" target="_blank" rel="noopener"><?= e(t('ดูแผนที่', 'View map')) ?></a>
+                <?php endif; ?>
+              </span>
+            </p>
+          <?php endforeach; ?>
+        <?php else: ?>
+          <p class="text-pearl-soft flex gap-2 text-sm leading-relaxed">
+            <span class="text-gold-champagne"><?= render_icon('pin', 17) ?></span>
+            <span>
+              <?= e($contact['venue_name']) ?><br>
+              <?= e($contact['venue_org']) ?>
+            </span>
+          </p>
+        <?php endif; ?>
       </div>
       <div>
         <h2 class="text-gold-champagne mb-3 font-bold"><?= e(t('ติดต่อเรา', 'Contact Us')) ?></h2>
