@@ -283,8 +283,29 @@
   }
 
   document.addEventListener('click', function (ev) {
-    if (ev.target && ev.target.closest && ev.target.closest('[data-print-page]')) {
+    if (!ev.target) return;
+    if (ev.target.closest && ev.target.closest('[data-print-page]')) {
       window.print();
+      return;
+    }
+    var openBtn = ev.target.closest && ev.target.closest('[data-modal-open]');
+    if (openBtn) {
+      var dlg = document.getElementById(openBtn.getAttribute('data-modal-open') || '');
+      if (dlg && typeof dlg.showModal === 'function') {
+        dlg.showModal();
+        var first = dlg.querySelector('input:not([type="hidden"])');
+        if (first) first.focus();
+      }
+      return;
+    }
+    var closeBtn = ev.target.closest && ev.target.closest('[data-modal-close]');
+    if (closeBtn) {
+      var parentDlg = closeBtn.closest('dialog');
+      if (parentDlg) parentDlg.close();
+      return;
+    }
+    if (ev.target.tagName === 'DIALOG' && ev.target.classList.contains('adm-modal')) {
+      ev.target.close();
     }
   });
 })();

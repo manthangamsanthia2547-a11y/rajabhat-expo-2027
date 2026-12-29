@@ -6,6 +6,7 @@ $sent = query_str('sent') === '1';
 $errors = $contactResult['errors'] ?? [];
 $old = $contactResult['old'] ?? [];
 $venues = event_info()['venues'] ?? [];
+$siteVenues = site_venues();
 $contact = site_contact();
 
 echo render_page_start(
@@ -25,14 +26,33 @@ echo render_page_start(
         <p class="contact-info-value"><?= e(t(SITE['dateTH'], SITE['dateEN'])) ?></p>
       </div>
     </div>
-    <div class="contact-info-item">
-      <span class="contact-info-icon"><?= render_icon('pin', 20) ?></span>
-      <div>
-        <p class="contact-info-label"><?= e(t('สถานที่หลัก', 'Main venue')) ?></p>
-        <p class="contact-info-value"><?= e($contact['venue_name']) ?></p>
-        <p class="contact-info-sub"><?= e($contact['venue_org']) ?></p>
+    <?php if ($siteVenues !== []): ?>
+      <?php foreach ($siteVenues as $idx => $sv): ?>
+        <div class="contact-info-item">
+          <span class="contact-info-icon"><?= render_icon('pin', 20) ?></span>
+          <div>
+            <?php if ($idx === 0): ?>
+              <p class="contact-info-label"><?= e(count($siteVenues) > 1 ? t('สถานที่จัดงาน', 'Venues') : t('สถานที่หลัก', 'Main venue')) ?></p>
+            <?php endif; ?>
+            <p class="contact-info-value"><?= e($sv['name']) ?></p>
+            <?php if ($sv['org'] !== ''): ?><p class="contact-info-sub"><?= e($sv['org']) ?></p><?php endif; ?>
+            <?php if ($sv['address'] !== ''): ?><p class="contact-info-sub"><?= e($sv['address']) ?></p><?php endif; ?>
+            <?php if ($sv['map_url'] !== ''): ?>
+              <p class="contact-info-sub"><a class="footer-link" href="<?= e($sv['map_url']) ?>" target="_blank" rel="noopener"><?= e(t('เปิดแผนที่ Google Maps', 'Open in Google Maps')) ?></a></p>
+            <?php endif; ?>
+          </div>
+        </div>
+      <?php endforeach; ?>
+    <?php else: ?>
+      <div class="contact-info-item">
+        <span class="contact-info-icon"><?= render_icon('pin', 20) ?></span>
+        <div>
+          <p class="contact-info-label"><?= e(t('สถานที่หลัก', 'Main venue')) ?></p>
+          <p class="contact-info-value"><?= e($contact['venue_name']) ?></p>
+          <p class="contact-info-sub"><?= e($contact['venue_org']) ?></p>
+        </div>
       </div>
-    </div>
+    <?php endif; ?>
 
     <?= render_contact_lines($contact, 'contact-lines') ?>
     <?php if ($venues): ?>
