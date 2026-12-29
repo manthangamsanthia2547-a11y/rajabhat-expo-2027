@@ -533,6 +533,9 @@ tr:has(.status.off) .thumb{opacity:.5}
 .ck-prog::-webkit-progress-bar{background:#eaeff7;border-radius:999px}
 .ck-prog::-webkit-progress-value{background:linear-gradient(90deg,var(--navy),var(--gold));border-radius:999px}
 .ck-prog::-moz-progress-bar{background:linear-gradient(90deg,var(--navy),var(--gold));border-radius:999px}
+.ck-comp-col-bar{width:34%;min-width:180px}
+.ck-comp-bar{display:flex;align-items:center;gap:.65rem}
+.ck-comp-pct{min-width:2.8rem;text-align:right;font-size:.85rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .ck-dash-count{font-weight:800;color:var(--navy);white-space:nowrap;display:inline-flex;align-items:center;gap:.35rem}
 .ck-link-title{color:var(--navy);text-decoration:none;font-weight:700}
 .ck-link-title:hover{color:var(--blue);text-decoration:underline}
@@ -556,6 +559,14 @@ tr:has(.status.off) .thumb{opacity:.5}
 .dot-v3{background:#2f519f}
 .dot-v4{background:#9c6b2f}
 .dot-v5{background:#5375c5}
+.dot-cat-researcher{background:#101f46}
+.dot-cat-lecturer{background:#d8b36a}
+.dot-cat-university{background:#1e7b46}
+.dot-cat-private_sector{background:#2f519f}
+.dot-cat-government{background:#9c6b2f}
+.dot-cat-school_student{background:#5375c5}
+.dot-cat-general_public{background:#0ea5e9}
+.dot-cat-unspecified{background:#94a3b8}
 .ck-method-strip{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.45rem;padding-top:.65rem;border-top:1px solid var(--line)}
 @media (max-width:720px){.ck-dash-row{grid-template-columns:1fr auto}.ck-prog{display:none}.ck-f-wide{grid-column:auto}}
 /* หน้าต่างป๊อปอัป (Modal) ในหลังบ้าน */

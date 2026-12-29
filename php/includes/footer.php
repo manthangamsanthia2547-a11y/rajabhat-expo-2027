@@ -34,10 +34,11 @@ $footerVenues = site_venues();
             <p class="text-pearl-soft mb-2 flex gap-2 text-sm leading-relaxed">
               <span class="text-gold-champagne shrink-0"><?= render_icon('pin', 17) ?></span>
               <span>
-                <?= e($fv['name']) ?>
-                <?php if ($fv['org'] !== ''): ?><br><?= e($fv['org']) ?><?php endif; ?>
+                <?php if ($fv['org'] !== ''): ?><?= e($fv['org']) ?><br><?php endif; ?>
                 <?php if ($fv['map_url'] !== ''): ?>
-                  <br><a class="footer-link text-xs" href="<?= e($fv['map_url']) ?>" target="_blank" rel="noopener"><?= e(t('ดูแผนที่', 'View map')) ?></a>
+                  <a class="footer-link" href="<?= e($fv['map_url']) ?>" target="_blank" rel="noopener"><?= e($fv['name']) ?></a>
+                <?php else: ?>
+                  <?= e($fv['name']) ?>
                 <?php endif; ?>
               </span>
             </p>
@@ -46,8 +47,12 @@ $footerVenues = site_venues();
           <p class="text-pearl-soft flex gap-2 text-sm leading-relaxed">
             <span class="text-gold-champagne"><?= render_icon('pin', 17) ?></span>
             <span>
-              <?= e($contact['venue_name']) ?><br>
-              <?= e($contact['venue_org']) ?>
+              <?php if ($contact['venue_org'] !== ''): ?><?= e($contact['venue_org']) ?><br><?php endif; ?>
+              <?php if ($contact['map_url'] !== ''): ?>
+                <a class="footer-link" href="<?= e($contact['map_url']) ?>" target="_blank" rel="noopener"><?= e($contact['venue_name']) ?></a>
+              <?php else: ?>
+                <?= e($contact['venue_name']) ?>
+              <?php endif; ?>
             </span>
           </p>
         <?php endif; ?>
@@ -56,7 +61,7 @@ $footerVenues = site_venues();
         <h2 class="text-gold-champagne mb-3 font-bold"><?= e(t('ติดต่อเรา', 'Contact Us')) ?></h2>
         <p class="text-pearl-soft text-sm"><?= e(pt('footer_contact')) ?></p>
         <a class="footer-link mt-1 inline-flex min-h-9 items-center text-sm" href="<?= e(page_url('contact')) ?>"><?= e(pt('footer_contact_link')) ?></a>
-        <?= render_contact_lines($contact, 'footer-contact-lines') ?>
+        <?= render_contact_lines(['map_url' => ''] + $contact, 'footer-contact-lines') ?>
         <?php if (($channels = site_channels()) !== []): ?>
         <ul class="qr-list" aria-label="<?= e(t('QR Code ช่องทางติดต่อ', 'Contact QR codes')) ?>">
           <?php foreach ($channels as $c): ?>
