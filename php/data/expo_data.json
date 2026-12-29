@@ -48,7 +48,7 @@
     {
       "day": 13,
       "time": "ตามกำหนดการ",
-      "title": "พิธีเปิด \"ราชภัฏสืบศิลป์\"",
+      "title": "พิธีเปิด \"ราชภัฏรวมศิลป์ ถิ่นไทยร่วมสมัย\"",
       "cat": "กิจกรรม",
       "venue": "ลานอนุสาวรีย์ท้าวสุรนารี",
       "host": "",
@@ -277,27 +277,33 @@
   "highlights": [
     {
       "title": "พิธีเปิด & ปาฐกถาพิเศษ",
-      "desc": "Opening & Keynote โดยผู้บริหารระดับชาติ/นานาชาติ"
+      "desc": "Opening & Keynote โดยผู้บริหารระดับชาติ/นานาชาติ",
+      "url": "index.php?page=schedule"
     },
     {
       "title": "นิทรรศการวิจัยและนวัตกรรม",
-      "desc": "ผลงานวิจัยเด่นจากทั่วภาคอีสาน + Innovation Pavilion"
+      "desc": "ผลงานวิจัยเด่นจากทั่วภาคอีสาน + Innovation Pavilion",
+      "url": "index.php?page=exhibition"
     },
     {
       "title": "เวทีเชื่อมโยงชุมชน",
-      "desc": "ภูมิปัญญาอีสานสู่อนาคต & Research Clinic"
+      "desc": "ภูมิปัญญาอีสานสู่อนาคต & Research Clinic",
+      "url": "index.php?page=conference"
     },
     {
       "title": "กิจกรรมเยาวชน & การเรียนรู้",
-      "desc": "ประกวดโครงงาน, VR, สื่อสร้างสรรค์"
+      "desc": "ประกวดโครงงาน, VR, สื่อสร้างสรรค์",
+      "url": "index.php?page=exhibition"
     },
     {
       "title": "พิธีปิด & มอบรางวัล",
-      "desc": "Young Researcher Award และพิธีลงนาม MOU"
+      "desc": "Young Researcher Award และพิธีลงนาม MOU",
+      "url": "index.php?page=schedule"
     },
     {
       "title": "กิจกรรมเสริมพิเศษ",
-      "desc": "Networking Night & Cultural Showcase"
+      "desc": "Networking Night & Cultural Showcase",
+      "url": "index.php?page=schedule"
     }
   ],
   "activities": [

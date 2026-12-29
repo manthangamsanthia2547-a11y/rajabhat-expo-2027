@@ -76,12 +76,13 @@ const ADMIN_ENTITIES = [
         'type'      => 'highlight',
         'new_order' => 'bottom',
         'order_by'  => 'sort_order ASC, id ASC',
-        'columns'   => [['title', 'หัวข้อ', 'text'], ['description', 'คำอธิบาย', 'text'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
+        'columns'   => [['title', 'หัวข้อ', 'text'], ['description', 'คำอธิบาย', 'text'], ['url', 'ลิงก์', 'link'], ['published', 'สถานะ', 'status'], ['updated_at', 'อัปเดต', 'date']],
         'preview'   => [null, null],
         'i18n'      => ['title', 'description'],
         'fields'    => [
             ['title',       'หัวข้อ',   'text',     300, true],
             ['description', 'คำอธิบาย', 'textarea', 1000, false],
+            ['url',         'กดการ์ดแล้วไปที่ (ไม่บังคับ)', 'link', 500, false],
         ],
     ],
     'registrations' => [
@@ -406,4 +407,20 @@ function admin_expand_i18n(array $e): array
     }
     $e['fields'] = $fields;
     return $e;
+}
+
+/** ตัวเลือกหน้าในเว็บของช่องลิงก์ (ชุดเดียวกับหน้าเมนู) · admin.js ใส่ค่าที่เลือกลงช่อง $for และซ่อนช่องนั้นเมื่อไม่ได้เลือก "ลิงก์อื่น" */
+function link_page_select(string $for, string $label, string $val): string
+{
+    $pages = array_column(ADMIN_ENTITIES['menu']['fields'], 3, 0)['page'];
+    unset($pages['url']);
+    $opts = ['' => 'ไม่มีลิงก์ (กดไม่ได้)'];
+    foreach ($pages as $page => $name) {
+        $opts['index.php' . ($page === 'home' ? '' : '?page=' . $page)] = $name;
+    }
+    $h = '<select class="pubsel" data-link-for="' . e($for) . '" aria-label="' . e($label) . '" hidden>';
+    foreach ($opts as $v => $name) {
+        $h .= '<option value="' . e((string) $v) . '"' . ((string) $v === $val ? ' selected' : '') . '>' . e($name) . '</option>';
+    }
+    return $h . '<option value="other"' . (isset($opts[$val]) ? '' : ' selected') . '>ลิงก์อื่น (วางเอง)</option></select>';
 }

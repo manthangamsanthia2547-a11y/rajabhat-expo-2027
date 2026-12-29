@@ -341,7 +341,7 @@ function checkins_list_page(string $user): void
     $createBtn = '<a class="btn ghost" href="' . e(a_url(['a' => 'checkin_dashboard'])) . '">' . ui_icon('chart', 17) . 'แดชบอร์ดวิเคราะห์</a> '
         . '<a class="btn gold" href="' . e(a_url(['a' => 'checkin_edit'])) . '">' . ui_icon('plus', 17) . 'สร้างกิจกรรม / QR ใหม่</a>';
     echo '<section class="panel">'
-        . ui_band('chart', 'แดชบอร์ดสรุปการเข้าร่วมกิจกรรม', 'ภาพรวมจำนวนกิจกรรม ยอดเช็กอิน และสิทธิ์รับเกียรติบัตร', $createBtn)
+        . ui_band('chart', 'แดชบอร์ดสรุปการเข้าร่วมกิจกรรม', 'ภาพรวมจำนวนกิจกรรม ยอดเช็กอิน และสิทธิ์รับเกียรติบัตร')
         . '<div class="ck-kpi-grid">'
         . '<div class="ck-kpi"><span class="ck-kpi-label">กิจกรรมทั้งหมด</span><b class="ck-kpi-val">' . number_format((int) $dash['total_activities']) . '</b><span class="ck-kpi-sub">เปิดรับสแกน ' . number_format((int) $dash['active_activities']) . ' กิจกรรม</span></div>'
         . '<div class="ck-kpi gold"><span class="ck-kpi-label">ยอดเช็กอินสะสม</span><b class="ck-kpi-val">' . number_format((int) $dash['total_checkins']) . '</b><span class="ck-kpi-sub">รวมทุกจุดกิจกรรม (ครั้ง)</span></div>'

@@ -51,6 +51,7 @@
 }
 /* restore per-page image framing now that headers have 3 background layers (wash, veil, photo) */
 .page-header-banner.page-header-banner.page-header-conference{background-position:center,center,70% 88%}
+.page-header-banner.page-header-banner.page-header-about{background-position:center,center,right 46%}   /* เห็นยอดหลังคาหอประชุมครบ */
 .page-header-banner.page-header-banner.page-header-contact,
 .page-header-banner.page-header-banner.page-header-design-system{background-position:center,center,right center}
 @media (max-width:767px){

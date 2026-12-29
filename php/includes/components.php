@@ -133,7 +133,7 @@ function render_empty_state(bool $noData = false): string
 
 function render_highlights(bool $about = false): string
 {
-    global $isEn;
+    global $isEn, $lang;
     $data = expo_data();
     $items = $about ? ($data['activities'] ?? []) : ($data['highlights'] ?? []);
     $icons = ['mic', 'flask', 'people', 'grad', 'trophy', 'star'];
@@ -144,9 +144,20 @@ function render_highlights(bool $about = false): string
         $enTitle = HI_EN_TITLES[$i] ?? '';
         $enDesc  = $about ? ($item['desc'] ?? '') : (HI_EN_DESCS[$i] ?? ($item['desc'] ?? ''));
 
+        // มีลิงก์ = กดได้ทั้งการ์ด (ลิงก์อยู่ที่หัวข้อ แล้วขยายพื้นที่กดด้วย CSS) · หน้าในเว็บคงภาษาที่ผู้ชมเลือก
+        $title = e(t($item['title'] ?? '', $enTitle ?: ($item['title'] ?? '')));
+        $url = (string) ($item['url'] ?? '');
+        if ($url !== '') {
+            $external = (bool) preg_match('#^https?://#i', $url);
+            if ($lang !== 'th' && str_starts_with($url, 'index.php') && !str_contains($url, 'lang=')) {
+                $url .= (str_contains($url, '?') ? '&' : '?') . 'lang=' . $lang;
+            }
+            $title = '<a class="highlight-link" href="' . e($url) . '"' . ($external ? ' target="_blank" rel="noopener noreferrer"' : '') . '>' . $title . '</a>';
+        }
+
         $html .= '<div class="' . PANEL_CLASS . ' card-soft-hover highlight-card">'
             . '<span class="highlight-medallion">' . render_icon($icon, 24) . '</span>'
-            . '<h3 class="text-royal-ink text-[18.5px] leading-snug font-bold">' . e(t($item['title'] ?? '', $enTitle ?: ($item['title'] ?? ''))) . '</h3>'
+            . '<h3 class="text-royal-ink text-[18.5px] leading-snug font-bold">' . $title . '</h3>'
             . (!$about && !$isEn && $enTitle !== '' ? '<p class="highlight-en-label">' . e($enTitle) . '</p>' : '')
             . '<div class="highlight-diamond-rule" aria-hidden="true"><span></span><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 0.8L9.2 5L5 9.2L0.8 5Z" stroke="#d6ad68" stroke-width="1" fill="#fffaf0"/></svg><span></span></div>'
             . '<p class="highlight-desc">' . e(t($item['desc'] ?? '', $enDesc)) . '</p>'
@@ -166,7 +177,7 @@ function render_news_card(array $item): string
     $dateShort = preg_replace('/\s+\d{2}:\d{2}\s*น\.?$/u', '', $dateRaw) ?: $dateRaw;
     $title = (string) ($item['title'] ?? '');
     $desc = (string) ($item['desc'] ?? '');
-    $imgSrc = resolve_media($item['img'] ?? '') ?: MEDIA['heroBanner'];
+    $imgSrc = resolve_media($item['img'] ?? '');   // ข่าวที่ไม่มีรูป: ไม่ใส่รูปอื่นแทน
 
     $catIconMap = [
         'ประชาสัมพันธ์' => 'mic',
@@ -180,11 +191,14 @@ function render_news_card(array $item): string
     $catIcon = $catIconMap[$catRaw] ?? 'star';
 
     return '<article class="' . PANEL_CLASS . ' card-soft-hover news-card group flex min-w-0 flex-col overflow-hidden">'
-        . '<a href="' . e($url) . '" class="media-zoom-frame relative block overflow-hidden bg-[#f0f1f4]">'
-        . render_img($imgSrc, (string) ($item['alt'] ?? $title), 'news-thumb-img')
-        . '<span class="news-date-pill">' . render_icon('cal', 13) . '<span>' . e($dateShort) . '</span></span>'
-        . '</a>'
+        . ($imgSrc !== ''
+            ? '<a href="' . e($url) . '" class="media-zoom-frame relative block overflow-hidden bg-[#f0f1f4]">'
+                . render_img($imgSrc, (string) ($item['alt'] ?? $title), 'news-thumb-img')
+                . '<span class="news-date-pill">' . render_icon('cal', 13) . '<span>' . e($dateShort) . '</span></span>'
+                . '</a>'
+            : '')
         . '<div class="flex flex-1 flex-col p-5">'
+        . ($imgSrc === '' && $dateShort !== '' ? '<p class="text-muted-plum mb-2 flex items-center gap-1.5 text-sm font-bold">' . render_icon('cal', 14) . e($dateShort) . '</p>' : '')
         . '<h3 class="text-royal-ink text-[17px] leading-snug font-bold"><a class="transition-colors duration-200 hover:text-[#2b4990]" href="' . e($url) . '">' . e($title) . '</a></h3>'
         . '<p class="highlight-desc mt-2 line-clamp-2 text-[13.5px]">' . e($desc) . '</p>'
         . '<div class="news-card-footer mt-auto flex items-center justify-between gap-2 pt-3.5">'

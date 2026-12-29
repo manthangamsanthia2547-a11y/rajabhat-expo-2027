@@ -99,6 +99,11 @@
 }
 
 /* Ordered lists (e.g. 7 Stories, 6 Objectives) styled as numbered cards */
+/* เยื้องบรรทัดแรกเท่ากันทุกย่อหน้า (ยกเว้นย่อหน้าที่มีรูปหรือจัดกลาง) */
+.about-editorial-body .rich-body > p:not(:has(img)):not([style*="center"]):not([align="center"]) {
+  text-indent: 2em;
+}
+
 .about-editorial-body ol {
   counter-reset: about-ol;
   display: grid;

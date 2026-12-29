@@ -9,6 +9,7 @@ declare(strict_types=1);
 function ui_icon(string $name, int $size = 20): string
 {
     static $paths = [
+        'lock'     => '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
         'home'     => '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
         'news'     => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 12h10M7 16h10"/>',
         'mic'      => '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
@@ -24,6 +25,8 @@ function ui_icon(string $name, int $size = 20): string
         'trash'    => '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
         'eye'      => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
         'qr'       => '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>',
+        'moon'     => '<path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/>',
+        'sun'      => '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
         'power'    => '<path d="M12 3v9"/><path d="M6.5 6.5a8 8 0 1011 0"/>',
         'menu'     => '<path d="M4 7h16M4 12h16M4 17h16"/>',
         'save'     => '<path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M10 13l11-10"/>',
@@ -69,14 +72,48 @@ function ui_icon(string $name, int $size = 20): string
         . ($paths[$name] ?? '') . '</svg>';
 }
 
+/** ปุ่ม "ดูบนเว็บ" ของหน้ารายการ ไปยังหน้าเว็บที่แสดงข้อมูลนั้น */
+function admin_view_link(string $key, string $type = ''): string
+{
+    $page = match ($key) {
+        'events' => $type,
+        'news', 'categories' => 'news',
+        'speakers', 'documents', 'about' => $key,
+        'registrations' => 'register',
+        'stats', 'statgroups' => 'statistics',
+        'themes' => 'exhibition',
+        default => '',   // แบนเนอร์ ไฮไลต์ วิดีโอ เมนู และ QR อยู่ที่หน้าแรก
+    };
+    return '<a class="btn soft" target="_blank" rel="noopener" href="../index.php' . ($page !== '' ? '?page=' . e($page) : '') . '">' . ui_icon('external', 16) . 'ดูบนเว็บ</a>';
+}
+
+/** สีประจำเรื่อง (class c-* ใน admin.css) ของเมนู/หน้า · เรื่องเดียวกันใช้สีเดียวกันทุกที่ */
+function ui_topic(string $key): string
+{
+    return match (explode(':', $key)[0]) {
+        'events', 'speakers', 'themes', 'schedule', 'exhibition', 'conference' => 'c-sched',
+        'news', 'categories', 'documents' => 'c-news',
+        'members', 'checkins', 'registrations', 'register', 'register-start', 'login', 'certificates' => 'c-people',
+        'stats', 'statgroups', 'statistics' => 'c-view',
+        'pages', 'banners', 'highlights', 'videos', 'about', 'menu', 'channels', 'home', 'contact', 'common', 'cookie-policy' => 'c-pic',
+        default => 'c-none',
+    };
+}
+
 function admin_layout_start(string $title, ?string $user, string $active = ''): void
 {
-    $css = 'admin.css?v=' . (int) @filemtime(__DIR__ . '/admin.css');
+    // หน้าที่ใช้กรอกข้อมูลคงหน้าตาเดิม เปลี่ยนเฉพาะเมนูซ้ายกับแถบบน
+    $isForm = in_array($_GET['a'] ?? '', ['edit', 'page', 'settings', 'files', 'users', 'member', 'checkin_edit', 'checkin_member'], true);
+    $css = '';
+    $isDark = $user !== null && ($_COOKIE['admin_theme'] ?? '') === 'dark';   // ตั้งจากปุ่มในแถบบน (admin.js)
+    foreach (['admin.css', $user === null || !$isForm ? 'admin-look.css' : 'admin-shell.css', 'admin-dark.css'] as $file) {
+        $css .= '<link rel="stylesheet" href="' . $file . '?v=' . (int) @filemtime(__DIR__ . '/' . $file) . '">';
+    }
     echo '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex,nofollow">'
         . '<title>' . e($title) . ' · ระบบหลังบ้าน Rajabhat Expo 2027</title>'
-        . '<link rel="stylesheet" href="' . e($css) . '"></head><body class="' . ($user === null ? 'plain' : 'app') . '">';
+        . '' . $css . '</head><body class="' . ($user === null ? 'plain' : ($isForm ? 'app' : 'app one ' . ui_topic($active)) . ($isDark ? ' dark' : '')) . '">';
 
     if ($user === null) {
         echo '<main class="plain-wrap">';
@@ -94,12 +131,14 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
 
     echo '<input type="checkbox" id="navtoggle" class="navtoggle" aria-label="เปิด/ปิดเมนู">'
         . '<div class="layout"><aside class="sidebar"><div class="brand">'
-        . '<span class="brand-mark">' . ui_icon('shield', 26) . '</span>'
-        . '<span class="brand-text">ระบบบริหารจัดการ<br>เว็บไซต์ (Back office)</span></div><nav aria-label="เมนูหลัก">';
+        . '<img class="logo-light" src="../assets/media/brand/logo_rajabhat_expo_2027.png" alt="Rajabhat Expo 2027" width="586" height="240">'
+        . '<img class="logo-dark" src="../assets/media/brand/logo_rajabhat_expo_2027_white.png" alt="Rajabhat Expo 2027" width="586" height="240">'
+        . '<span class="brand-text">ระบบหลังบ้าน</span></div><nav aria-label="เมนูหลัก">';
 
-    // เมนูจัดเป็นกลุ่มตามส่วนของเว็บไซต์ · เมนูข้อมูลที่ไม่อยู่ในกลุ่มใดไปอยู่ "อื่น ๆ"
+    // เมนูซ้ายมีเฉพาะงานที่ใช้บ่อย ไม่มีเมนูย่อย · เรื่องย่อยเป็นแท็บด้านบนของหน้า
+    // ข้อความติดต่ออยู่ที่ไอคอนจดหมาย และตั้งค่าระบบอยู่ในเมนูชื่อผู้ใช้ (มุมขวาบน)
     $pages = [
-        'pages'    => ['แก้ไขหน้าเว็บ', 'edit', a_url(['a' => 'pages'])],
+        'pages'    => ['ข้อความและรูปบนเว็บ', 'edit', a_url(['a' => 'pages'])],
         'settings' => ['ตั้งค่าเว็บไซต์', 'gear', a_url(['a' => 'settings'])],
         'files'    => ['อัปโหลดไฟล์', 'upload', a_url(['a' => 'files'])],
         'messages' => ['ข้อความติดต่อ', 'mail', a_url(['a' => 'messages'])],
@@ -109,50 +148,57 @@ function admin_layout_start(string $title, ?string $user, string $active = ''): 
         'log'      => ['ประวัติการแก้ไข', 'refresh', a_url(['a' => 'log'])],
     ];
     $groups = [
-        ''                    => ['', 'pages'],
-        'โครงสร้างเว็บไซต์'     => ['menu', 'about', 'channels'],
-        'หน้าแรก'             => ['banners', 'highlights', 'videos'],
-        'ข่าวประชาสัมพันธ์'      => ['news', 'categories'],
-        'กิจกรรมในงาน'         => ['events', 'speakers', 'themes'],
-        'ลงทะเบียนและเอกสาร'   => ['members', 'checkins', 'registrations', 'documents'],
-        'สถิติ'                => ['stats', 'statgroups'],
-        'ระบบ'                => ['messages', 'files', 'settings', 'users', 'log'],
+        // หัวข้อ => [ไอคอน, แท็บในหัวข้อ, เมนูที่เข้าผ่านหน้าในหัวข้อนี้, แสดงในเมนูซ้าย]
+        'หน้าหลัก'     => ['home', [''], [], true],
+        'หน้าเว็บ'      => ['edit', ['pages'], ['banners', 'highlights', 'videos', 'about', 'stats', 'statgroups', 'menu', 'channels'], true],
+        'กิจกรรม'      => ['calendar', ['events:schedule', 'events:exhibition', 'events:conference', 'speakers', 'themes'], ['events'], true],
+        'ข่าวและเอกสาร' => ['news', ['news', 'categories', 'documents'], [], true],
+        'ผู้ลงทะเบียน'   => ['users', ['members', 'checkins', 'registrations'], [], true],
+        'ตั้งค่า'        => ['gear', ['settings', 'files', 'users', 'log'], [], true],
+        'ข้อความติดต่อ' => ['mail', ['messages'], [], false],
     ];
-    $placed = array_merge(...array_values($groups));
-    $groups['อื่น ๆ'] = array_values(array_diff(array_keys(ADMIN_ENTITIES), $placed));
-    foreach ($groups as $heading => $keys) {
-        $links = '';
-        foreach ($keys as $key) {
-            if ($key === '') {
-                [$label, $icon, $href] = ['หน้าหลัก', 'home', a_url()];
-            } elseif (isset($pages[$key])) {
-                [$label, $icon, $href] = $pages[$key];
-            } elseif (isset(ADMIN_ENTITIES[$key])) {
-                [$label, $icon, $href] = [ADMIN_ENTITIES[$key]['label'], ADMIN_ENTITIES[$key]['icon'], a_url(['a' => 'list', 'e' => $key])];
-            } else {
-                continue;
+    $placed = array_merge(...array_column(array_values($groups), 1), ...array_column(array_values($groups), 2));
+    array_push($groups['ตั้งค่า'][1], ...array_diff(array_keys(ADMIN_ENTITIES), $placed));   // เมนูข้อมูลใหม่ที่ยังไม่ได้จัดกลุ่ม
+    $item = static function (string $key) use ($pages): ?array {
+        if ($key === '') {
+            return ['หน้าหลัก', a_url()];
+        }
+        if (isset($pages[$key])) {
+            return [$pages[$key][0], $pages[$key][2]];
+        }
+        if (str_starts_with($key, 'events:')) {   // กิจกรรมแยกตามประเภท ให้ชื่อตรงกับเมนูบนเว็บไซต์
+            $type = substr($key, 7);
+            return [ADMIN_ENTITIES['events']['type_options'][$type], a_url(['a' => 'list', 'e' => 'events', 'tp' => $type])];
+        }
+        return isset(ADMIN_ENTITIES[$key]) ? [ADMIN_ENTITIES[$key]['label'], a_url(['a' => 'list', 'e' => $key])] : null;
+    };
+    $tabs = '';
+    foreach ($groups as $heading => [$groupIcon, $keys, $hidden, $inMenu]) {
+        $isOpen = in_array($active, array_merge($keys, $hidden), true);
+        if ($inMenu) {
+            echo '<a' . ($isOpen ? ' class="on" aria-current="page"' : '') . ' href="' . e($item($keys[0])[1]) . '"><span class="nav-ic">' . ui_icon($groupIcon) . '</span><span>' . e($heading) . '</span></a>';
+        }
+        // หน้าฟอร์มไม่แสดงแท็บ จะได้ไม่กดออกทั้งที่ยังไม่บันทึก
+        if ($isOpen && count($keys) > 1 && ($_GET['a'] ?? '') !== 'edit') {
+            foreach ($keys as $key) {
+                [$label, $href] = $item($key);
+                $tabs .= '<a' . ($active === $key ? ' class="on" aria-current="page"' : '') . ' href="' . e($href) . '">' . e($label) . '</a>';
             }
-            $cls = ($active === $key) ? ' class="on" aria-current="page"' : '';
-            $links .= '<a' . $cls . ' href="' . e($href) . '">' . ui_icon($icon) . '<span>' . e($label) . '</span>'
-                . ($key === 'messages' && $unread > 0 ? '<b class="badge">' . $unread . '</b>' : '') . '</a>';
+            $tabs = '<nav class="subtabs" aria-label="' . e($heading) . '">' . $tabs . '</nav>';
         }
-        if ($links === '') {
-            continue;
-        }
-        echo $heading === ''
-            ? $links
-            : '<div class="nav-group" role="group" aria-labelledby="ng-' . md5($heading) . '"><p class="nav-h" id="ng-' . md5($heading) . '">' . e($heading) . '</p>' . $links . '</div>';
     }
     echo '</nav><a class="to-site" href="../index.php" target="_blank" rel="noopener">' . ui_icon('external', 16) . '<span>ดูหน้าเว็บไซต์</span></a></aside>'
         . '<label for="navtoggle" class="nav-backdrop" aria-hidden="true"></label>'
         . '<div class="content"><header class="topbar">'
         . '<label for="navtoggle" class="hamburger" title="เมนู">' . ui_icon('menu', 24) . '</label><div class="spacer"></div>'
+        . '<button type="button" class="theme-btn" data-theme-toggle aria-pressed="' . ($isDark ? 'true' : 'false') . '" aria-label="โหมดสีดำ"><span class="to-dark">' . ui_icon('moon', 20) . '<span>โหมดสีดำ</span></span><span class="to-light">' . ui_icon('sun', 20) . '<span>โหมดสีขาว</span></span></button>'
+        . '<a class="top-mail' . ($active === 'messages' ? ' on' : '') . '" href="' . e(a_url(['a' => 'messages'])) . '">' . ui_icon('mail', 21) . '<span>ข้อความ</span>' . ($unread > 0 ? '<b class="badge">' . $unread . '</b>' : '') . '</a>'
         . '<details class="usermenu"><summary><span class="avatar">' . e(mb_strtoupper(mb_substr($user, 0, 1, 'UTF-8'), 'UTF-8')) . '</span><span class="uname">' . e($user) . '</span></summary>'
-        . '<div class="drop"><a href="' . e(a_url(['a' => 'users'])) . '">เปลี่ยนรหัสผ่าน / ผู้ดูแล</a>'
+        . '<div class="drop"><a href="' . e(a_url(['a' => 'settings'])) . '">ตั้งค่าระบบ</a><a href="' . e(a_url(['a' => 'users'])) . '">เปลี่ยนรหัสผ่าน / ผู้ดูแล</a>'
         . '<form method="post" action="' . e(a_url(['a' => 'logout'])) . '">' . csrf_field() . '<button type="submit">ออกจากระบบ</button></form></div></details>'
         . '<form method="post" action="' . e(a_url(['a' => 'logout'])) . '" class="power">' . csrf_field()
         . '<button type="submit" title="ออกจากระบบ" aria-label="ออกจากระบบ">' . ui_icon('power', 22) . '</button></form>'
-        . '</header><main class="main">';
+        . '</header><main class="main">' . $tabs;
     if (($f = flash_get()) !== null) {
         echo '<div class="flash ' . e($f[0]) . '" role="status">' . e($f[1]) . '</div>';
     }
@@ -226,7 +272,7 @@ function ui_line_chart(array $points): string
     $y = fn (int $v) => $padT + ($h - $padT - $padB) * (1 - $v / $top);
 
     $svg = '<svg class="chart" viewBox="0 0 ' . $w . ' ' . $h . '" role="img" aria-label="กราฟจำนวนผู้เข้าชมรายวัน" preserveAspectRatio="xMidYMid meet">'
-        . '<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#193b78" stop-opacity=".28"/><stop offset="1" stop-color="#193b78" stop-opacity="0"/></linearGradient></defs>';
+        . '<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f519f" stop-opacity=".28"/><stop offset="1" stop-color="#2f519f" stop-opacity="0"/></linearGradient></defs>';
     for ($g = 0; $g <= 4; $g++) {
         $val = (int) round($top * $g / 4);
         $yy = round($y($val), 1);
@@ -239,13 +285,13 @@ function ui_line_chart(array $points): string
     }
     $baseY = round($y(0), 1);
     $svg .= '<polygon points="' . round($x(0), 1) . ',' . $baseY . ' ' . $line . ' ' . round($x($n - 1), 1) . ',' . $baseY . '" fill="url(#area)"/>'
-        . '<polyline points="' . $line . '" fill="none" stroke="#193b78" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+        . '<polyline points="' . $line . '" fill="none" stroke="#2f519f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
     $every = max(1, (int) ceil($n / 7));
     foreach ($points as $i => $p) {
         $cx = round($x($i), 1);
         $cy = round($y($p[1]), 1);
         if ($n <= 14) {
-            $svg .= '<circle cx="' . $cx . '" cy="' . $cy . '" r="4.5" fill="#fff" stroke="#193b78" stroke-width="2.5"/>';
+            $svg .= '<circle cx="' . $cx . '" cy="' . $cy . '" r="4.5" fill="#fff" stroke="#2f519f" stroke-width="2.5"/>';
         }
         if ($i % $every === 0 || $i === $n - 1) {
             $svg .= '<text x="' . $cx . '" y="' . ($h - 10) . '" text-anchor="middle" font-size="12" fill="#52617f">' . e($p[0]) . '</text>';
@@ -253,8 +299,8 @@ function ui_line_chart(array $points): string
     }
     $lx = round($x($n - 1), 1);
     $ly = round($y($points[$n - 1][1]), 1);
-    $svg .= '<circle cx="' . $lx . '" cy="' . $ly . '" r="6.5" fill="#193b78" stroke="#fff" stroke-width="3"/>'
-        . '<rect x="' . ($lx - 26) . '" y="' . ($ly - 36) . '" width="52" height="24" rx="12" fill="#101f46"/>'
+    $svg .= '<circle cx="' . $lx . '" cy="' . $ly . '" r="6.5" fill="#2f519f" stroke="#fff" stroke-width="3"/>'
+        . '<rect x="' . ($lx - 26) . '" y="' . ($ly - 36) . '" width="52" height="24" rx="12" fill="#2f519f"/>'
         . '<text x="' . $lx . '" y="' . ($ly - 20) . '" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">' . (int) $points[$n - 1][1] . '</text>';
     return $svg . '</svg>';
 }

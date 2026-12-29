@@ -160,20 +160,23 @@ function audit_restore(int $logId): array
 function audit_page(string $user, int $page): void
 {
     $per = 30;
-    $total = (int) db_value('SELECT COUNT(*) FROM admin_log');
+    $all = ($_GET['all'] ?? '') === '1';   // ปกติไม่โชว์การเข้าสู่ระบบ จะได้หาข้อมูลที่แก้เจอง่าย
+    $where = $all ? '' : " WHERE action <> 'login'";
+    $total = (int) db_value('SELECT COUNT(*) FROM admin_log' . $where);
     $pages = max(1, (int) ceil($total / $per));
     $page = min(max(1, $page), $pages);
     $offset = ($page - 1) * $per;
-    $rows = db_all('SELECT id, created_at, admin, ip, action, entity, item_id, label, detail, before_data IS NOT NULL AS has_before FROM admin_log ORDER BY id DESC LIMIT ' . $per . ' OFFSET ' . $offset);
+    $rows = db_all('SELECT id, created_at, admin, ip, action, entity, item_id, label, detail, before_data IS NOT NULL AS has_before FROM admin_log' . $where . ' ORDER BY id DESC LIMIT ' . $per . ' OFFSET ' . $offset);
     admin_layout_start('ประวัติการแก้ไข', $user, 'log');
-    echo '<section class="panel">' . ui_band('refresh', 'ประวัติการแก้ไข', 'ใครทำอะไร เมื่อไร · ย้อนข้อมูลที่แก้หรือลบกลับมาได้ · เก็บไว้ 1 ปี')
+    echo '<section class="panel">' . ui_band('refresh', 'ประวัติการแก้ไข', 'ใครทำอะไร เมื่อไร · ย้อนข้อมูลที่แก้หรือลบกลับมาได้ · เก็บไว้ 1 ปี',
+        '<a class="btn soft" href="' . e(a_url(array_filter(['a' => 'log', 'all' => $all ? null : '1']))) . '">' . ($all ? 'ดูเฉพาะการแก้ไข' : 'ดูการเข้าสู่ระบบด้วย') . '</a>')
         . '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">เวลา</th><th>ผู้ดูแล</th><th>การทำงาน</th><th>รายการ</th><th class="c">จัดการ</th></tr></thead><tbody>';
     foreach ($rows as $r) {
         echo '<tr><td class="c nowrap">' . e(thai_datetime_short((string) $r['created_at'])) . '</td><td>' . e($r['admin']) . '<br><small>' . e($r['ip']) . '</small></td>'
             . '<td class="nowrap">' . e(trim((AUDIT_ACTIONS[$r['action']] ?? $r['action']) . ' ' . audit_entity_label($r['entity']))) . '</td>'
             . '<td>' . e(mb_strimwidth($r['label'], 0, 80, '…', 'UTF-8')) . ($r['detail'] !== '' ? '<br><small>' . e($r['detail']) . '</small>' : '') . '</td><td class="c act">'
             . (audit_can_restore($r)
-                ? '<form method="post" action="' . e(a_url(['a' => 'log_restore', 'id' => $r['id']])) . '">' . csrf_field() . '<button type="submit" class="mini gold">' . ui_icon('undo', 15) . ($r['action'] === 'delete' ? 'กู้คืน' : 'ย้อนกลับ') . '</button></form>'
+                ? '<form method="post" action="' . e(a_url(['a' => 'log_restore', 'id' => $r['id']])) . '">' . csrf_field() . '<button type="submit" class="mini gold">' . ui_icon('undo', 15) . ($r['action'] === 'delete' ? 'กู้คืน' : 'ใช้ข้อมูลเดิม') . '</button></form>'
                 : '—')
             . '</td></tr>';
     }
@@ -181,6 +184,6 @@ function audit_page(string $user, int $page): void
         echo '<tr><td colspan="5" class="empty">ยังไม่มีประวัติ</td></tr>';
     }
     echo '</tbody></table></div><div class="tfoot"><span>แสดง ' . ($total ? $offset + 1 : 0) . ' - ' . ($offset + count($rows)) . ' จากทั้งหมด ' . number_format($total) . ' รายการ</span>'
-        . ui_pagination($page, $pages, ['a' => 'log']) . '</div></section>';
+        . ui_pagination($page, $pages, array_filter(['a' => 'log', 'all' => $all ? '1' : null])) . '</div></section>';
     admin_layout_end();
 }

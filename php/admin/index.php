@@ -42,14 +42,14 @@ if ($action === 'login') {
     }
     admin_layout_start('เข้าสู่ระบบ', null);
     echo '<form method="post" action="' . e(a_url(['a' => 'login'])) . '" class="card login">'
-        . '<div class="login-head"><span class="brand-mark">' . ui_icon('shield', 30) . '</span><div><h1>ระบบบริหารจัดการเว็บไซต์</h1><p>Rajabhat Expo 2027 · Back office</p></div></div>';
+        . '<div class="login-art" aria-hidden="true"></div><div class="login-body"><div class="login-head"><img src="../assets/media/brand/logo_rajabhat_expo_2027.png" alt="Rajabhat Expo 2027" width="586" height="240"><div><h1>เข้าสู่ระบบหลังบ้าน</h1><p>สำหรับผู้ดูแลเว็บไซต์</p></div><img class="login-cat" src="../assets/media/brand/mascot.webp" alt="" width="480" height="640"></div>';
     if ($error !== null) {
         echo '<div class="flash error" role="alert">' . e($error) . '</div>';
     }
     echo csrf_field()
         . '<label for="username">ชื่อผู้ใช้</label><input id="username" name="username" autocomplete="username" required maxlength="60" autofocus>'
         . '<label for="password">รหัสผ่าน</label><input id="password" name="password" type="password" autocomplete="current-password" required>'
-        . '<button type="submit" class="btn gold wide">เข้าสู่ระบบ</button></form>';
+        . '<button type="submit" class="btn gold wide">เข้าสู่ระบบ</button></div></form>';
     plain_end();
     exit;
 }
@@ -378,7 +378,7 @@ if ($isPost) {
             audit_log('delete', $key, $id, audit_row_label($old), $old);
             $oldImages = upload_images_in($old);
             upload_delete_unused($oldImages);
-            flash_set('ok', 'ลบรายการแล้ว · กู้คืน' . ($oldImages !== [] ? 'ข้อความ (ไม่รวมรูป) ' : '') . 'ได้ที่เมนู "ประวัติการแก้ไข"');
+            flash_set('ok', 'ลบรายการแล้ว · กู้คืน' . ($oldImages !== [] ? 'ข้อความ (ไม่รวมรูป) ' : '') . 'ได้ที่ ตั้งค่า › ประวัติการแก้ไข');
             a_redirect(array_filter(['a' => 'list', 'e' => $key, 'tp' => $oldType]));
         }
         a_redirect();
@@ -522,7 +522,7 @@ if ($action === 'list') {
     }
     $tpOpts = $ent['type_options'] ?? [];
     if (!isset($tpOpts[$state['tp']])) {
-        $state['tp'] = isset($ent['forms']) ? (string) array_key_first($tpOpts) : '';   // ช่องต่างกันแต่ละส่วน จึงแสดงทีละส่วน
+        $state['tp'] = isset($ent['forms']) || $key === 'events' ? (string) array_key_first($tpOpts) : '';   // ช่องต่างกันแต่ละส่วน จึงแสดงทีละส่วน
     }
     $fixed = admin_type_fixed($ent, $state['tp']);
 
@@ -579,10 +579,33 @@ if ($action === 'list') {
     // ประเภทผสมกันจัดลำดับไม่ได้ ต้องเลือกประเภทก่อน
     $canMove = !$filtering && !$fixed && $total > 1 && ($tpOpts === [] || $state['tp'] !== '');
 
-    admin_layout_start($ent['label'], $user, $key);
+    // กิจกรรมแยกเมนูตามประเภท หัวข้อหน้าและปุ่มจึงใช้ชื่อประเภท
+    $isEvents = $key === 'events';
+    $listLabel = $isEvents ? $tpOpts[$state['tp']] : $ent['label'];
+    $aboutBack = '';
+    if ($key === 'about') {   // แสดงเฉพาะหัวข้อในกลุ่มเดียวกัน ไม่ต้องเห็นครบทุกหัวข้อ
+        [$listLabel, $tpOpts] = admin_about_group_of($state['tp']);
+        $ent['sub'] = 'ส่วนหนึ่งของหน้าเกี่ยวกับงาน';
+        $aboutBack = '<a class="btn soft" href="' . e(a_url(['a' => 'page', 'p' => 'about'])) . '">‹ เลือกส่วนอื่น</a> ';
+    }
+    // รายการที่เข้ามาจากหน้าแก้เว็บ มีปุ่มพากลับไปหน้านั้น
+    $backTo = ['banners' => 'home', 'highlights' => 'home', 'videos' => 'home', 'stats' => 'statistics', 'statgroups' => 'statistics', 'menu' => 'common', 'channels' => 'common'][$key] ?? '';
+    if ($backTo !== '') {
+        $aboutBack = '<a class="btn soft" href="' . e(a_url(['a' => 'page', 'p' => $backTo])) . '">‹ กลับ' . e((str_starts_with(PAGE_TEXTS[$backTo]['label'], 'หน้า') ? '' : 'หน้า') . PAGE_TEXTS[$backTo]['label']) . '</a> ';
+    }
+    // คอลัมน์ที่ไม่มีข้อมูลเลยสักแถว ไม่ต้องโชว์
+    foreach (['events' => 'image', 'banners' => 'link_url'] as $k => $c) {
+        if ($key === $k && $rows !== [] && array_filter(array_column($rows, $c), static fn ($v): bool => trim((string) $v) !== '') === []) {
+            $ent['columns'] = array_values(array_filter($ent['columns'], static fn (array $x): bool => $x[0] !== $c));
+        }
+    }
+    if ($isEvents) {   // ทุกแถวเป็นประเภทเดียวกัน ไม่ต้องมีคอลัมน์ประเภท
+        $ent['columns'] = array_values(array_filter($ent['columns'], static fn (array $c): bool => $c[0] !== 'type'));
+    }
+    admin_layout_start($listLabel, $user, $isEvents ? 'events:' . $state['tp'] : $key);
     echo '<section class="panel">'
-        . ui_band($ent['icon'], $ent['label'], $ent['sub'], $fixed ? '' : '<a class="btn gold" href="' . e(a_url(array_filter(['a' => 'edit', 'e' => $key, 'tp' => $state['tp']]))) . '">' . ui_icon('plus', 18) . 'เพิ่มข้อมูล</a>');
-    if ($tpOpts !== []) {
+        . ui_band($ent['icon'], $listLabel, $isEvents ? 'รายการที่แสดงในหน้า' . $listLabel . 'บนเว็บไซต์' : $ent['sub'], $aboutBack . admin_view_link($key, $state['tp']) . ($fixed ? '' : '<a class="btn gold" href="' . e(a_url(array_filter(['a' => 'edit', 'e' => $key, 'tp' => $state['tp']]))) . '">' . ui_icon('plus', 18) . ('เพิ่ม' . ($isEvents ? $listLabel : $ent['singular'])) . '</a>'));
+    if ($tpOpts !== [] && !$isEvents) {
         // ช่องต่างกันแต่ละส่วน (forms): ดูรวมทุกส่วนไม่ได้
         $parts = isset($ent['forms']);
         echo '<nav class="seg' . ($parts ? ' seg-parts' : '') . '" aria-label="' . ($parts ? 'ส่วนของหน้า' : 'ประเภท') . '">';
@@ -611,14 +634,17 @@ if ($action === 'list') {
         echo '<label class="sr-only" for="cat">หมวดหมู่</label><select id="cat" name="cat" class="pubsel fsel"><option value="">ทุกหมวดหมู่</option>';
         foreach ($catOptions as $c) {
             $c = (string) $c;
-            echo '<option value="' . e($c) . '"' . ($state['cat'] === $c ? ' selected' : '') . '>' . e($c !== '' ? $c : '(ไม่ระบุหมวดหมู่)') . '</option>';
+            if ($c === '') {   // ค่าว่างซ้ำกับ "ทุกหมวดหมู่"
+                continue;
+            }
+            echo '<option value="' . e($c) . '"' . ($state['cat'] === $c ? ' selected' : '') . '>' . e($c) . '</option>';
         }
         echo '</select>';
     }
     echo '<button class="btn navy" type="submit">' . ui_icon('search', 17) . 'ค้นหา</button>'
         . ($filtering ? '<a class="btn ghost" href="' . e(a_url(array_filter(['a' => 'list', 'e' => $key, 'tp' => $state['tp']]))) . '">ล้างตัวกรอง</a>' : '')
-        . '</form>'
-        . '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">#</th>';
+        . '</form>';
+    echo '<div class="scroll"><table class="grid-table"><thead><tr><th class="c">#</th>';
     foreach ($ent['columns'] as $c) {
         echo '<th' . (in_array($c[2], ['thumb', 'yt', 'views', 'date', 'day', 'status', 'open', 'rows'], true) ? ' class="c"' : '') . '>' . e($c[1]) . '</th>';
     }
@@ -631,6 +657,7 @@ if ($action === 'list') {
         }
     }
     foreach ($rows as $i => $r) {
+        $linked = false;   // คอลัมน์ข้อความแรกเป็นลิงก์แก้ไข
         echo '<tr><td class="c">' . ($offset + $i + 1) . '</td>';
         foreach ($ent['columns'] as [$col, , $kind]) {
             $v = (string) $r[$col];
@@ -640,7 +667,7 @@ if ($action === 'list') {
                     break;
                 case 'thumb':
                     $src = admin_thumb_src($v);
-                    echo '<td class="c">' . ($src !== '' ? '<img class="thumb' . ($key === 'channels' ? ' fit' : '') . '" src="' . e($src) . '" alt="" loading="lazy">' : '<span class="thumb none' . (trim($v) !== '' ? ' lost">รูปหาย' : '">—') . '</span>') . '</td>';
+                    echo '<td class="c">' . ($src !== '' ? '<a class="thumb-a" href="' . e(a_url(['a' => 'edit', 'e' => $key, 'id' => $r['id']])) . '" title="กดเพื่อแก้ไข" aria-label="แก้ไขรายการที่ ' . ($offset + $i + 1) . '"><img class="thumb' . ($key === 'channels' ? ' fit' : ($key === 'banners' ? ' wide' : '')) . '" src="' . e($src) . '" alt="" loading="lazy"></a>' : '<span class="thumb none' . (trim($v) !== '' ? ' lost">รูปหาย' : '">—') . '</span>') . '</td>';
                     break;
                 case 'yt':
                     $yid = youtube_id($v);
@@ -673,7 +700,9 @@ if ($action === 'list') {
                     echo '<td class="nowrap">' . e($v !== '' ? $v : '—') . '</td>';
                     break;
                 default:
-                    echo '<td>' . ($v === '' && $col === 'title' && !empty($ent['image_only']) ? '<span class="pill">' . ui_icon('image', 15) . 'รูปอย่างเดียว</span>' : e(mb_strimwidth($v, 0, 80, '…', 'UTF-8'))) . '</td>';
+                    $cell = $v === '' && $col === 'title' && !empty($ent['image_only']) ? '<span class="pill">' . ui_icon('image', 15) . 'รูปอย่างเดียว</span>' : e(mb_strimwidth($v, 0, 80, '…', 'UTF-8'));
+                    echo '<td>' . (!$linked && $kind === 'text' && $v !== '' ? '<a class="row-t" href="' . e(a_url(['a' => 'edit', 'e' => $key, 'id' => $r['id']])) . '">' . $cell . '</a>' : $cell) . '</td>';
+                    $linked = $linked || $kind === 'text';
             }
         }
         if ($canMove) {
@@ -698,7 +727,7 @@ if ($action === 'list') {
     }
     if ($rows === []) {
         echo '<tr><td colspan="' . (count($ent['columns']) + 2 + ($canMove ? 1 : 0)) . '" class="empty">'
-            . ($filtering ? 'ไม่พบรายการที่ตรงกับการค้นหาหรือตัวกรอง' : 'ยังไม่มีข้อมูล กดปุ่ม "เพิ่มข้อมูล" เพื่อเริ่มต้น') . '</td></tr>';
+            . ($filtering ? 'ไม่พบรายการที่ตรงกับการค้นหาหรือตัวกรอง' : 'ยังไม่มีข้อมูล กดปุ่ม "เพิ่ม" ด้านบนเพื่อเริ่มต้น') . '</td></tr>';
     }
     $from = $total ? $offset + 1 : 0;
     $to = $offset + count($rows);
@@ -740,7 +769,16 @@ if ($action === 'edit') {
     if ($id > 0 && ($ent['preview'][0] ?? null) !== null) {
         $right = '<a class="btn ghost" target="_blank" rel="noopener" href="' . e('../index.php?' . http_build_query(['page' => $ent['preview'][0], 'id' => $id])) . '">' . ui_icon('eye', 17) . 'ดูหน้าเว็บ</a>';
     }
-    admin_layout_start(($id ? 'แก้ไข' : 'เพิ่ม') . $singular, $user, $key);
+    $activeKey = $key;
+    if ($key === 'events') {   // เมนูซ้ายตามประเภทของกิจกรรม
+        $evType = $id > 0 ? $row['type'] : ($old['type'] ?? $_GET['tp'] ?? '');   // $old = ค่าที่กรอกไว้เมื่อบันทึกไม่ผ่าน
+        $evType = is_string($evType) ? $evType : '';
+        if (isset($ent['type_options'][$evType])) {
+            $activeKey = 'events:' . $evType;
+            $singular = $ent['type_options'][$evType];   // ให้ตรงกับชื่อปุ่มที่กดเข้ามา
+        }
+    }
+    admin_layout_start(($id ? 'แก้ไข' : 'เพิ่ม') . $singular, $user, $activeKey);
     echo '<section class="panel">'
         . ui_band('edit', ($id ? 'แก้ไข' : 'เพิ่ม') . $singular, ($id ? 'แก้ไขข้อมูล' : 'เพิ่มข้อมูลใหม่') . ' · ' . $ent['label'], $right)
         . '<form method="post" class="form" enctype="multipart/form-data" action="' . e(a_url(array_filter(['a' => 'save', 'e' => $key, 'id' => $id ?: null]))) . '">'
@@ -819,7 +857,7 @@ if ($action === 'edit') {
                 $h .= '<option' . ($c === $val ? ' selected' : '') . '>' . e((string) $c) . '</option>';
             }
             if ($cats === []) {
-                $h .= '<option value="">ยังไม่มีหมวดหมู่ — เพิ่มที่เมนู "หมวดหมู่ข่าว"</option>';
+                $h .= '<option value="">ยังไม่มีหมวดหมู่ — เพิ่มที่ ข่าวและเอกสาร › หมวดหมู่ข่าว</option>';
             }
             return $h . '</select><small class="hint"><a href="' . e(a_url(['a' => 'list', 'e' => 'categories'])) . '">จัดการหมวดหมู่ →</a></small></div></div>';
         }
@@ -838,11 +876,13 @@ if ($action === 'edit') {
         }
         if ($type === 'alt') {
             return $h . '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" maxlength="' . (int) $max . '">'
-                . '<small class="hint">บอกสั้นๆ ว่าในรูปมีอะไร ให้ผู้พิการทางสายตาฟัง · เว้นว่างได้ ระบบใช้ชื่อแทน</small></div></div>';
+                . '</div></div>';
         }
         if ($type === 'link') {
-            $h .= '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" maxlength="' . (int) $max . '" placeholder="https://... หรือ index.php?page=news&amp;id=1"' . ($req ? ' required' : '') . '>'
-                . '<small class="hint">' . ($ent['table'] === 'menu_items' ? 'ใช้เฉพาะเมื่อเลือก "ลิงก์อื่น"' : 'เว้นว่างได้') . ' · ใส่ลิงก์เว็บภายนอก (https://) หรือหน้าในเว็บนี้</small>';
+            $pick = $ent['table'] !== 'menu_items';   // เมนูมีช่องเลือกหน้าของตัวเองแล้ว
+            $h .= ($pick ? link_page_select('f_' . $col, $label, $val) : '')
+                . '<input id="f_' . e($col) . '" name="' . e($col) . '" value="' . e($val) . '" maxlength="' . (int) $max . '" placeholder="https://... หรือ index.php?page=news&amp;id=1"' . ($req ? ' required' : '') . '>'
+                . '<small class="hint">' . ($ent['table'] === 'menu_items' ? 'ใช้เฉพาะเมื่อเลือก "ลิงก์อื่น"' : 'เลือกหน้าในเว็บ หรือเลือก "ลิงก์อื่น" แล้ววางลิงก์เอง') . ($pick ? '' : ' · ใส่ลิงก์เว็บภายนอก (https://) หรือหน้าในเว็บนี้') . '</small>';
             return $h . '</div></div>';
         }
         if ($type === 'eventday') {
@@ -975,7 +1015,7 @@ if ($action === 'edit') {
     echo '<div class="form-main">' . $tabs
         . ($info . $more !== '' ? '<section class="info-sec"><h3>' . ui_icon('edit', 18) . 'ข้อมูลประกอบและการเผยแพร่</h3><div class="info-grid">' . $info . '</div>' . $more . '</section>' : '') . '</div>';
     // ปุ่มยืนยันอยู่ซ้าย ปุ่มยกเลิกอยู่ขวา
-    echo '<div class="actions"><button class="btn navy" type="submit" data-busy="กำลังบันทึก…">' . ui_icon('save', 17) . 'บันทึกข้อมูล</button>'
+    echo '<div class="actions sticky-actions edit-save"><button class="btn navy" type="submit" data-busy="กำลังบันทึก…">' . ui_icon('save', 17) . 'บันทึกข้อมูล</button>'
         . '<a class="btn ghost" href="' . e(a_url(array_filter(['a' => 'list', 'e' => $key, 'tp' => isset($ent['type_field']) ? (string) ($row[$ent['type_field']] ?? $tpNew) : null]))) . '">ยกเลิก</a>'
         . '<span class="grow"></span><button class="btn soft" type="reset" title="ยกเลิกสิ่งที่แก้ในหน้านี้ กลับเป็นค่าก่อนแก้ไข">' . ui_icon('refresh', 17) . 'คืนค่าเดิม</button></div></form></section>';
     admin_layout_end();
@@ -1032,7 +1072,7 @@ if ($action === 'confirm') {
     }
     admin_layout_start('ยืนยันการลบ', $user, $active);
     echo '<form method="post" class="card narrow" action="' . e(a_url(['a' => 'delete_do', 'e' => $key, 'id' => $id])) . '">'
-        . csrf_field() . '<h1>ลบ ' . e($label) . '?</h1><p>' . (isset($special[$key]) ? 'การลบไม่สามารถย้อนกลับได้' : 'กู้คืนได้ภายหลังที่เมนู "ประวัติการแก้ไข"') . '</p>'
+        . csrf_field() . '<h1>ลบ ' . e($label) . '?</h1><p>' . (isset($special[$key]) ? 'การลบไม่สามารถย้อนกลับได้' : 'กู้คืนได้ภายหลังที่ ตั้งค่า › ประวัติการแก้ไข') . '</p>'
         . '<div class="row"><button class="btn red-btn" type="submit">' . ui_icon('trash', 17) . 'ลบข้อมูล</button> '
         . '<a class="btn ghost" href="' . e(a_url($back)) . '">ยกเลิก</a></div></form>';
     admin_layout_end();
@@ -1252,8 +1292,11 @@ if ($action === 'message') {
         . '<div class="form"><p class="meta">จาก ' . e($m['name']) . ' &lt;' . e($m['email']) . '&gt;'
         . ($m['phone'] !== '' ? ' · โทร ' . e($m['phone']) : '') . ' · ' . e(thai_datetime_short((string) $m['created_at'])) . '</p>'
         . '<div class="msg">' . nl2br(e($m['message'])) . '</div>'
-        . '<div class="actions">' . admin_delete_link('messages', $id, 'ข้อความจาก "' . $m['name'] . '"', 'btn red-btn', ui_icon('trash', 17) . 'ลบข้อความ')
-        . '<a class="btn ghost" href="' . e(a_url(['a' => 'messages'])) . '">' . ui_icon('back', 17) . 'กลับไปหน้ารายการ</a></div></div></section>';
+        . '<div class="actions msg-act"><a class="btn navy" href="' . e('mailto:' . rawurlencode((string) $m['email']) . '?subject=' . rawurlencode('ตอบกลับ: ' . $m['subject'])) . '">' . ui_icon('mail', 17) . 'ตอบกลับทางอีเมล</a>'
+        . '<button type="button" class="btn ghost" data-copy-text="' . e((string) $m['email']) . '">' . ui_icon('link', 17) . 'คัดลอกอีเมล</button>'
+        . '<a class="btn ghost" href="' . e(a_url(['a' => 'messages'])) . '">' . ui_icon('back', 17) . 'กลับไปหน้ารายการ</a>'
+        . admin_delete_link('messages', $id, 'ข้อความจาก "' . $m['name'] . '"', 'mini red', ui_icon('trash', 15) . 'ลบ') . '</div>'
+        . '<p class="hint">ปุ่มตอบกลับจะเปิดโปรแกรมอีเมลในเครื่อง ถ้ากดแล้วไม่ขึ้น ให้คัดลอกอีเมลไปส่งเองได้เลย</p></div></section>';
     admin_layout_end();
     exit;
 }
@@ -1267,7 +1310,17 @@ $today = (int) db_value('SELECT COALESCE(SUM(views),0) FROM page_views WHERE vie
 $total = (int) db_value('SELECT COALESCE(SUM(views),0) FROM page_views');
 $unread = (int) db_value('SELECT COUNT(*) FROM contact_messages WHERE is_read = 0');
 $newsCount = (int) db_value('SELECT COUNT(*) FROM news');
-$adminCount = (int) db_value('SELECT COUNT(*) FROM admins');
+$eventOn = (int) db_value("SELECT COUNT(*) FROM events WHERE type = 'schedule' AND published = 1");
+$eventOff = (int) db_value("SELECT COUNT(*) FROM events WHERE type = 'schedule' AND published = 0");
+$bannerOn = (int) db_value('SELECT COUNT(*) FROM banners WHERE published = 1');
+$lastMessages = db_all('SELECT id, name, subject, is_read, created_at FROM contact_messages ORDER BY id DESC LIMIT 5');
+$memberCount = 0;
+$lastMembers = [];
+try {
+    $memberCount = (int) db_value('SELECT COUNT(*) FROM event_registrations');
+    $lastMembers = db_all('SELECT id, first_name_th, last_name_th, organization, created_at FROM event_registrations ORDER BY id DESC LIMIT 5');
+} catch (Throwable $e) {
+}
 $checkinHome = ['unique_attendees' => 0, 'total_checkins' => 0, 'passed_members' => 0];
 try {
     $checkinHome = checkin_admin_dashboard_stats();
@@ -1287,34 +1340,41 @@ $topPages = db_all('SELECT page, SUM(views) AS v FROM page_views WHERE view_date
 $maxTop = max(1, ...array_map(fn ($r) => (int) $r['v'], $topPages ?: [['v' => 1]]));
 
 admin_layout_start('หน้าหลัก', $user, '');
-echo '<section class="hero"><div><h1>ยินดี<em>ต้อนรับ</em>เข้าสู่ระบบ</h1><p>ระบบบริหารจัดการเว็บไซต์ Rajabhat Expo 2027 · สวัสดี ' . e($user) . '</p><span class="rule"></span></div></section>'
-    . '<section class="panel"><div class="band slim"><span class="band-ic">' . ui_icon('edit', 22) . '</span><div class="band-t"><h2>ต้องการแก้หน้าไหนของเว็บไซต์?</h2></div></div><div class="pad">' . admin_page_tiles() . '</div></section>'
+echo '<section class="hero"><div><h1>วันนี้อยากทำอะไร</h1><p>เลือกงานด้านล่างได้เลย · สวัสดี ' . e($user) . '</p><span class="rule"></span></div></section>'
     . '<div class="stats">'
-    . '<a class="stat navy" href="' . e(a_url(['a' => 'list', 'e' => 'news'])) . '"><span class="stat-ic">' . ui_icon('news', 34) . '</span><div><small>ข่าวทั้งหมด</small><b>' . number_format($newsCount) . '</b></div><span class="more">ดูรายละเอียด →</span></a>'
-    . '<a class="stat gold" href="' . e(a_url(['a' => 'dashboard'])) . '#chart"><span class="stat-ic">' . ui_icon('chart', 34) . '</span><div><small>ผู้เข้าชมวันนี้</small><b>' . number_format($today) . '</b><i>ทั้งหมด ' . number_format($total) . '</i></div><span class="more">ดูกราฟ →</span></a>'
-    . '<a class="stat navy" href="' . e(a_url(['a' => 'messages'])) . '"><span class="stat-ic">' . ui_icon('mail', 34) . '</span><div><small>ข้อความที่ยังไม่อ่าน</small><b>' . number_format($unread) . '</b></div><span class="more">ดูรายละเอียด →</span></a>'
-    . '<a class="stat gold" href="' . e(a_url(['a' => 'checkin_dashboard'])) . '"><span class="stat-ic">' . ui_icon('ticket', 34) . '</span><div><small>ผู้เข้าร่วมกิจกรรม</small><b>' . number_format((int) $checkinHome['unique_attendees']) . '</b></div><span class="more">ดูรายละเอียด →</span></a></div>'
-    . '<div class="cols wide"><section class="panel" id="chart"><div class="band slim"><span class="band-ic">' . ui_icon('chart', 22) . '</span><div class="band-t"><h2>สถิติผู้เข้าชม</h2></div><div class="band-r tabs">';
+    . '<a class="stat c-view" href="' . e(a_url(['range' => $range])) . '#chart"><div><small>ผู้เข้าชมวันนี้</small><b>' . number_format($today) . '</b><i>รวมทั้งหมด ' . number_format($total) . ' ครั้ง</i></div></a>'
+    . '<a class="stat c-people" href="' . e(a_url(['a' => 'members'])) . '"><div><small>ผู้ลงทะเบียน</small><b>' . number_format($memberCount) . '</b><i>ลงทะเบียนบนเว็บ</i></div></a>'
+    . '<a class="stat c-people" href="' . e(a_url(['a' => 'checkin_dashboard'])) . '"><div><small>ผู้เข้าร่วมกิจกรรม</small><b>' . number_format((int) $checkinHome['unique_attendees']) . '</b><i>เช็กอินในงานแล้ว</i></div></a>'
+    . '<a class="stat ' . ($unread > 0 ? 'c-alert' : 'c-none') . '" href="' . e(a_url(['a' => 'messages'])) . '"><div><small>ข้อความยังไม่อ่าน</small><b>' . number_format($unread) . '</b><i>จากหน้าติดต่อเรา</i></div></a>'
+    . '</div>'
+    . '<nav class="qacts" aria-label="งานที่ทำบ่อย">'
+    . '<a href="' . e(a_url(['a' => 'list', 'e' => 'events', 'tp' => 'schedule'])) . '" class="c-sched">' . ui_icon('calendar', 30) . '<span><b>แก้กำหนดการ</b>แสดงอยู่ ' . number_format($eventOn) . ' รายการ' . ($eventOff > 0 ? ' · ซ่อน ' . number_format($eventOff) : '') . '</span></a>'
+    . '<a href="' . e(a_url(['a' => 'list', 'e' => 'banners'])) . '" class="c-pic">' . ui_icon('image', 30) . '<span><b>เปลี่ยนแบนเนอร์</b>แสดงอยู่ ' . number_format($bannerOn) . ' รูป</span></a>'
+    . '<a href="' . e(a_url(['a' => 'edit', 'e' => 'news'])) . '" class="c-news">' . ui_icon('news', 30) . '<span><b>เขียนข่าว</b>มีแล้ว ' . number_format($newsCount) . ' ข่าว</span></a>'
+    . '<a href="' . e(a_url(['a' => 'members'])) . '" class="c-people">' . ui_icon('users', 30) . '<span><b>ดูผู้ลงทะเบียน</b>ลงทะเบียนแล้ว ' . number_format($memberCount) . ' คน</span></a>'
+    . '<a href="' . e(a_url(['a' => 'pages'])) . '" class="c-sched">' . ui_icon('edit', 30) . '<span><b>แก้ข้อความบนเว็บ</b>เลือกหน้า แล้วแก้คำบนหน้านั้น</span></a>'
+    . '<a href="' . e(a_url(['a' => 'messages'])) . '" class="' . ($unread > 0 ? 'c-alert' : 'c-none') . '">' . ui_icon('mail', 30) . '<span><b>อ่านข้อความติดต่อ</b>' . ($unread > 0 ? '<strong>ยังไม่อ่าน ' . number_format($unread) . ' ข้อความ</strong>' : 'ไม่มีข้อความค้าง') . '</span></a></nav>'
+    . '<div class="cols wide"><section class="panel c-view" id="chart"><div class="band slim"><span class="band-ic">' . ui_icon('chart', 22) . '</span><div class="band-t"><h2>สถิติผู้เข้าชม</h2></div><div class="band-r tabs">';
 foreach ([7, 30, 90] as $rg) {
     echo '<a class="tab' . ($rg === $range ? ' on' : '') . '" href="' . e(a_url(['range' => $rg])) . '#chart">' . $rg . ' วัน</a>';
 }
 echo '</div></div><div class="chart-wrap">' . ui_line_chart($points) . '</div></section>'
-    . '<section class="panel side"><div class="band slim"><span class="band-ic">' . ui_icon('users', 22) . '</span><div class="band-t"><h2>ผู้ดูแลระบบ</h2></div></div>'
-    . '<div class="side-body"><div class="shield">' . ui_icon('shield', 64) . '</div><b>' . $adminCount . ' บัญชี</b><p>บริหารจัดการข้อมูลได้อย่างสะดวก รวดเร็ว</p>'
-    . '<a class="btn ghost" href="' . e(a_url(['a' => 'users'])) . '">จัดการผู้ดูแลทั้งหมด →</a></div></section></div>'
-    . '<div class="cols"><section class="panel"><div class="band slim"><div class="band-t"><h2>หน้ายอดนิยม (30 วัน)</h2></div></div><div class="pad">';
+    . '<section class="panel c-view"><div class="band slim"><span class="band-ic">' . ui_icon('eye', 22) . '</span><div class="band-t"><h2>หน้าที่คนดูมากสุด</h2></div></div><div class="pad">';
 foreach ($topPages as $r) {
-    echo '<div class="bar-row"><span>' . e($r['page']) . '</span><meter min="0" max="' . $maxTop . '" value="' . (int) $r['v'] . '"></meter><b>' . number_format((int) $r['v']) . '</b></div>';
+    echo '<div class="bar-row"><span>' . e(PAGE_TEXTS[$r['page']]['label'] ?? ['login' => 'เข้าสู่ระบบ', 'certificates' => 'เกียรติบัตร'][$r['page']] ?? $r['page']) . '</span><meter min="0" max="' . $maxTop . '" value="' . (int) $r['v'] . '"></meter><b>' . number_format((int) $r['v']) . '</b></div>';
 }
 if (!$topPages) {
     echo '<p class="muted">ยังไม่มีข้อมูลการเข้าชม</p>';
 }
-echo '</div></section><section class="panel"><div class="band slim"><div class="band-t"><h2>เนื้อหาในระบบ</h2></div></div><div class="pad"><ul class="counts">';
-foreach (ADMIN_ENTITIES as $k => $def) {
-    $n = isset($def['type'])
-        ? (int) db_value('SELECT COUNT(*) FROM ' . $def['table'] . ' WHERE type = ?', [$def['type']])
-        : (int) db_value('SELECT COUNT(*) FROM ' . $def['table']);
-    echo '<li><a href="' . e(a_url(['a' => 'list', 'e' => $k])) . '">' . ui_icon($def['icon'], 18) . e($def['label']) . '</a><b>' . number_format($n) . '</b></li>';
+echo '</div></section></div><div class="cols home-last">'
+    . '<section class="panel c-people"><div class="band slim"><span class="band-ic">' . ui_icon('users', 22) . '</span><div class="band-t"><h2>ผู้ลงทะเบียนล่าสุด</h2></div><div class="band-r"><a href="' . e(a_url(['a' => 'members'])) . '">ดูทั้งหมด</a></div></div><ul class="last">';
+foreach ($lastMembers as $r) {
+    echo '<li><span><b>' . e(trim($r['first_name_th'] . ' ' . $r['last_name_th'])) . '</b>' . e($r['organization']) . '</span><time>' . e(thai_datetime_short((string) $r['created_at'])) . '</time></li>';
 }
-echo '</ul></div></section></div>';
+echo ($lastMembers === [] ? '<li class="muted">ยังไม่มีผู้ลงทะเบียน</li>' : '')
+    . '</ul></section><section class="panel c-none"><div class="band slim"><span class="band-ic">' . ui_icon('mail', 22) . '</span><div class="band-t"><h2>ข้อความล่าสุด</h2></div><div class="band-r"><a href="' . e(a_url(['a' => 'messages'])) . '">ดูทั้งหมด</a></div></div><ul class="last">';
+foreach ($lastMessages as $r) {
+    echo '<li><span><a href="' . e(a_url(['a' => 'message', 'id' => $r['id']])) . '">' . e($r['subject'] ?: '(ไม่มีหัวข้อ)') . '</a>' . e($r['name']) . ($r['is_read'] ? '' : ' · <em>ยังไม่อ่าน</em>') . '</span><time>' . e(thai_datetime_short((string) $r['created_at'])) . '</time></li>';
+}
+echo ($lastMessages === [] ? '<li class="muted">ยังไม่มีข้อความ</li>' : '') . '</ul></section></div>';
 admin_layout_end();
