@@ -200,7 +200,7 @@ if ($isPost) {
             error_log('[expo-admin] save: ' . $e->getMessage());
             upload_delete_unused(upload_request_files());
             $_SESSION['form_old'] = $_POST;
-            $dup = $e instanceof PDOException && $e->getCode() === '23000';
+            $dup = $e instanceof PDOException && (string) $e->getCode() === '23000';
             if ($dup && isset($vals['name'])) {
                 $_SESSION['form_errors'] = ['name' => 'ชื่อนี้มีอยู่แล้ว กรุณาใช้ชื่ออื่น'];
             }
@@ -1092,14 +1092,14 @@ if ($action === 'settings') {
     unset($_SESSION['form_old'], $_SESSION['form_errors']);
     $stored = settings_stored();
     $defaults = settings_defaults();
-    $valOf = static function (string $k) use ($old, $stored, $defaults): string {
+    $settingVal = static function (string $k) use ($old, $stored, $defaults): string {
         if (is_array($old)) {
             return is_string($old[$k] ?? null) ? $old[$k] : '';
         }
         return (string) ($stored[$k] ?? $defaults[$k] ?? '');
     };
-    $input = static function (string $k, string $type, int $max, bool $req, string $label) use ($valOf, $errs): string {
-        $v = $valOf($k);
+    $input = static function (string $k, string $type, int $max, bool $req, string $label) use ($settingVal, $errs): string {
+        $v = $settingVal($k);
         $err = $errs[$k] ?? null;
         $aria = ' aria-label="' . e($label) . '"' . ($err !== null ? ' aria-invalid="true" aria-describedby="err_' . e($k) . '"' : '');
         $cls = $err !== null ? ' class="is-invalid"' : '';
@@ -1179,13 +1179,18 @@ if ($action === 'settings') {
                 }
                 echo '</div><small class="hint">เว้นว่าง = แสดงภาษาไทย</small></details>';
             } elseif ($type === 'image') {
-                echo ui_upload_field('s_' . $k, $k, $valOf($k), 'image', $req, $k === 'mascot_image' ? MASCOT_DEFAULT : '')
+                echo ui_upload_field('s_' . $k, $k, $settingVal($k), 'image', $req, $k === 'mascot_image' ? MASCOT_DEFAULT : '')
                     . (isset($errs[$k]) ? '<p class="ferr" role="alert">' . e($errs[$k]) . '</p>' : '') . '<small class="hint">' . e($hint) . '</small>';
+            } elseif ($type === 'switch') {
+                echo '<label class="switch"><input id="s_' . e($k) . '" type="checkbox" name="' . e($k) . '" value="1" aria-label="' . e($label) . '"' . ($settingVal($k) === '1' ? ' checked' : '') . '>'
+                    . '<span class="track" aria-hidden="true"></span>'
+                    . '<span class="sw-on"><b>เปิดอยู่</b><small>แสดงบนหน้าเว็บ</small></span>'
+                    . '<span class="sw-off"><b>ปิดอยู่</b><small>ไม่แสดงบนหน้าเว็บ</small></span></label><small class="hint">' . e($hint) . '</small>';
             } elseif ($type === 'percent') {
                 $err = $errs[$k] ?? null;
                 echo '<div class="mascot-size" data-mascot-size><div class="ms-prev"><img alt="ตัวอย่างขนาดมาสคอต" data-prev-for="mascot_image" src="' . e(admin_thumb_src(site_mascot()['src'])) . '"></div><div class="ms-ctl">'
                     . '<button type="button" class="btn navy" data-step="-10" aria-label="ย่อมาสคอต">−</button>'
-                    . '<span class="ms-val"><input id="s_' . e($k) . '" name="' . e($k) . '" type="number" inputmode="numeric" min="' . MASCOT_SIZE_MIN . '" max="' . MASCOT_SIZE_MAX . '" step="1" value="' . e($valOf($k)) . '"' . ($err !== null ? ' class="is-invalid" aria-invalid="true" aria-describedby="err_' . e($k) . '"' : '') . '>%</span>'
+                    . '<span class="ms-val"><input id="s_' . e($k) . '" name="' . e($k) . '" type="number" inputmode="numeric" min="' . MASCOT_SIZE_MIN . '" max="' . MASCOT_SIZE_MAX . '" step="1" value="' . e($settingVal($k)) . '"' . ($err !== null ? ' class="is-invalid" aria-invalid="true" aria-describedby="err_' . e($k) . '"' : '') . '>%</span>'
                     . '<button type="button" class="btn navy" data-step="10" aria-label="ขยายมาสคอต">+</button>'
                     . '<button type="button" class="btn soft" data-step="0">ขนาดปกติ</button></div></div>'
                     . ($err !== null ? '<p class="ferr" id="err_' . e($k) . '" role="alert">' . e($err) . '</p>' : '') . '<small class="hint">' . e($hint) . '</small>';
