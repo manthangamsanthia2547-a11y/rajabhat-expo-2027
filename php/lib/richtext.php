@@ -95,7 +95,7 @@ function rich_clean_node(DOMNode $node, DOMDocument $doc): void
                     }
                     break;
                 default:
-                    if ($name === 'align' && in_array($tag, ['p', 'div', 'h2', 'h3', 'h4', 'td', 'th'], true)
+                    if ($name === 'align' && in_array($tag, ['p', 'div', 'h2', 'h3', 'h4', 'li', 'blockquote', 'td', 'th'], true)
                         && in_array(strtolower($val), ['left', 'center', 'right', 'justify'], true)) {
                         $keep['align'] = strtolower($val);
                     }
@@ -197,6 +197,8 @@ function render_rich_body(string $body, string $imgAlt = ''): string
             . '.rich-body ul{list-style:disc;padding-left:1.6rem}.rich-body ol{list-style:decimal;padding-left:1.6rem}'
             . '.rich-body a{text-decoration:underline}'
             . '.rich-body img{max-width:100%;height:auto;border-radius:12px;margin:.5rem 0}'
+            . '.rich-body [align=center]{text-align:center}.rich-body [align=right]{text-align:right}.rich-body [align=justify]{text-align:justify}'
+            . '.rich-body [align=center] img{margin-left:auto;margin-right:auto}.rich-body [align=right] img{margin-left:auto}'
             . '.rich-body table{border-collapse:collapse;width:100%}'
             . '.rich-body td,.rich-body th{border:1px solid rgba(120,100,160,.35);padding:.5rem .7rem;vertical-align:top}'
             . '.rich-body th{background:rgba(120,100,160,.12)}'

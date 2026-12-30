@@ -45,6 +45,80 @@
       document.execCommand(cmd, false, val === undefined ? null : val);
       syncState();
     }
+    // จัดแนว: ใส่ attribute align ที่ย่อหน้าเอง เพราะ execCommand('justify…') ของเบราว์เซอร์สร้าง style ซึ่ง CSP ห้ามและเซิร์ฟเวอร์ตัดทิ้ง
+    var ALIGN = { justifyLeft: 'left', justifyCenter: 'center', justifyRight: 'right', justifyFull: 'justify' };
+    var BLOCKS = 'p,div,h2,h3,h4,li,blockquote,td,th';
+    var pickedImg = null; // รูปที่เพิ่งคลิกหรือเพิ่งอัป: คลิกรูปแล้วเคอร์เซอร์ไม่ย้ายตาม จึงต้องจำไว้เอง
+
+    function blockOf(node) {
+      var el = node && node.nodeType !== 1 ? node.parentNode : node;
+      var b = el && el.closest ? el.closest(BLOCKS) : null;
+      return b && b !== area && area.contains(b) ? b : null;
+    }
+    // ข้อความที่ยังไม่อยู่ในย่อหน้า (เช่น บรรทัดแรกที่พิมพ์) ห่อด้วย <p> ให้จัดแนวได้
+    function wrapLoose() {
+      var sel = window.getSelection();
+      var r = sel.rangeCount ? sel.getRangeAt(0) : null;
+      var pos = r && [r.startContainer, r.startOffset, r.endContainer, r.endOffset];
+      var run = null;
+      var wrapped = false;
+      Array.prototype.slice.call(area.childNodes).forEach(function (n) {
+        if (n.nodeType === 1 && n.matches('p,div,h1,h2,h3,h4,h5,h6,ul,ol,table,blockquote,pre,hr')) { run = null; return; }
+        if (!run) {
+          if (n.nodeType !== 1 && !(n.nodeType === 3 && n.data.trim())) { return; }
+          run = document.createElement('p');
+          area.insertBefore(run, n);
+          wrapped = true;
+        }
+        run.appendChild(n);
+      });
+      if (!area.firstElementChild) {
+        area.innerHTML = '<p><br></p>';
+        sel.collapse(area.firstChild, 0);
+      } else if (wrapped && pos) {
+        if (pos[0] === area || pos[2] === area) {
+          sel.selectAllChildren(r.collapsed ? area.lastElementChild : area);
+          if (r.collapsed) { sel.collapseToEnd(); }
+        } else {
+          sel.setBaseAndExtent(pos[0], pos[1], pos[2], pos[3]);
+        }
+      }
+    }
+    function selectedBlocks() {
+      var sel = window.getSelection();
+      if (!sel.rangeCount) { return []; }
+      var r = sel.getRangeAt(0);
+      var last = blockOf(r.endContainer);
+      if (last && !r.collapsed) {
+        // ดับเบิล/ทริปเปิลคลิกมักลากเลยไปถึงต้นย่อหน้าถัดไป: ไม่นับย่อหน้านั้น
+        var head = document.createRange();
+        head.selectNodeContents(last);
+        head.setEnd(r.endContainer, r.endOffset);
+        if (last.contains(r.startContainer) || head.toString() !== '' || head.cloneContents().querySelector('img')) { last = null; }
+      } else { last = null; }
+      var first = blockOf(r.startContainer);
+      return Array.prototype.filter.call(area.querySelectorAll(BLOCKS), function (b) {
+        return b !== last && (b === first || (!b.querySelector(BLOCKS) && r.intersectsNode(b)));
+      });
+    }
+    function alignOf(b) {
+      var v = window.getComputedStyle(b).textAlign.replace('-webkit-', '');
+      return v === 'start' ? 'left' : v;
+    }
+    function setAlign(value) {
+      var img = pickedImg && area.contains(pickedImg) ? pickedImg : null;
+      var sel = window.getSelection();
+      if (sel.rangeCount && area.contains(sel.anchorNode)) { area.focus(); } else { restoreRange(); }
+      wrapLoose();
+      (img ? [blockOf(img)] : selectedBlocks()).forEach(function (b) {
+        if (!b) { return; }
+        b.removeAttribute('align');
+        if (alignOf(b) !== value) { b.setAttribute('align', value); }   // ชิดซ้ายเป็นค่าปกติ ไม่ต้องใส่
+      });
+      area.dispatchEvent(new Event('input', { bubbles: true }));
+      saveRange();
+      syncState();
+    }
     function esc(s) {
       return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
@@ -115,8 +189,11 @@
     });
     altbar.querySelector('button').addEventListener('click', function () { closeAlt(); restoreRange(); });
     area.addEventListener('click', function (ev) {
-      if (ev.target.tagName === 'IMG') { openAlt(ev.target, false); } else { closeAlt(); }
+      pickedImg = ev.target.tagName === 'IMG' ? ev.target : null;
+      if (pickedImg) { openAlt(pickedImg, false); } else { closeAlt(); }
+      syncState();
     });
+    area.addEventListener('keydown', function () { pickedImg = null; });
 
     function showMsg(text, kind) {
       msg.textContent = text;
@@ -162,7 +239,7 @@
         root.classList.remove('rte-busy');
         if (errors.length) { showMsg(errors.join(' / '), 'error'); } else { showMsg('', ''); }
         var added = Array.prototype.filter.call(area.querySelectorAll('img'), function (im) { return lastUrl && im.getAttribute('src') === lastUrl; }).pop();
-        if (added) { openAlt(added, true); }
+        if (added) { pickedImg = added; openAlt(added, true); }
       });
     });
 
@@ -192,14 +269,18 @@
 
     function syncState() {
       if (codeMode) { return; }
-      ['bold', 'italic', 'underline', 'strikeThrough', 'insertUnorderedList', 'insertOrderedList',
-        'justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'].forEach(function (c) {
+      ['bold', 'italic', 'underline', 'strikeThrough', 'insertUnorderedList', 'insertOrderedList'].forEach(function (c) {
         var b = bar.querySelector('[data-cmd="' + c + '"]');
         if (b) {
           var on = false;
           try { on = document.queryCommandState(c); } catch (e) { /* ignore */ }
           b.classList.toggle('on', on);
         }
+      });
+      var sel = window.getSelection();
+      var cur = blockOf(pickedImg || (sel.rangeCount ? sel.getRangeAt(0).startContainer : null));
+      Object.keys(ALIGN).forEach(function (c) {
+        bar.querySelector('[data-cmd="' + c + '"]').classList.toggle('on', !!cur && alignOf(cur) === ALIGN[c]);
       });
       try {
         var blk = (document.queryCommandValue('formatBlock') || '').toLowerCase().replace(/[<>]/g, '');
@@ -233,6 +314,7 @@
         return;
       }
       if (codeMode) { return; }
+      if (ALIGN[cmd]) { setAlign(ALIGN[cmd]); return; }
       switch (cmd) {
         case 'link': openLinkbar('link'); break;
         case 'image': pickImage(); break;
@@ -245,7 +327,15 @@
     blockSel.addEventListener('change', function () {
       if (codeMode) { return; }
       restoreRange();
+      // เบราว์เซอร์สร้างแท็กใหม่โดยไม่เอา align มาด้วย จึงจำไว้แล้วใส่คืน
+      var before = selectedBlocks().map(function (b) { return b.getAttribute('align'); });
       exec('formatBlock', '<' + blockSel.value + '>');
+      var after = selectedBlocks();
+      if (after.length === before.length) {
+        after.forEach(function (b, i) { if (before[i]) { b.setAttribute('align', before[i]); } });
+      }
+      area.dispatchEvent(new Event('input', { bubbles: true }));
+      syncState();
     });
 
     colorMenu.addEventListener('toggle', function () { if (colorMenu.open) { saveRange(); } });
