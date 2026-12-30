@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 /**
  * นิยามฟิลด์: key => [ป้ายกำกับ, ชนิด, ความยาวสูงสุด, จำเป็น, หลายภาษา, ค่าเริ่มต้น [th, en], คำแนะนำ]
- * ชนิด: text | textarea | image (ไฟล์ที่อัปผ่านหลังบ้าน) | url (https เท่านั้น) | link (https หรือ path ภายในเว็บ) | email | phone | date (YYYY-MM-DD)
+ * ชนิด: text | textarea | image (ไฟล์ที่อัปผ่านหลังบ้าน) | url (https เท่านั้น) | link (https หรือ path ภายในเว็บ) | email | phone | date (YYYY-MM-DD) | switch ('1' เปิด, '0' ปิด)
  */
 const PRIVACY_POLICY_DEFAULT_TH = <<<'THAI'
 ประกาศความเป็นส่วนตัวสำหรับการลงทะเบียน Rajabhat Expo 2027
@@ -110,6 +110,7 @@ const SETTINGS_GROUPS = [
         'label'  => 'มาสคอต',
         'icon'   => 'image',
         'fields' => [
+            'mascot_show'  => ['แสดงมาสคอตและข้อความ', 'switch', 1, false, false, ['1', ''], 'ปิดแล้วมาสคอตที่มุมจอและข้อความหายไปพร้อมกันทุกหน้า · แก้ข้อความได้ที่ หน้าเว็บ › ส่วนที่แสดงทุกหน้า · มีผลเมื่อกด "บันทึกการตั้งค่า"'],
             'mascot_image' => ['รูปมาสคอต', 'image', 500, false, false, ['', ''], 'แนะนำรูป PNG หรือ WebP พื้นหลังโปร่งใส แนวตั้ง · ใช้ทั้งมุมจอและหน้า "ไม่พบหน้าที่ต้องการ"'],
             'mascot_size'  => ['ขนาดมาสคอต', 'percent', 3, false, false, ['100', ''], 'กด − หรือ + เพื่อย่อหรือขยายมาสคอตที่มุมจอ · 100% คือขนาดปกติ · มีผลเมื่อกด "บันทึกการตั้งค่า"'],
         ],
@@ -259,6 +260,12 @@ const MASCOT_DEFAULT = 'assets/media/brand/mascot.webp';
 
 const MASCOT_SIZE_MIN = 50;
 const MASCOT_SIZE_MAX = 200;
+
+/** แสดงมาสคอตที่มุมจอพร้อมข้อความหรือไม่ */
+function mascot_visible(): bool
+{
+    return setting('mascot_show') !== '0';
+}
 
 /** ขนาดมาสคอตที่มุมจอเทียบกับขนาดปกติ (1.0) */
 function mascot_scale(): float
@@ -442,7 +449,9 @@ function settings_from_post(array $post): array
         foreach ($keys as $k => $suffix) {
             $v = clean_text($post[$k] ?? '', $max, $type === 'textarea');
             $err = null;
-            if ($required && $suffix === '' && $v === '') {
+            if ($type === 'switch') {
+                $v = $v === '1' ? '1' : '0';   // checkbox ที่ปิดอยู่ไม่ถูกส่งมากับฟอร์ม
+            } elseif ($required && $suffix === '' && $v === '') {
                 $err = "กรุณากรอก$label";
             } elseif ($v !== '') {
                 switch ($type) {

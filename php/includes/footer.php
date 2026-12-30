@@ -88,6 +88,7 @@ $footerVenues = site_venues();
   <button id="back-to-top" type="button" class="back-to-top" aria-label="<?= e(t('กลับขึ้นด้านบน', 'Back to top')) ?>" title="<?= e(t('กลับขึ้นด้านบน', 'Back to top')) ?>">
     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
   </button>
+  <?php if (mascot_visible()): ?>
   <div id="site-mascot" class="site-mascot" hidden>
     <div class="mascot-bubble" role="status">
       <button type="button" class="mascot-close" aria-label="<?= e(t('ปิดข้อความ', 'Close message')) ?>">×</button>
@@ -101,6 +102,7 @@ $footerVenues = site_venues();
       <span class="mascot-hello" aria-hidden="true"><?= e(pt('mascot_hello')) ?></span>
     </button>
   </div>
+  <?php endif; ?>
   <?php require __DIR__ . '/accessibility.php'; ?>
   <script defer src="<?= e(asset_url('assets/js/cookie-consent.js')) ?>"></script>
   <script defer src="<?= e(asset_url('assets/js/accessibility.js')) ?>"></script>
