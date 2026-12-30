@@ -24,6 +24,16 @@ body.has-mascot .a11y {
   box-shadow: 0 24px 60px -18px rgba(7, 23, 61, .55);
 }
 @media (max-width: 767px) { .a11y-panel { right: var(--a11y-edge); } } /* no room beside the button: open over it (focus moves into the panel) */
+/* mascot turned off in the back office (footer.php leaves it out): button and panel sit halfway up the right edge.
+   % instead of vh, so the larger text sizes (zoom) stay centred */
+body:not(:has(#site-mascot)) .a11y { bottom: max(calc(1rem + var(--ck-h, 0px)), calc(50% - 24px)); }
+body:not(:has(#site-mascot)) .a11y-panel { top: 50%; bottom: auto; max-height: min(80%, 480px); transform: translateY(-50%); }
+@media (min-width: 768px) { body:not(:has(#site-mascot)) .a11y-panel { right: 58px; } }
+/* home banner arrows: keep both clear of the button (upright phones place them under the picture, 27-hero-phone.css) */
+@media (min-width: 768px), (orientation: landscape) {
+  body:not(:has(#site-mascot)) .hero-nav-prev { left: 60px; }
+  body:not(:has(#site-mascot)) .hero-nav-next { right: 60px; }
+}
 .a11y-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
 .a11y-head h2 { font-size: 1.1rem; font-weight: 800; }
 .a11y-x { width: 44px; height: 44px; margin: -.4rem -.4rem -.4rem 0; border-radius: 50%; font-size: 1.5rem; line-height: 1; color: #0b2f83; cursor: pointer; }
